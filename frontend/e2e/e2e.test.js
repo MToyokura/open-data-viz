@@ -106,6 +106,11 @@ test("commodity_prices page has expected content and behavior", async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
+  await area.uncheck();
+  await expect(fitToggle).toHaveCount(0);
+  await area.check();
+  await expect(fitToggle).toHaveAttribute("aria-pressed", "false");
+
   await fitToggle.click();
   await expect(fitToggle).toHaveAttribute("aria-pressed", "true");
   await expect(scrollRegion).toHaveCount(0);

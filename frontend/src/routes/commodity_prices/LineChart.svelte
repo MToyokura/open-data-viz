@@ -4,15 +4,14 @@
   /** @typedef {import("echarts").EChartsType} EChartsType */
   /** @typedef {import("echarts").EChartsOption} EChartsOption */
 
-  /** @type {{ chartData: EChartsOption }} */
-  let { chartData } = $props();
+  /** @type {{ viewMode: "fit" | "scroll", chartData: EChartsOption }} */
+  let { chartData, viewMode = $bindable() } = $props();
 
   /** @type {HTMLDivElement} */
   let scrollContainer;
   /** @type {HTMLDivElement} */
   let container;
   let chart = $state.raw(/** @type {EChartsType | null} */ (null));
-  let viewMode = $state(/** @type {"fit" | "scroll"} */ ("fit"));
 
   /** @param {"fit" | "scroll"} mode */
   function handleViewModeChange(mode) {

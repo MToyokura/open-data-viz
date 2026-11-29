@@ -31,6 +31,7 @@
   let seriesStates = $state(/** @type {Record<string, SeriesState>} */ ({}));
   /** @type {Record<string, Promise<CpiSeries | undefined>>} */
   let inFlightRequests = Object.create(null);
+  let viewMode = $state(/** @type {"fit" | "scroll"} */ ("fit"));
   const panels = useResponsivePanels(() => selectedCombinations.length, {
     mobileOpen: true,
   });
@@ -401,7 +402,7 @@
               {/if}
             </div>
           {:else if chartResult.chartData}
-            <LineChart chartData={chartResult.chartData} />
+            <LineChart chartData={chartResult.chartData} bind:viewMode />
           {:else}
             <div class="empty-chart">
               <h2>表示できる系列がありません</h2>

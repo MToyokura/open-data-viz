@@ -4,14 +4,13 @@
 
   /** @typedef {import("echarts").EChartsType} EChartsType */
   /** @typedef {{ key: string, label: string, status: string, data?: import("./constants/types.js").WorkersSeries }} DisplaySeries */
-  /** @type {{ items: DisplaySeries[], orientation: "vertical"|"horizontal" }} */
-  let { items, orientation } = $props();
+  /** @type {{ viewMode: "fit" | "scroll", items: DisplaySeries[], orientation: "vertical"|"horizontal" }} */
+  let { items, orientation, viewMode = $bindable() } = $props();
   /** @type {HTMLDivElement} */
   let scrollContainer;
   /** @type {HTMLDivElement} */
   let container;
   let chart = $state.raw(/** @type {EChartsType|null} */ (null));
-  let viewMode = $state(/** @type {"fit"|"scroll"} */ ("fit"));
 
   /** @param {"fit"|"scroll"} mode */
   function handleViewModeChange(mode) {

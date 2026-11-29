@@ -42,6 +42,7 @@
     }),
   );
   let orientation = $state(/** @type {"vertical"|"horizontal"} */ ("vertical"));
+  let viewMode = $state(/** @type {"fit" | "scroll"} */ ("fit"));
   const panels = useResponsivePanels(() => items.length, {
     mobileOpen: true,
   });
@@ -781,7 +782,7 @@
             >
               比較には2系列以上を選択してください。
             </p>{/if}
-          <BarChart items={displayItems} {orientation} />
+          <BarChart items={displayItems} {orientation} bind:viewMode />
         {:else}
           <div class="empty-chart">
             <h2>雇用者数の推移を比較</h2>

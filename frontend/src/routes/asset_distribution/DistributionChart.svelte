@@ -5,9 +5,10 @@
 
   /** @typedef {{ code: string, label: string, count: number|null, status: string, raw_value: string, annotations: string[] }} ChartRow */
   /** @typedef {{ key: string, label: string, rows: ChartRow[] }} ChartSeries */
-  /** @type {{ categories: { code: string, label: string }[], series: ChartSeries[], orientation: "vertical"|"horizontal", loading?: boolean, loadingMessage?: string, placeholderSeriesCount?: number }} */
+  /** @type {{ viewMode: "fit" | "scroll", categories: { code: string, label: string }[], series: ChartSeries[], orientation: "vertical"|"horizontal", loading?: boolean, loadingMessage?: string, placeholderSeriesCount?: number }} */
   let {
     categories,
+    viewMode = $bindable(),
     series,
     orientation,
     loading = false,
@@ -21,7 +22,6 @@
   let chart = $state.raw(
     /** @type {import("echarts").EChartsType|null} */ (null),
   );
-  let viewMode = $state(/** @type {"fit"|"scroll"} */ ("fit"));
   let chartWidth = $state(0);
   const categoryLabelWidth = $derived(
     chartWidth > 0 && chartWidth < 520

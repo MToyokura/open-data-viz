@@ -27,6 +27,7 @@
     /** @type {Record<string, { status: "loading"|"loaded"|"error"|"empty", error?: string }>} */ ({}),
   );
   const inFlightRequests = Object.create(null);
+  let viewMode = $state(/** @type {"fit" | "scroll"} */ ("fit"));
   const panels = useResponsivePanels(() => selectedCombinations.length, {
     mobileOpen: true,
   });
@@ -350,7 +351,7 @@
           </p>
         {/if}
         {#if chartData}
-          <LineChart {chartData} />
+          <LineChart {chartData} bind:viewMode />
         {:else if selectedCombinations.length > 0}
           <div class="empty-chart">
             <h2>価格の推移を比較</h2>

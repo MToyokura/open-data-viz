@@ -47,6 +47,7 @@
   let orientation = $state(
     /** @type {"vertical"|"horizontal"} */ ("horizontal"),
   );
+  let viewMode = $state(/** @type {"fit" | "scroll"} */ ("fit"));
   const panels = useResponsivePanels(() => activeCombinations.length, {
     mobileOpen: true,
   });
@@ -827,6 +828,7 @@
             categories={assetCategories}
             series={currentSeries}
             {orientation}
+            bind:viewMode
             loading={seriesLoading}
             loadingMessage={`${comparisonMode ? "比較系列" : "選択中の系列"}データを読み込んでいます…`}
             placeholderSeriesCount={Math.max(1, activeCombinations.length)}
