@@ -182,7 +182,8 @@ test("asset distribution shows negative assets, selection, and comparison on a n
   }));
   expect(chartOrder.chart).toBeLessThan(chartOrder.controls);
 
-  await page.locator(".selector-panel > summary").click();
+  await expect(page.locator(".selector-panel")).toHaveJSProperty("open", true);
+  await expect(page.locator(".added-items")).toHaveJSProperty("open", true);
   await page
     .getByRole("region", { name: "世帯属性の選択" })
     .getByLabel("世帯主の性別")
@@ -204,8 +205,7 @@ test("asset distribution shows negative assets, selection, and comparison on a n
     2,
   );
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.locator(".selector-panel")).toHaveJSProperty("open", false);
-  await page.locator(".selector-panel > summary").click();
+  await expect(page.locator(".selector-panel")).toHaveJSProperty("open", true);
   await page.getByRole("button", { name: "系列を追加" }).click();
   await expect(
     page.locator(".selector-panel").getByLabel("世帯主の性別"),

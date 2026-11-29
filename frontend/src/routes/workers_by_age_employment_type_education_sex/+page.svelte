@@ -42,7 +42,9 @@
     }),
   );
   let orientation = $state(/** @type {"vertical"|"horizontal"} */ ("vertical"));
-  const panels = useResponsivePanels(() => items.length);
+  const panels = useResponsivePanels(() => items.length, {
+    mobileOpen: true,
+  });
   let serial = 0;
   /** @type {{key:DimensionKey,title:string}[]} */
   const dimensionLabels = [

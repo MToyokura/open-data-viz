@@ -194,7 +194,8 @@ test("workers by age page loads options, adds a series, and removes it", async (
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
-  await page.locator(".selector-panel > summary").click();
+  await expect(page.locator(".selector-panel")).toHaveJSProperty("open", true);
+  await expect(page.locator(".added-items")).toHaveJSProperty("open", true);
   await expect(page.getByText("総数・雇用者・総数・総数")).toBeVisible();
   await expect(page.getByLabel("教育")).toHaveValue("00");
   const education = page.getByLabel("教育");

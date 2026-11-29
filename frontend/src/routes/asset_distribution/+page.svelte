@@ -47,7 +47,9 @@
   let orientation = $state(
     /** @type {"vertical"|"horizontal"} */ ("horizontal"),
   );
-  const panels = useResponsivePanels(() => activeCombinations.length);
+  const panels = useResponsivePanels(() => activeCombinations.length, {
+    mobileOpen: true,
+  });
 
   let referenceRows = $derived([
     { label: "統計名", value: "全国家計構造調査" },
