@@ -1,0 +1,160 @@
+{
+  "GET_META_INFO": {
+    "METADATA_INF": {
+      "CLASS_INF": {
+        "CLASS_OBJ": [
+          {
+            "@id": "tab",
+            "@name": "表章項目",
+            "CLASS": {
+              "@code": "15-2024",
+              "@level": "",
+              "@name": "各分位の境界値（分位の上限・万円）",
+              "@unit": "万円"
+            }
+          },
+          {
+            "@id": "cat01",
+            "@name": "資産額階級13区分",
+            "CLASS": [
+              {
+                "@code": "00",
+                "@level": "1",
+                "@name": "平均"
+              },
+              {
+                "@code": "01",
+                "@level": "1",
+                "@name": "十分位1"
+              },
+              {
+                "@code": "02",
+                "@level": "1",
+                "@name": "十分位2"
+              },
+              {
+                "@code": "03",
+                "@level": "1",
+                "@name": "十分位3"
+              },
+              {
+                "@code": "04",
+                "@level": "1",
+                "@name": "十分位4"
+              },
+              {
+                "@code": "05",
+                "@level": "1",
+                "@name": "十分位5"
+              },
+              {
+                "@code": "06",
+                "@level": "1",
+                "@name": "十分位6"
+              },
+              {
+                "@code": "07",
+                "@level": "1",
+                "@name": "十分位7"
+              },
+              {
+                "@code": "08",
+                "@level": "1",
+                "@name": "十分位8"
+              },
+              {
+                "@code": "09",
+                "@level": "1",
+                "@name": "十分位9"
+              },
+              {
+                "@code": "10",
+                "@level": "1",
+                "@name": "十分位10"
+              },
+              {
+                "@code": "R11",
+                "@level": "1",
+                "@name": "（再掲）うち最上位５％"
+              },
+              {
+                "@code": "R12",
+                "@level": "1",
+                "@name": "（再掲）うち最上位１％"
+              }
+            ]
+          },
+          {
+            "@id": "area",
+            "@name": "地域区分（全国）",
+            "CLASS": {
+              "@code": "00000",
+              "@level": "1",
+              "@name": "全国"
+            }
+          },
+          {
+            "@id": "time",
+            "@name": "時間軸(年次)",
+            "CLASS": {
+              "@code": "2024000000",
+              "@level": "1",
+              "@name": "2024年"
+            }
+          }
+        ]
+      },
+      "TABLE_INF": {
+        "@id": "0004056264",
+        "COLLECT_AREA": "全国",
+        "CYCLE": "-",
+        "DESCRIPTION": "",
+        "GOV_ORG": {
+          "$": "総務省",
+          "@code": "00200"
+        },
+        "MAIN_CATEGORY": {
+          "$": "企業・家計・経済",
+          "@code": "07"
+        },
+        "OPEN_DATE": "2026-08-28",
+        "OVERALL_TOTAL_NUMBER": 13,
+        "SMALL_AREA": 0,
+        "STATISTICS_NAME": "令和６年全国家計構造調査 全国 年間収入・資産分布等に関する結果[分布指標]",
+        "STATISTICS_NAME_SPEC": {
+          "TABULATION_CATEGORY": "令和６年全国家計構造調査",
+          "TABULATION_SUB_CATEGORY1": "全国",
+          "TABULATION_SUB_CATEGORY2": "年間収入・資産分布等に関する結果[分布指標]"
+        },
+        "STAT_NAME": {
+          "$": "全国家計構造調査（旧全国消費実態調査）",
+          "@code": "00200564"
+        },
+        "SUB_CATEGORY": {
+          "$": "家計",
+          "@code": "04"
+        },
+        "SURVEY_DATE": "202401-202412",
+        "TITLE": {
+          "$": "境界値 資産額十分位階級の境界値－全国",
+          "@no": "7-64"
+        },
+        "TITLE_SPEC": {
+          "TABLE_CATEGORY": "境界値",
+          "TABLE_NAME": "資産額十分位階級の境界値－全国"
+        },
+        "UPDATED_DATE": "2026-10-30"
+      }
+    },
+    "PARAMETER": {
+      "DATA_FORMAT": "J",
+      "LANG": "J",
+      "STATS_DATA_ID": "0004056264"
+    },
+    "RESULT": {
+      "DATE": "2026-12-02T19:23:12.097+09:00",
+      "ERROR_MSG": "正常に終了しました。",
+      "STATUS": 0
+    }
+  }
+}

@@ -48,6 +48,10 @@
           title: "社会保障給付費収支",
           href: `${VITE_ROOT_PATH}/social_security_budget_flow`,
         },
+        {
+          title: "金額を面積で見る",
+          href: `${VITE_ROOT_PATH}/budget_area`,
+        },
       ],
     },
   ];

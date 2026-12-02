@@ -32,6 +32,9 @@ fn main() {
     if modules::projects::social_security_budget_flow::run(&args) {
         return;
     }
+    if modules::projects::budget_area::household_wealth_distribution_inspection::run(&args) {
+        return;
+    }
 
     match args.first().map(String::as_str) {
         Some("--help") | Some("-h") => {
@@ -84,7 +87,7 @@ fn main() {
 fn print_usage() {
     println!("Usage: ./scripts/prepare.sh run -- <command> [arguments]");
     println!(
-        "Commands include commodity-prices, prefectures-update, asset-distribution, vegetable-relay, workers-by-age-employment-type-education-sex, consumer-price-index, consumer-price-index-inspect, social-security-budget-flow, and marine-fishery-catch."
+        "Commands include commodity-prices, prefectures-update, asset-distribution, vegetable-relay, workers-by-age-employment-type-education-sex, consumer-price-index, consumer-price-index-inspect, social-security-budget-flow, household-wealth-inspect, household-wealth-inspect-national-accounts, household-wealth-derive, and marine-fishery-catch."
     );
     println!(
         "Vegetable inspections: vegetable-relay-inspect-workbooks, vegetable-relay-acquire-product-observations, vegetable-relay-verify-product-mappings, vegetable-relay-verify-daikon-mapping, vegetable-relay-validate-m3-m5."

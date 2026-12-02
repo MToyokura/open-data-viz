@@ -1,0 +1,498 @@
+{
+  "GET_META_INFO": {
+    "METADATA_INF": {
+      "CLASS_INF": {
+        "CLASS_OBJ": [
+          {
+            "@id": "tab",
+            "@name": "表章項目",
+            "CLASS": [
+              {
+                "@code": "06-2024",
+                "@level": "",
+                "@name": "集計世帯数（概数）"
+              },
+              {
+                "@code": "07-2024",
+                "@level": "",
+                "@name": "世帯数分布"
+              },
+              {
+                "@code": "08-2024",
+                "@level": "",
+                "@name": "世帯人員",
+                "@unit": "人"
+              },
+              {
+                "@code": "09-2024",
+                "@level": "",
+                "@name": "18歳未満人員",
+                "@unit": "人"
+              },
+              {
+                "@code": "10-2024",
+                "@level": "",
+                "@name": "65歳以上人員",
+                "@unit": "人"
+              },
+              {
+                "@code": "11-2024",
+                "@level": "",
+                "@name": "有業人員",
+                "@unit": "人"
+              },
+              {
+                "@code": "12-2024",
+                "@level": "",
+                "@name": "世帯主の年齢",
+                "@unit": "歳"
+              },
+              {
+                "@code": "15-2024",
+                "@level": "",
+                "@name": "各分位の境界値（分位の上限・万円）",
+                "@unit": "万円"
+              },
+              {
+                "@code": "04-2024",
+                "@level": "",
+                "@name": "1世帯当たり資産現在高・負債現在高",
+                "@unit": "千円"
+              },
+              {
+                "@code": "05-2024",
+                "@level": "",
+                "@name": "資産保有率・負債保有率",
+                "@unit": "％"
+              }
+            ]
+          },
+          {
+            "@id": "cat01",
+            "@name": "世帯の種類３区分",
+            "CLASS": [
+              {
+                "@code": "0",
+                "@level": "1",
+                "@name": "総世帯"
+              },
+              {
+                "@code": "1",
+                "@level": "1",
+                "@name": "二人以上の世帯"
+              },
+              {
+                "@code": "2",
+                "@level": "1",
+                "@name": "単身世帯"
+              }
+            ]
+          },
+          {
+            "@id": "cat02",
+            "@name": "世帯区分４区分",
+            "CLASS": [
+              {
+                "@code": "0",
+                "@level": "1",
+                "@name": "全世帯"
+              },
+              {
+                "@code": "1",
+                "@level": "1",
+                "@name": "勤労者世帯"
+              },
+              {
+                "@code": "2",
+                "@level": "1",
+                "@name": "無職世帯"
+              },
+              {
+                "@code": "3",
+                "@level": "1",
+                "@name": "その他の世帯"
+              }
+            ]
+          },
+          {
+            "@id": "cat03",
+            "@name": "世帯主の性別３区分",
+            "CLASS": [
+              {
+                "@code": "0",
+                "@level": "1",
+                "@name": "平均"
+              },
+              {
+                "@code": "1",
+                "@level": "1",
+                "@name": "男"
+              },
+              {
+                "@code": "2",
+                "@level": "1",
+                "@name": "女"
+              }
+            ]
+          },
+          {
+            "@id": "cat04",
+            "@name": "資産・負債の種類42区分",
+            "CLASS": [
+              {
+                "@code": "0",
+                "@level": "1",
+                "@name": "総数"
+              },
+              {
+                "@code": "1",
+                "@level": "1",
+                "@name": "平均"
+              },
+              {
+                "@code": "2",
+                "@level": "1",
+                "@name": "純金融資産（貯蓄－負債）"
+              },
+              {
+                "@code": "21",
+                "@level": "2",
+                "@name": "金融資産残高（貯蓄現在高）",
+                "@parentCode": "2"
+              },
+              {
+                "@code": "211",
+                "@level": "3",
+                "@name": "預貯金",
+                "@parentCode": "21"
+              },
+              {
+                "@code": "2111",
+                "@level": "4",
+                "@name": "通貨性預貯金",
+                "@parentCode": "211"
+              },
+              {
+                "@code": "2112",
+                "@level": "4",
+                "@name": "定期性預貯金",
+                "@parentCode": "211"
+              },
+              {
+                "@code": "212",
+                "@level": "3",
+                "@name": "生命保険など",
+                "@parentCode": "21"
+              },
+              {
+                "@code": "213",
+                "@level": "3",
+                "@name": "有価証券",
+                "@parentCode": "21"
+              },
+              {
+                "@code": "2131",
+                "@level": "4",
+                "@name": "貸付信託・金銭信託",
+                "@parentCode": "213"
+              },
+              {
+                "@code": "2132",
+                "@level": "4",
+                "@name": "株式",
+                "@parentCode": "213"
+              },
+              {
+                "@code": "2133",
+                "@level": "4",
+                "@name": "債券",
+                "@parentCode": "213"
+              },
+              {
+                "@code": "2134",
+                "@level": "4",
+                "@name": "投資信託",
+                "@parentCode": "213"
+              },
+              {
+                "@code": "214",
+                "@level": "3",
+                "@name": "その他",
+                "@parentCode": "21"
+              },
+              {
+                "@code": "21R",
+                "@level": "3",
+                "@name": "（再掲）年金型貯蓄",
+                "@parentCode": "21"
+              },
+              {
+                "@code": "22",
+                "@level": "2",
+                "@name": "金融負債残高",
+                "@parentCode": "2"
+              },
+              {
+                "@code": "221",
+                "@level": "3",
+                "@name": "住宅・土地のための負債",
+                "@parentCode": "22"
+              },
+              {
+                "@code": "222",
+                "@level": "3",
+                "@name": "住宅・土地以外の負債",
+                "@parentCode": "22"
+              },
+              {
+                "@code": "223",
+                "@level": "3",
+                "@name": "月賦・年賦",
+                "@parentCode": "22"
+              },
+              {
+                "@code": "3",
+                "@level": "1",
+                "@name": "住宅・宅地"
+              },
+              {
+                "@code": "31",
+                "@level": "2",
+                "@name": "現住居・居住地",
+                "@parentCode": "3"
+              },
+              {
+                "@code": "311",
+                "@level": "3",
+                "@name": "宅地",
+                "@parentCode": "31"
+              },
+              {
+                "@code": "3111",
+                "@level": "4",
+                "@name": "所有地",
+                "@parentCode": "311"
+              },
+              {
+                "@code": "3112",
+                "@level": "4",
+                "@name": "借地",
+                "@parentCode": "311"
+              },
+              {
+                "@code": "312",
+                "@level": "3",
+                "@name": "住宅",
+                "@parentCode": "31"
+              },
+              {
+                "@code": "32",
+                "@level": "2",
+                "@name": "現住居・居住地以外",
+                "@parentCode": "3"
+              },
+              {
+                "@code": "321",
+                "@level": "3",
+                "@name": "宅地",
+                "@parentCode": "32"
+              },
+              {
+                "@code": "322",
+                "@level": "3",
+                "@name": "住宅",
+                "@parentCode": "32"
+              },
+              {
+                "@code": "4",
+                "@level": "1",
+                "@name": "純資産総額（純金融資産＋住宅・宅地）"
+              },
+              {
+                "@code": "5",
+                "@level": "1",
+                "@name": "貯蓄保有率（％）"
+              },
+              {
+                "@code": "51",
+                "@level": "2",
+                "@name": "通貨性預貯金",
+                "@parentCode": "5"
+              },
+              {
+                "@code": "52",
+                "@level": "2",
+                "@name": "定期性預貯金",
+                "@parentCode": "5"
+              },
+              {
+                "@code": "53",
+                "@level": "2",
+                "@name": "生命保険など",
+                "@parentCode": "5"
+              },
+              {
+                "@code": "54",
+                "@level": "2",
+                "@name": "有価証券",
+                "@parentCode": "5"
+              },
+              {
+                "@code": "541",
+                "@level": "3",
+                "@name": "貸付信託・金銭信託",
+                "@parentCode": "54"
+              },
+              {
+                "@code": "542",
+                "@level": "3",
+                "@name": "株式",
+                "@parentCode": "54"
+              },
+              {
+                "@code": "543",
+                "@level": "3",
+                "@name": "債券",
+                "@parentCode": "54"
+              },
+              {
+                "@code": "544",
+                "@level": "3",
+                "@name": "投資信託",
+                "@parentCode": "54"
+              },
+              {
+                "@code": "55",
+                "@level": "2",
+                "@name": "その他",
+                "@parentCode": "5"
+              },
+              {
+                "@code": "6",
+                "@level": "1",
+                "@name": "負債保有率（％）"
+              },
+              {
+                "@code": "61",
+                "@level": "2",
+                "@name": "うち住宅･土地のための負債",
+                "@parentCode": "6"
+              },
+              {
+                "@code": "6R",
+                "@level": "2",
+                "@name": "(再掲)20万円以上の負債",
+                "@parentCode": "6"
+              }
+            ]
+          },
+          {
+            "@id": "cat05",
+            "@name": "五分位階級",
+            "CLASS": [
+              {
+                "@code": "0",
+                "@level": "1",
+                "@name": "平均"
+              },
+              {
+                "@code": "1",
+                "@level": "1",
+                "@name": "五分位1"
+              },
+              {
+                "@code": "2",
+                "@level": "1",
+                "@name": "五分位2"
+              },
+              {
+                "@code": "3",
+                "@level": "1",
+                "@name": "五分位3"
+              },
+              {
+                "@code": "4",
+                "@level": "1",
+                "@name": "五分位4"
+              },
+              {
+                "@code": "5",
+                "@level": "1",
+                "@name": "五分位5"
+              }
+            ]
+          },
+          {
+            "@id": "area",
+            "@name": "地域区分（全国）",
+            "CLASS": {
+              "@code": "00000",
+              "@level": "1",
+              "@name": "全国"
+            }
+          },
+          {
+            "@id": "time",
+            "@name": "時間軸(年次)",
+            "CLASS": {
+              "@code": "2024000000",
+              "@level": "1",
+              "@name": "2024年"
+            }
+          }
+        ]
+      },
+      "TABLE_INF": {
+        "@id": "0004056025",
+        "COLLECT_AREA": "全国",
+        "CYCLE": "-",
+        "DESCRIPTION": "",
+        "GOV_ORG": {
+          "$": "総務省",
+          "@code": "00200"
+        },
+        "MAIN_CATEGORY": {
+          "$": "企業・家計・経済",
+          "@code": "07"
+        },
+        "OPEN_DATE": "2026-08-28",
+        "OVERALL_TOTAL_NUMBER": 10368,
+        "SMALL_AREA": 0,
+        "STATISTICS_NAME": "令和６年全国家計構造調査 全国 家計資産・負債に関する結果[所得資産集計]",
+        "STATISTICS_NAME_SPEC": {
+          "TABULATION_CATEGORY": "令和６年全国家計構造調査",
+          "TABULATION_SUB_CATEGORY1": "全国",
+          "TABULATION_SUB_CATEGORY2": "家計資産・負債に関する結果[所得資産集計]"
+        },
+        "STAT_NAME": {
+          "$": "全国家計構造調査（旧全国消費実態調査）",
+          "@code": "00200564"
+        },
+        "SUB_CATEGORY": {
+          "$": "家計",
+          "@code": "04"
+        },
+        "SURVEY_DATE": "202401-202412",
+        "TITLE": {
+          "$": "1世帯当たり資産現在高・負債現在高 世帯の種類(3区分)，世帯区分(4区分)，世帯主の性別(3区分)，資産額五分位階級(6区分)，資産・負債の種類(42区分)別１世帯当たり資産現在高・負債現在高－全国",
+          "@no": "4-21-3"
+        },
+        "TITLE_SPEC": {
+          "TABLE_CATEGORY": "1世帯当たり資産現在高・負債現在高",
+          "TABLE_NAME": "世帯の種類(3区分)，世帯区分(4区分)，世帯主の性別(3区分)，資産額五分位階級(6区分)，資産・負債の種類(42区分)別１世帯当たり資産現在高・負債現在高－全国"
+        },
+        "UPDATED_DATE": "2026-10-30"
+      }
+    },
+    "PARAMETER": {
+      "DATA_FORMAT": "J",
+      "LANG": "J",
+      "STATS_DATA_ID": "0004056025"
+    },
+    "RESULT": {
+      "DATE": "2026-12-02T19:23:21.885+09:00",
+      "ERROR_MSG": "正常に終了しました。",
+      "STATUS": 0
+    }
+  }
+}
