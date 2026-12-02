@@ -1,4 +1,5 @@
 <script>
+  import SearchableFieldset from "#lib/SearchableFieldset.svelte";
   import { buildItemDisplayHierarchy } from "./utils/itemDisplayHierarchy.js";
 
   /** @typedef {{ code: string, name: string, level?: string, parentCode?: string }} Item */
@@ -66,15 +67,18 @@
 </script>
 
 <div class="selector-group">
-  <fieldset>
-    <legend>品目（複数選択可）</legend>
-    <label class="search-label">
-      <span>品目を検索</span>
-      <input type="search" bind:value={itemQuery} placeholder="例：食料" />
-    </label>
-    <div class="options item-options">
+  <SearchableFieldset
+    legend="品目（複数選択可）"
+    searchLabel="品目を検索"
+    bind:value={itemQuery}
+    placeholder="例：食料"
+  >
+    {#snippet options()}
       {#each filteredItems as item (item.code)}
-        <label class="option" style:--depth={item.displayDepth}>
+        <label
+          class="option"
+          style:padding-left={`calc(${item.displayDepth} * 0.65rem)`}
+        >
           <input
             type="checkbox"
             checked={itemIsSelected(item.code)}
@@ -98,18 +102,18 @@
           {item.name}
         </label>
       {:else}
-        <p class="muted">該当する品目がありません。</p>
+        <p class="muted search-empty-message">該当する品目がありません。</p>
       {/each}
-    </div>
-  </fieldset>
+    {/snippet}
+  </SearchableFieldset>
 
-  <fieldset>
-    <legend>地域（複数選択可）</legend>
-    <label class="search-label">
-      <span>地域を検索</span>
-      <input type="search" bind:value={regionQuery} placeholder="例：全国" />
-    </label>
-    <div class="options">
+  <SearchableFieldset
+    legend="地域（複数選択可）"
+    searchLabel="地域を検索"
+    bind:value={regionQuery}
+    placeholder="例：全国"
+  >
+    {#snippet options()}
       {#each filteredRegions as region (region.code)}
         <label class="option">
           <input
@@ -135,10 +139,10 @@
           {region.name}
         </label>
       {:else}
-        <p class="muted">該当する地域がありません。</p>
+        <p class="muted search-empty-message">該当する地域がありません。</p>
       {/each}
-    </div>
-  </fieldset>
+    {/snippet}
+  </SearchableFieldset>
 </div>
 
 <style>
@@ -146,64 +150,5 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-  fieldset {
-    min-width: 0;
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-default);
-    border-radius: var(--radius-md);
-  }
-  legend {
-    padding: 0 var(--space-1);
-    font-weight: 600;
-  }
-  .search-label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin-bottom: var(--space-2);
-    font-size: var(--font-size-sm);
-  }
-  .search-label input {
-    width: 100%;
-  }
-  .options {
-    display: flex;
-    flex-direction: column;
-    max-height: 12rem;
-    overflow-y: auto;
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) 0;
-    cursor: pointer;
-  }
-  .option input[type="checkbox"] {
-    width: 13px;
-    height: 13px;
-    flex: 0 0 13px;
-  }
-  .option input:indeterminate {
-    appearance: none;
-    border: 1px solid var(--focus-color);
-    border-radius: 0.2rem;
-    background-color: var(--focus-color);
-    background-image: linear-gradient(
-      var(--surface-color),
-      var(--surface-color)
-    );
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 60% 3px;
-  }
-  .item-options .option {
-    padding-left: calc(var(--depth) * 0.65rem);
-  }
-  .muted {
-    color: var(--text-muted-color);
-    font-size: var(--font-size-sm);
   }
 </style>

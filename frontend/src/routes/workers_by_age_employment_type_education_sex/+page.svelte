@@ -4,9 +4,9 @@
   import ReferenceTable from "#lib/ReferenceTable.svelte";
   import LicenseLink from "#lib/LicenseLink.svelte";
   import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
-  import deleteIcon from "#lib/assets/icons/delete.svg";
   import { onMount } from "svelte";
   import LoadState from "#lib/LoadState.svelte";
+  import SelectedSeriesPanel from "#lib/SelectedSeriesPanel.svelte";
   import BarChart from "./BarChart.svelte";
   import { fetchOptions, fetchSeries } from "./utils/fetchData.js";
 
@@ -68,6 +68,21 @@
     Boolean(options && selections.age && !selectedIndex && mode === "add"),
   );
   const items = $derived(mode === "compare" ? comparisonItems : normalItems);
+  const selectedSeriesRows = $derived(
+    items.map((item) => ({
+      key: item.key,
+      label: item.label,
+      removeLabel: `${item.label}を選択中一覧から削除`,
+      status: item.status === "loaded" ? undefined : item.status,
+      error: item.error,
+      statusMessage: item.data?.time_value_pairs.every(
+        (row) => row.value === null,
+      )
+        ? "数値を表示できる年がありません（すべて欠損）"
+        : undefined,
+      item,
+    })),
+  );
   const displayItems = $derived(
     items.map((item) => ({
       key: item.key,
@@ -679,54 +694,19 @@
             </details>
           </section>
           <section class="comparison-panel" aria-label="選択中の系列">
-            <details class="added-items" bind:open={panels.isComparisonOpen}>
-              <summary
-                ><h2>
-                  選択中の系列
-                  <span>{items.length}系列</span>
-                </h2></summary
-              >
-              <fieldset class="selected-list">
-                <legend>選択中の系列</legend>
-                {#if items.length === 0}
-                  <p class="empty-comparison">
-                    {#if mode === "compare" && !comparisonDimension}比較する属性を選んでください。{:else if mode === "compare"}比較する区分を選んでください。{:else}系列が追加されていません。{/if}
-                  </p>
-                {/if}
-                <ul>
-                  {#each items as item (item.key)}<li>
-                      <span>{item.label}</span>
-                      {#if item.status === "loading"}<span
-                          class="muted"
-                          role="status">取得中…</span
-                        >
-                      {:else if item.status === "error"}<span
-                          class="error"
-                          role="alert"
-                          >{item.error}<button onclick={() => startFetch(item)}
-                            >再試行</button
-                          ></span
-                        >
-                      {:else if item.data?.time_value_pairs.every((row) => row.value === null)}<span
-                          class="muted"
-                          >数値を表示できる年がありません（すべて欠損）</span
-                        >
-                      {/if}
-                      <button
-                        class="icon-button"
-                        aria-label={`${item.label}を選択中一覧から削除`}
-                        onclick={() => removeItem(item.key)}
-                        ><img src={deleteIcon} alt="" /></button
-                      >
-                    </li>{/each}
-                </ul>
-              </fieldset>
-              <button
-                class="reset-button"
-                onclick={clearItems}
-                disabled={items.length === 0}>すべて消去</button
-              >
-            </details>
+            <SelectedSeriesPanel
+              rows={selectedSeriesRows}
+              emptyMessage={mode === "compare" && !comparisonDimension
+                ? "比較する属性を選んでください。"
+                : mode === "compare"
+                  ? "比較する区分を選んでください。"
+                  : "系列が追加されていません。"}
+              bind:open={panels.isComparisonOpen}
+              resetDisabled={items.length === 0}
+              onremove={(row) => removeItem(row.item.key)}
+              onretry={(row) => startFetch(row.item)}
+              onreset={clearItems}
+            />
           </section>
         {/if}
         <ReferencePanel title="データについて">
@@ -820,9 +800,6 @@
   }
   select {
     padding: var(--space-2);
-  }
-  .error button {
-    margin-left: var(--space-2);
   }
   .muted {
     color: var(--text-muted-color);

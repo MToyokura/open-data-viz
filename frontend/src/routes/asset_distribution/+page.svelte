@@ -5,8 +5,8 @@
   import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
   import LicenseLink from "#lib/LicenseLink.svelte";
   import { onMount } from "svelte";
-  import deleteIcon from "#lib/assets/icons/delete.svg";
   import LoadState from "#lib/LoadState.svelte";
+  import SelectedSeriesPanel from "#lib/SelectedSeriesPanel.svelte";
   import DistributionChart from "./DistributionChart.svelte";
   import {
     fetchAssetDistribution,
@@ -229,6 +229,23 @@
       ).values(),
     ];
   });
+  const selectedSeriesRows = $derived(
+    activeCombinations.map((combination) => ({
+      key: combination.id,
+      label: displaySeriesLabel(combination),
+      removeLabel: `${displaySeriesLabel(combination)}を選択中一覧から削除`,
+      status: seriesFailures[combination.id]
+        ? "error"
+        : seriesEmpty[combination.id]
+          ? "empty"
+          : seriesItems[combination.id]
+            ? undefined
+            : "loading",
+      error: seriesFailures[combination.id],
+      id: combination.id,
+      combination,
+    })),
+  );
   const currentSeries = $derived.by(() => {
     if (
       !data ||
@@ -710,61 +727,19 @@
             class="comparison-panel"
             aria-label={comparisonMode ? "比較中のデータ" : "表示中の系列"}
           >
-            <details class="added-items" bind:open={panels.isComparisonOpen}>
-              <summary
-                ><h2>
-                  選択中の系列
-                  <span>{activeCombinations.length}系列</span>
-                </h2></summary
-              >
-              <fieldset class="selected-list">
-                <legend>選択中の系列</legend>
-                {#if activeCombinations.length}
-                  <ul>
-                    {#each activeCombinations as combination (combination.id)}
-                      {@const label = displaySeriesLabel(combination)}
-                      <li>
-                        <span>{label}</span>
-                        {#if seriesFailures[combination.id]}
-                          <span class="error" role="alert"
-                            >{seriesFailures[combination.id]}</span
-                          >
-                          <button
-                            type="button"
-                            onclick={() => retrySeries(combination.id)}
-                            >再試行</button
-                          >
-                        {:else if seriesEmpty[combination.id]}
-                          <span class="hint" role="status">該当データなし</span>
-                        {:else if !seriesItems[combination.id]}
-                          <span class="hint" role="status">取得中…</span>
-                        {/if}
-                        <button
-                          type="button"
-                          class="icon-button"
-                          aria-label="{label}を選択中一覧から削除"
-                          onclick={() => removeSeries(combination)}
-                          ><img
-                            src={deleteIcon}
-                            alt=""
-                            aria-hidden="true"
-                          /></button
-                        >
-                      </li>
-                    {/each}
-                  </ul>
-                {:else}
-                  <p class="empty-comparison">
-                    {#if comparisonMode && !comparisonDimension}比較する属性を選んでください。{:else if comparisonMode && compareCodes.length === 0}比較する区分を選んでください。{:else}表示系列がありません。{/if}
-                  </p>
-                {/if}
-              </fieldset>
-              <button
-                class="reset-button"
-                onclick={clearSeries}
-                disabled={activeCombinations.length === 0}>すべて消去</button
-              >
-            </details>
+            <SelectedSeriesPanel
+              rows={selectedSeriesRows}
+              emptyMessage={comparisonMode && !comparisonDimension
+                ? "比較する属性を選んでください。"
+                : comparisonMode && compareCodes.length === 0
+                  ? "比較する区分を選んでください。"
+                  : "表示系列がありません。"}
+              bind:open={panels.isComparisonOpen}
+              resetDisabled={activeCombinations.length === 0}
+              onremove={(row) => removeSeries(row.combination)}
+              onretry={(row) => retrySeries(row.id)}
+              onreset={clearSeries}
+            />
           </section>
         {/if}
 
