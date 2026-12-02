@@ -1,5 +1,5 @@
 <script>
-  import ChartViewControls from "#lib/ChartViewControls.svelte";
+  import ChartViewControls from "#lib/charts/ChartViewControls.svelte";
   import { onMount } from "svelte";
   import Spinner from "#lib/Spinner.svelte";
 

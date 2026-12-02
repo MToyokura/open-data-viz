@@ -1,5 +1,5 @@
 <script>
-  import SearchableFieldset from "#lib/SearchableFieldset.svelte";
+  import SearchableFieldset from "#lib/workspace/SearchableFieldset.svelte";
   import { buildItemDisplayHierarchy } from "./utils/itemDisplayHierarchy.js";
 
   /** @typedef {{ code: string, name: string, level?: string, parentCode?: string }} Item */

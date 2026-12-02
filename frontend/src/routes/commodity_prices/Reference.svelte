@@ -1,6 +1,6 @@
 <script>
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
 
   let { rebaseEnabled = false } = $props();
 

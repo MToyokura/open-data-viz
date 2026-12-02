@@ -1,13 +1,13 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
   import LoadState from "#lib/LoadState.svelte";
-  import SelectedSeriesPanel from "#lib/SelectedSeriesPanel.svelte";
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
-  import { useResponsivePanels } from "#lib/useResponsivePanels.svelte.js";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import SelectedSeriesPanel from "#lib/workspace/SelectedSeriesPanel.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
+  import { useResponsivePanels } from "#lib/workspace/useResponsivePanels.svelte.js";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import { onMount, untrack } from "svelte";
-  import LineChart from "#lib/LineChart.svelte";
+  import LineChart from "#lib/charts/LineChart.svelte";
   import Selectors from "./Selectors.svelte";
   import { fetchLookups, fetchSeries } from "./utils/fetchData.js";
   import { transformData } from "./utils/transformData.js";

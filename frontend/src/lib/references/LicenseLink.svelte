@@ -1,6 +1,6 @@
 <script>
-  import CcIcon from "#lib/CcIcon.svelte";
-  import CcZeroIcon from "#lib/CcZeroIcon.svelte";
+  import CcIcon from "#lib/references/CcIcon.svelte";
+  import CcZeroIcon from "#lib/references/CcZeroIcon.svelte";
 
   let { variant = "workspace" } = $props();
 </script>

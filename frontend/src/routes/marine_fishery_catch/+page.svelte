@@ -1,12 +1,12 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
   import LoadState from "#lib/LoadState.svelte";
   import { VITE_STORAGE_BASE_URL } from "#lib/paths.js";
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import SelectedSeriesPanel from "#lib/SelectedSeriesPanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
-  import { useResponsivePanels } from "#lib/useResponsivePanels.svelte.js";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import SelectedSeriesPanel from "#lib/workspace/SelectedSeriesPanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
+  import { useResponsivePanels } from "#lib/workspace/useResponsivePanels.svelte.js";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import { onMount } from "svelte";
 
   /** @typedef {{id:string,label:string,groupPath:string[],type:string,values:(number|null)[]}} FisherySeries */

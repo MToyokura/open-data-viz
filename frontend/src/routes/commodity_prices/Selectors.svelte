@@ -1,5 +1,5 @@
 <script>
-  import SearchableFieldset from "#lib/SearchableFieldset.svelte";
+  import SearchableFieldset from "#lib/workspace/SearchableFieldset.svelte";
   /** @typedef {import("./constants/types.js").AreaLookup} AreaLookup */
   /** @typedef {import("./constants/types.js").Cat02Lookup} Cat02Lookup */
   /** @typedef {{ cat02Code: string, areaCode: string }} Combination */

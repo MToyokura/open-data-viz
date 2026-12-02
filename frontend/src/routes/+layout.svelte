@@ -1,5 +1,5 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
   import { page } from "$app/state";
   import { VITE_ROOT_PATH } from "#lib/paths.js";
 

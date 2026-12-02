@@ -1,11 +1,11 @@
 <script>
-  import { useResponsivePanels } from "#lib/useResponsivePanels.svelte.js";
-  import LicenseLink from "#lib/LicenseLink.svelte";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import { useResponsivePanels } from "#lib/workspace/useResponsivePanels.svelte.js";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import { untrack } from "svelte";
   import LoadState from "#lib/LoadState.svelte";
-  import SelectedSeriesPanel from "#lib/SelectedSeriesPanel.svelte";
-  import LineChart from "#lib/LineChart.svelte";
+  import SelectedSeriesPanel from "#lib/workspace/SelectedSeriesPanel.svelte";
+  import LineChart from "#lib/charts/LineChart.svelte";
   import Reference from "./Reference.svelte";
   import Selectors from "./Selectors.svelte";
   import { fetchCommodityPrices } from "./utils/fetchCommodityPrices";
