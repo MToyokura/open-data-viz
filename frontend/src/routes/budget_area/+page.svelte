@@ -505,7 +505,7 @@
   <title>金額を面積で見る | Open Data Viz</title>
 </svelte:head>
 
-<div class="visualization-page">
+<div class="visualization-page visualization-page--chart-first">
   <main class="page-content">
     <WorkspaceHeader title="金額を面積で見る" />
     <div class="workspace">
@@ -647,9 +647,6 @@
         class="chart-panel map-panel"
         aria-label={`${location.name}を基準とした面積の地図`}
       >
-        <div class={["map-frame", { picking: pickingLocation }]}>
-          <div class="map" {@attach attachMap}></div>
-        </div>
         {#if pickingLocation}
           <div class="pick-controls">
             <p role="status">
@@ -660,6 +657,9 @@
             >
           </div>
         {/if}
+        <div class={["map-frame", { picking: pickingLocation }]}>
+          <div class="map" {@attach attachMap}></div>
+        </div>
         {#if mapError || tileError}
           <p class="map-status" role="status">
             {mapError || "一部の地図タイルを読み込めませんでした。"}
@@ -803,16 +803,10 @@
   }
 
   .pick-controls {
-    position: absolute;
-    z-index: 500;
-    inset: 0.75rem 0.75rem auto;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-  .pick-controls {
     padding: 0.55rem 0.7rem;
     background: #eaf2f8;
     font-size: 0.875rem;
@@ -886,8 +880,8 @@
   }
 
   @media (max-width: 50rem) {
-    .map-frame {
-      min-height: clamp(21rem, 62dvh, 42rem);
+    .map {
+      height: clamp(21rem, 62dvh, 42rem);
     }
   }
 </style>
