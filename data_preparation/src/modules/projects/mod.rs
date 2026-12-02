@@ -1,4 +1,5 @@
 pub mod asset_distribution;
+pub mod budget_area;
 pub mod commodity_prices;
 pub mod consumer_price_index;
 pub mod social_security_budget_flow;

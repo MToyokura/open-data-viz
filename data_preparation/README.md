@@ -66,6 +66,16 @@ e-Stat 表 `0004056120` の全メタデータ・ページ分割データを取�
 
 このデータは `VITE_STORAGE_BASE_URL` で指定する外部ストレージの `/asset_distribution/` 以下から配信します。GitHub Actions の現行 workflow はフロントエンドのみを GitHub Pages に公開し、外部データのアップロードやキャッシュ更新は行いません。
 
+## 家計純資産分布のe-Stat調査
+
+2024年全国家計構造調査の表7-82・7-64・4-21-1・4-21-2・4-21-3を取得し、純資産十分位・五分位から上位10％・20％・30％の保有割合を検討します。
+
+```sh
+./scripts/prepare.sh run -- household-wealth-inspect
+```
+
+全件API応答、SHA-256、集計条件、計算方法は[調査記録](inspections/household_wealth_distribution/README.md)を参照してください。
+
 ## 消費者物価指数のAPI調査
 
 e-Stat 表 `0004052037` のメタデータと小さなAPI応答標本を取得します。

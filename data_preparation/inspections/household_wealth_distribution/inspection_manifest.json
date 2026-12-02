@@ -1,0 +1,90 @@
+{
+  "captured_at_unix": 1796207007,
+  "data_request": {
+    "endpoint": "getStatsData",
+    "filters": "none; full table response",
+    "limit": 100000,
+    "meta_get_flg": "N",
+    "start_position": 1
+  },
+  "metadata_request": {
+    "endpoint": "getMetaInfo",
+    "lang": "J"
+  },
+  "method": "e-Stat getMetaInfo/getStatsData/getStatsList through data_preparation/src/modules/estat_api",
+  "search": {
+    "endpoint": "getStatsList",
+    "limit": 1000,
+    "response_file": "stats_list_search.json",
+    "response_sha256": "b80182394282e51d7f6ccb88a66ad68427c22a7c805394fa124dd2b1972df178",
+    "search_word": "全国家計構造調査",
+    "survey_years": "2024"
+  },
+  "tables": [
+    {
+      "captured_records": 1008,
+      "data_file": "0004056298_data.json",
+      "metadata_file": "0004056298_metadata.json",
+      "metadata_sha256": "706561aa162b5d296cfa8a1b60edac143ab92987fef0246b96ebc86e1bc70391",
+      "reported_total_records": 1008,
+      "response_sha256": "d9287e57f556465ece9a333107f50094efa98d198d760627c4aa9abf47772a8b",
+      "stats_data_id": "0004056298",
+      "table_title": {
+        "$": "1世帯当たり資産現在高・負債現在高 資産額階級(24区分)・資産額十分位階級(12区分)，資産・負債の種類(42区分)別1世帯当たり資産現在高・負債現在高－全国",
+        "@no": "7-82"
+      }
+    },
+    {
+      "captured_records": 13,
+      "data_file": "0004056264_data.json",
+      "metadata_file": "0004056264_metadata.json",
+      "metadata_sha256": "ed1c6bc581ff8662ba6f3874774007f7fa47ae36806b2885226f35d05fafd0e8",
+      "reported_total_records": 13,
+      "response_sha256": "e50ad56c6f311c21e415feef18f3a0134681317f3ceefd6971011a3e6b5aa448",
+      "stats_data_id": "0004056264",
+      "table_title": {
+        "$": "境界値 資産額十分位階級の境界値－全国",
+        "@no": "7-64"
+      }
+    },
+    {
+      "captured_records": 34560,
+      "data_file": "0004056060_data.json",
+      "metadata_file": "0004056060_metadata.json",
+      "metadata_sha256": "5f0fc7179e6bb205b576ce7404319d19469628645c9c722409edea76bd25a969",
+      "reported_total_records": 34560,
+      "response_sha256": "1b6dbf2251e0b1dae846f3002e5bfaa790f6ddb3e3976b87299681f52a636b32",
+      "stats_data_id": "0004056060",
+      "table_title": {
+        "$": "1世帯当たり資産現在高・負債現在高 世帯の種類(3区分)，世帯区分(4区分)，世帯主の性別(3区分)，資産額階級(20区分)，資産・負債の種類(42区分)別１世帯当たり資産現在高・負債現在高－全国",
+        "@no": "4-21-1"
+      }
+    },
+    {
+      "captured_records": 22464,
+      "data_file": "0004056061_data.json",
+      "metadata_file": "0004056061_metadata.json",
+      "metadata_sha256": "d43a27345011a8ed90d938360821ad865cb34c556313b2a3afc5ae273bd225cf",
+      "reported_total_records": 22464,
+      "response_sha256": "a5387e12657d79b44d238131e7ed60d9cde9a44f18f47eee4b25105338529c5f",
+      "stats_data_id": "0004056061",
+      "table_title": {
+        "$": "1世帯当たり資産現在高・負債現在高 世帯の種類(3区分)，世帯区分(4区分)，世帯主の性別(3区分)，資産額十分位階級(13区分)，資産・負債の種類(42区分)別１世帯当たり資産現在高・負債現在高－全国",
+        "@no": "4-21-2"
+      }
+    },
+    {
+      "captured_records": 10368,
+      "data_file": "0004056025_data.json",
+      "metadata_file": "0004056025_metadata.json",
+      "metadata_sha256": "a63b72471ae9194dc950bf9f159b44610488cd9ac39e2d9cc6e394a1ee7bc8cc",
+      "reported_total_records": 10368,
+      "response_sha256": "cdf9fd4366f9ad31ba05f2b3a84d4c898b51fea71f48b49fb4ed76e2653d0a04",
+      "stats_data_id": "0004056025",
+      "table_title": {
+        "$": "1世帯当たり資産現在高・負債現在高 世帯の種類(3区分)，世帯区分(4区分)，世帯主の性別(3区分)，資産額五分位階級(6区分)，資産・負債の種類(42区分)別１世帯当たり資産現在高・負債現在高－全国",
+        "@no": "4-21-3"
+      }
+    }
+  ]
+}

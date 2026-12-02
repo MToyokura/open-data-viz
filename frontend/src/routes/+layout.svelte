@@ -9,6 +9,7 @@
   );
   const isWorkspace = $derived(
     isRelay ||
+      page.route.id === "/budget_area" ||
       page.url.pathname.includes("/commodity_prices") ||
       page.url.pathname.includes("/consumer_price_index") ||
       page.url.pathname.includes("/marine_fishery_catch") ||

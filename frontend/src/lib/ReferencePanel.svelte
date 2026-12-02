@@ -3,10 +3,7 @@
   let { title, marginTop = "var(--space-4)", children } = $props();
 </script>
 
-<section
-  class="reference ui-panel"
-  style:margin-top={marginTop}
->
+<section class="reference ui-panel" style:margin-top={marginTop}>
   {#if title}<h2>{title}</h2>{/if}
   {@render children()}
 </section>

@@ -1,0 +1,311 @@
+{
+  "area": "全国",
+  "calculations": {
+    "table_4_21_2": {
+      "estimated_households_by_decile": [
+        {
+          "code": "01",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "02",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "03",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "04",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "05",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "06",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "07",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "08",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "09",
+          "estimated_households": 5237058
+        },
+        {
+          "code": "10",
+          "estimated_households": 5237058
+        }
+      ],
+      "input_sha256": "a5387e12657d79b44d238131e7ed60d9cde9a44f18f47eee4b25105338529c5f",
+      "mean_net_worth_by_decile": [
+        {
+          "code": "01",
+          "unit": "千円",
+          "value_thousand_yen_per_household": -4928
+        },
+        {
+          "code": "02",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 664
+        },
+        {
+          "code": "03",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 3511
+        },
+        {
+          "code": "04",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 7877
+        },
+        {
+          "code": "05",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 13172
+        },
+        {
+          "code": "06",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 19922
+        },
+        {
+          "code": "07",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 28462
+        },
+        {
+          "code": "08",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 40516
+        },
+        {
+          "code": "09",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 61119
+        },
+        {
+          "code": "10",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 145334
+        }
+      ],
+      "stats_data_id": "0004056061",
+      "top_10_percent": {
+        "denominator": 315649,
+        "numerator": 145334,
+        "share_percent": 46.042914756580885
+      },
+      "top_10_percent_total_yen": 761122587372000,
+      "top_20_percent": {
+        "denominator": 315649,
+        "numerator": 206453,
+        "share_percent": 65.40587804808506
+      },
+      "top_20_percent_total_yen": 1081206335274000,
+      "top_30_percent": {
+        "denominator": 315649,
+        "numerator": 246969,
+        "share_percent": 78.24165449597496
+      },
+      "top_30_percent_total_yen": 1293390977202000,
+      "total_net_wealth_from_deciles_yen": 1653072120642000
+    },
+    "table_4_21_3": {
+      "estimated_households_by_quintile": [
+        {
+          "code": "1",
+          "estimated_households": 10474116
+        },
+        {
+          "code": "2",
+          "estimated_households": 10474116
+        },
+        {
+          "code": "3",
+          "estimated_households": 10474116
+        },
+        {
+          "code": "4",
+          "estimated_households": 10474116
+        },
+        {
+          "code": "5",
+          "estimated_households": 10474116
+        }
+      ],
+      "input_sha256": "cdf9fd4366f9ad31ba05f2b3a84d4c898b51fea71f48b49fb4ed76e2653d0a04",
+      "mean_net_worth_by_quintile": [
+        {
+          "code": "1",
+          "unit": "千円",
+          "value_thousand_yen_per_household": -2132
+        },
+        {
+          "code": "2",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 5694
+        },
+        {
+          "code": "3",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 16547
+        },
+        {
+          "code": "4",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 34489
+        },
+        {
+          "code": "5",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 103227
+        }
+      ],
+      "stats_data_id": "0004056025",
+      "top_20_percent": {
+        "denominator": 157825,
+        "numerator": 103227,
+        "share_percent": 65.405987644543
+      },
+      "top_20_percent_total_yen": 1081211572332000
+    },
+    "table_7_82": {
+      "input_sha256": "d9287e57f556465ece9a333107f50094efa98d198d760627c4aa9abf47772a8b",
+      "mean_net_worth_by_decile": [
+        {
+          "code": "R11",
+          "unit": "千円",
+          "value_thousand_yen_per_household": -4805
+        },
+        {
+          "code": "R12",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 710
+        },
+        {
+          "code": "R13",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 3644
+        },
+        {
+          "code": "R14",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 8053
+        },
+        {
+          "code": "R15",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 13404
+        },
+        {
+          "code": "R16",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 20165
+        },
+        {
+          "code": "R17",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 28741
+        },
+        {
+          "code": "R18",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 40901
+        },
+        {
+          "code": "R19",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 61585
+        },
+        {
+          "code": "R20",
+          "unit": "千円",
+          "value_thousand_yen_per_household": 146326
+        }
+      ],
+      "stats_data_id": "0004056298",
+      "top_10_percent": {
+        "denominator": 318724,
+        "numerator": 146326,
+        "share_percent": 45.90994088929607
+      },
+      "top_20_percent": {
+        "denominator": 318724,
+        "numerator": 207911,
+        "share_percent": 65.23230130143949
+      }
+    }
+  },
+  "measure": "純資産総額（純金融資産＋住宅・宅地）",
+  "method": "Each published decile/quintile contains an equal share of households. Shares are calculated from the published mean net worth per group. National amounts multiply each published mean (thousand yen per household) by the same table's estimated household count and by 1,000 to convert to yen. No external aggregate is mixed in.",
+  "population": "総世帯・全世帯・男女計",
+  "table_7_64_boundaries": {
+    "input_sha256": "e50ad56c6f311c21e415feef18f3a0134681317f3ceefd6971011a3e6b5aa448",
+    "published_values": [
+      {
+        "code": "00",
+        "value": "-"
+      },
+      {
+        "code": "01",
+        "value": "0"
+      },
+      {
+        "code": "02",
+        "value": "190"
+      },
+      {
+        "code": "03",
+        "value": "565"
+      },
+      {
+        "code": "04",
+        "value": "1055"
+      },
+      {
+        "code": "05",
+        "value": "1652"
+      },
+      {
+        "code": "06",
+        "value": "2406"
+      },
+      {
+        "code": "07",
+        "value": "3395"
+      },
+      {
+        "code": "08",
+        "value": "4910"
+      },
+      {
+        "code": "09",
+        "value": "7844"
+      },
+      {
+        "code": "10",
+        "value": "-"
+      },
+      {
+        "code": "R11",
+        "value": "11436"
+      },
+      {
+        "code": "R12",
+        "value": "23618"
+      }
+    ],
+    "stats_data_id": "0004056264",
+    "unit": "万円"
+  },
+  "unit": "千円/世帯",
+  "year": 2024
+}
