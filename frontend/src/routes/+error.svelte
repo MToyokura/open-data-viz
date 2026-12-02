@@ -41,7 +41,7 @@
 
   h1 {
     margin: 0 0 var(--space-4);
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
   }
 
   .error-message {
@@ -50,7 +50,7 @@
 
   .error-code {
     color: var(--text-muted-color);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
   }
 
   .home-link {

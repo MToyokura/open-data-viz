@@ -893,14 +893,14 @@
   }
   .chart-title {
     margin: 0 0 var(--space-3);
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
   .value-states {
     margin: var(--space-6) 0;
   }
   .value-states h2 {
     margin: 0 0 var(--space-3);
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
   .value-states ul {
     padding-left: 1.4rem;

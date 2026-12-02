@@ -31,3 +31,13 @@
     {/each}
   </tbody>
 </table>
+
+<style>
+  .reference-table {
+    margin-top: var(--space-4);
+  }
+
+  .reference-table a {
+    word-break: break-all;
+  }
+</style>
