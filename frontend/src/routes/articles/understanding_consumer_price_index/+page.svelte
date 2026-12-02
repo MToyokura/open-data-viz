@@ -827,7 +827,7 @@
     inline-size: 100%;
     table-layout: fixed;
     border-collapse: collapse;
-    font-size: 0.95rem;
+    font-size: var(--font-size-sm);
   }
 
   .model-item-table caption,

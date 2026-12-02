@@ -1,12 +1,12 @@
 <script>
-  import deleteIcon from "#lib/assets/icons/delete.svg";
-  import LicenseLink from "#lib/LicenseLink.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
   import LoadState from "#lib/LoadState.svelte";
   import { VITE_STORAGE_BASE_URL } from "#lib/paths.js";
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
-  import { useResponsivePanels } from "#lib/useResponsivePanels.svelte.js";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import SelectedSeriesPanel from "#lib/workspace/SelectedSeriesPanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
+  import { useResponsivePanels } from "#lib/workspace/useResponsivePanels.svelte.js";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import { onMount } from "svelte";
 
   /** @typedef {{id:string,label:string,groupPath:string[],type:string,values:(number|null)[]}} FisherySeries */
@@ -40,6 +40,14 @@
   );
   let selected = $derived(
     selectedIds.flatMap((id) => series.filter((item) => item.id === id)),
+  );
+  let selectedSeriesRows = $derived(
+    selected.map((item) => ({
+      key: item.id,
+      label: seriesLabel(item),
+      removeLabel: `${item.label}を選択中一覧から削除`,
+      id: item.id,
+    })),
   );
   let selectedNotes = $derived(
     data.notes
@@ -207,42 +215,14 @@
             </details>
           </section>
           <section class="comparison-panel" aria-label="選択中の系列">
-            <details class="added-items" bind:open={panels.isComparisonOpen}>
-              <summary>
-                <h2>選択中の系列 <span>{selected.length}系列</span></h2>
-              </summary>
-              <fieldset class="selected-list">
-                <legend>選択中の系列</legend>
-                {#if selected.length > 0}
-                  <ul>
-                    {#each selected as item (item.id)}
-                      <li>
-                        <span>{seriesLabel(item)}</span>
-                        <button
-                          type="button"
-                          class="icon-button"
-                          aria-label="{item.label}を選択中一覧から削除"
-                          onclick={() => removeSeries(item.id)}
-                          ><img
-                            src={deleteIcon}
-                            alt=""
-                            aria-hidden="true"
-                          /></button
-                        >
-                      </li>
-                    {/each}
-                  </ul>
-                {:else}
-                  <p class="empty-comparison">魚種を選択してください。</p>
-                {/if}
-              </fieldset>
-              <button
-                type="button"
-                class="reset-button"
-                disabled={selectedIds.length === 0}
-                onclick={() => (selectedIds = [])}>すべて消去</button
-              >
-            </details>
+            <SelectedSeriesPanel
+              rows={selectedSeriesRows}
+              emptyMessage="魚種を選択してください。"
+              bind:open={panels.isComparisonOpen}
+              resetDisabled={selectedIds.length === 0}
+              onremove={(item) => removeSeries(item.id)}
+              onreset={() => (selectedIds = [])}
+            />
           </section>
           <ReferencePanel title="データについて">
             <p>

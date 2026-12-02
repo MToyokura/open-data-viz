@@ -11,12 +11,12 @@
 <style>
   .reference h2 {
     margin: 0 0 var(--space-4);
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
 
   .reference :global(h3) {
     margin: var(--space-4) 0 var(--space-3);
-    font-size: 1rem;
+    font-size: var(--font-size-md);
   }
 
   .reference :global(.reference-notes) {
@@ -28,11 +28,4 @@
     margin-top: var(--space-3);
   }
 
-  :global(.reference-table) {
-    margin-top: var(--space-4);
-  }
-
-  :global(.reference-table a) {
-    word-break: break-all;
-  }
 </style>

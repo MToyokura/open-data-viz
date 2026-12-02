@@ -1,8 +1,8 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import LoadState from "#lib/LoadState.svelte";
   /** @typedef {import("./constants/types.js").PrefectureMonth} PrefectureMonth */
   import RelayMap from "./RelayMap.svelte";
@@ -562,16 +562,16 @@
   }
   .map-heading h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
   .map-heading p {
     margin: var(--space-1) 0 0;
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     color: var(--text-muted-color);
   }
   .details-column h2,
   .selection-heading h3 {
-    font-size: 1rem;
+    font-size: var(--font-size-md);
   }
 
   .controls,
@@ -632,7 +632,7 @@
     width: var(--control-size);
     height: var(--control-height);
     padding: 0;
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
     line-height: 1;
   }
   .month-control > strong {

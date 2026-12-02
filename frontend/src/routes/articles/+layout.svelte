@@ -1,5 +1,5 @@
 <script>
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
 
   let { children } = $props();
 </script>

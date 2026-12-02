@@ -1,11 +1,11 @@
 <script>
-  import ChartViewControls from "#lib/ChartViewControls.svelte";
+  import ChartViewControls from "#lib/charts/ChartViewControls.svelte";
   import { onMount } from "svelte";
   /** @typedef {import("echarts").EChartsType} EChartsType */
   /** @typedef {import("echarts").EChartsOption} EChartsOption */
 
-  /** @type {{ viewMode: "fit" | "scroll", chartData: EChartsOption }} */
-  let { chartData, viewMode = $bindable() } = $props();
+  /** @type {{ viewMode: "fit" | "scroll", chartData: EChartsOption, accessibleName: string }} */
+  let { chartData, accessibleName, viewMode = $bindable() } = $props();
 
   /** @type {HTMLDivElement} */
   let scrollContainer;
@@ -86,15 +86,15 @@
   bind:this={scrollContainer}
   role="region"
   aria-label={viewMode === "fit"
-    ? "価格推移グラフ（画面幅表示）"
-    : "価格推移グラフ。左右にスクロールできます"}
+    ? `${accessibleName}推移グラフ（画面幅表示）`
+    : `${accessibleName}推移グラフ。左右にスクロールできます`}
 >
   <div
     id="chart-container"
     class="chart-scroll-content"
     bind:this={container}
     role="img"
-    aria-label="価格の推移"
+    aria-label="{accessibleName}の推移"
   ></div>
 </div>
 

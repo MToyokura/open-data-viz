@@ -70,6 +70,61 @@ test("consumer price index workspace plots a selected series", async ({
   await expect(
     page.getByRole("img", { name: /総合【全国】/ }).locator("canvas"),
   ).toBeVisible();
+
+  const chart = page.getByRole("img", { name: /総合【全国】/ });
+  for (const width of [760, 801, 800, 760]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(chart.locator("canvas")).toBeVisible();
+    await expect(
+      selectors.getByRole("checkbox", { name: "総合", exact: true }),
+    ).toBeVisible();
+    const mobile = width <= 800;
+    if (mobile) {
+      await expect(page.locator("details.selector-panel")).toHaveAttribute("open");
+      await expect(
+        page.locator("details.selector-panel summary"),
+      ).toBeVisible();
+    } else {
+      await expect(page.locator("details.selector-panel")).toHaveAttribute("open");
+      await expect(
+        page.locator("details.selector-panel summary"),
+      ).toBeHidden();
+    }
+  }
+});
+
+test("CPI explainer remains usable at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/articles/understanding_consumer_price_index");
+  const title = page.locator(".article-title");
+  await expect(title).toBeVisible();
+  await expect(page.locator(".katex").first()).toBeVisible();
+  const permalink = page.locator(".article-heading a").first();
+  await permalink.focus();
+  await expect(permalink).toBeFocused();
+  await expect(permalink.locator(".anchor-symbol")).toHaveCSS("visibility", "visible");
+  await expect(page.locator(".article-chart").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("budget map amount labels remain keyboard usable on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from([]) }),
+  );
+  await page.goto("/budget_area");
+  const label = page.locator(".amount-label button").first();
+  await expect(label).toBeVisible({ timeout: 15000 });
+  const labelText = await label.innerText();
+  for (let index = 0; index < 80; index += 1) {
+    if (await label.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(label).toBeFocused();
+  await expect(label).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#amount-detail h2")).toHaveText(labelText);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("vegetable production relay renders a map for the loaded month", async ({

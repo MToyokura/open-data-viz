@@ -1,11 +1,11 @@
 <script>
-  import { useResponsivePanels } from "#lib/useResponsivePanels.svelte.js";
-  import LicenseLink from "#lib/LicenseLink.svelte";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import { useResponsivePanels } from "#lib/workspace/useResponsivePanels.svelte.js";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import { untrack } from "svelte";
-  import deleteIcon from "#lib/assets/icons/delete.svg";
   import LoadState from "#lib/LoadState.svelte";
-  import LineChart from "./LineChart.svelte";
+  import SelectedSeriesPanel from "#lib/workspace/SelectedSeriesPanel.svelte";
+  import LineChart from "#lib/charts/LineChart.svelte";
   import Reference from "./Reference.svelte";
   import Selectors from "./Selectors.svelte";
   import { fetchCommodityPrices } from "./utils/fetchCommodityPrices";
@@ -58,6 +58,20 @@
     selectedCombinations.map(
       ({ cat02Code, areaCode }) => `${cat02Code}:${areaCode}`,
     ),
+  );
+  let selectedSeriesRows = $derived(
+    selectedCombinations.map((item) => {
+      const key = `${item.cat02Code}:${item.areaCode}`;
+      return {
+        key,
+        label: `${item.cat02Name}【${item.areaName}】`,
+        removeLabel: `${item.cat02Name}【${item.areaName}】を選択中一覧から削除`,
+        status: seriesStates[key]?.status,
+        error: seriesStates[key]?.error ?? "データを取得できませんでした",
+        cat02Code: item.cat02Code,
+        areaCode: item.areaCode,
+      };
+    }),
   );
   let selectedCommodityPrices = $derived(
     activeKeys.map((key) => commodityPricesByKey[key]).filter(Boolean),
@@ -230,66 +244,18 @@
             </details>
           </section>
           <section class="comparison-panel" aria-label="選択中の系列">
-            <details class="added-items" bind:open={panels.isComparisonOpen}>
-              <summary>
-                <h2>
-                  選択中の系列 <span>{selectedCombinations.length}系列</span>
-                </h2>
-              </summary>
-              <fieldset class="selected-list">
-                <legend>選択中の系列</legend>
-                {#if selectedCombinations.length > 0}
-                  <ul>
-                    {#each selectedCombinations as item (`${item.cat02Code}:${item.areaCode}`)}
-                      {@const key = `${item.cat02Code}:${item.areaCode}`}
-                      <li>
-                        <span>{item.cat02Name}【{item.areaName}】</span>
-                        {#if seriesStates[key]?.status === "loading"}
-                          <span class="muted" role="status">取得中…</span>
-                        {:else if seriesStates[key]?.status === "error"}
-                          <span class="error" role="alert">
-                            {seriesStates[key].error ??
-                              "データを取得できませんでした"}
-                          </span>
-                          <button
-                            type="button"
-                            onclick={() =>
-                              retrySeries(item.cat02Code, item.areaCode)}
-                          >
-                            再試行
-                          </button>
-                        {:else if seriesStates[key]?.status === "empty"}
-                          <span class="muted" role="status">該当データなし</span
-                          >
-                        {/if}
-                        <button
-                          type="button"
-                          class="icon-button"
-                          aria-label="{item.cat02Name}【{item.areaName}】を選択中一覧から削除"
-                          onclick={() =>
-                            handleRemove(item.cat02Code, item.areaCode)}
-                          ><img
-                            src={deleteIcon}
-                            alt=""
-                            aria-hidden="true"
-                          /></button
-                        >
-                      </li>
-                    {/each}
-                  </ul>
-                {:else}
-                  <p class="empty-comparison">選択されていません。</p>
-                {/if}
-              </fieldset>
-              <button
-                onclick={handleReset}
-                class="reset-button"
-                disabled={selectedCat02Codes.length === 0 &&
-                  selectedAreaCodes.length === 0 &&
-                  excludedPairKeys.length === 0 &&
-                  selectedMonth === null}>すべて消去</button
-              >
-            </details>
+            <SelectedSeriesPanel
+              rows={selectedSeriesRows}
+              emptyMessage="選択されていません。"
+              bind:open={panels.isComparisonOpen}
+              resetDisabled={selectedCat02Codes.length === 0 &&
+                selectedAreaCodes.length === 0 &&
+                excludedPairKeys.length === 0 &&
+                selectedMonth === null}
+              onremove={(item) => handleRemove(item.cat02Code, item.areaCode)}
+              onretry={(item) => retrySeries(item.cat02Code, item.areaCode)}
+              onreset={handleReset}
+            />
           </section>
         {/if}
         <Reference rebaseEnabled={effectiveMonth !== null} />
@@ -351,7 +317,7 @@
           </p>
         {/if}
         {#if chartData}
-          <LineChart {chartData} bind:viewMode />
+          <LineChart {chartData} accessibleName="価格" bind:viewMode />
         {:else if selectedCombinations.length > 0}
           <div class="empty-chart">
             <h2>価格の推移を比較</h2>

@@ -19,11 +19,21 @@
   --danger-color: #b42318;
   --focus-color: var(--accent-color);
 
+  /* Shared text hierarchy. */
+  --font-size-xs: 0.8125rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-home-hero: clamp(2.85rem, 9vw, 7rem);
+  --font-size-article-title: clamp(1.7rem, 5vw, 2.15rem);
+
   /* Type for chart labels and floating details. */
   --chart-font-size-title: 1.1875rem;
-  --chart-font-size-label: 1rem;
-  --chart-font-size-detail: 0.8125rem;
-  --tooltip-font-size: 0.875rem;
+  --chart-font-size-label: var(--font-size-md);
+  --chart-font-size-detail: var(--font-size-xs);
+  --tooltip-font-size: var(--font-size-sm);
   --tooltip-background: var(--surface-color);
   --tooltip-color: var(--text-color);
   --tooltip-border-color: var(--border-color);
@@ -68,7 +78,7 @@ body {
   margin: 0;
   color-scheme: light;
   font:
-    1rem/1.65 system-ui,
+    var(--font-size-md)/1.65 system-ui,
     "Hiragino Sans",
     "Yu Gothic",
     sans-serif;
@@ -630,7 +640,7 @@ button:not(:disabled):hover {
   text-wrap: balance;
 }
 .home h2 {
-  font-size: 1.3rem;
+  font-size: var(--font-size-xl);
 }
 .home h3 {
   font-size: 0.95rem;
@@ -693,7 +703,7 @@ button:not(:disabled):hover {
   margin-block: 0.5rem 2.5rem;
 }
 .home .hero h1 {
-  font-size: clamp(2.85rem, 9vw, 7rem);
+  font-size: var(--font-size-home-hero);
   font-weight: 830;
   color: var(--heading-color);
 }
@@ -793,7 +803,7 @@ button:not(:disabled):hover {
   justify-self: stretch;
   margin: 0;
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
   font-weight: 700;
   text-align: center;
   overflow-wrap: anywhere;
@@ -807,7 +817,7 @@ button:not(:disabled):hover {
   }
 
   .page-heading-title {
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
     text-align: end;
   }
 }
@@ -821,7 +831,7 @@ button:not(:disabled):hover {
 .article-page .article-content {
   max-width: 39rem;
   margin: 0 auto;
-  font-size: 1.02rem;
+  font-size: var(--font-size-md);
   line-height: 1.9;
 }
 
@@ -837,7 +847,7 @@ button:not(:disabled):hover {
 .article-page .article-content .article-title {
   margin: 0 0 0.25rem;
   color: #1f1f1f;
-  font-size: clamp(1.7rem, 5vw, 2.15rem);
+  font-size: var(--font-size-article-title);
 }
 
 .article-page .article-dates {
@@ -846,7 +856,7 @@ button:not(:disabled):hover {
   gap: 0.25rem 1.25rem;
   margin: 0.5rem 0 0;
   color: var(--text-muted-color);
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
@@ -861,7 +871,7 @@ button:not(:disabled):hover {
 
 .article-page .article-content h2 {
   margin: 3rem 0 0.8rem;
-  font-size: 1.55rem;
+  font-size: var(--font-size-2xl);
 }
 
 .article-page .article-content p {
@@ -886,7 +896,7 @@ button:not(:disabled):hover {
   margin: 1.5rem 0 2rem;
   border: var(--border-default);
   color: var(--text-muted-color);
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }
 
 .article-page .separate-chart--small {
@@ -916,13 +926,13 @@ button:not(:disabled):hover {
 
 .article-page .news-card span {
   color: var(--text-muted-color);
-  font-size: 0.88rem;
+  font-size: var(--font-size-sm);
   line-height: 1.6;
 }
 
 .article-page .news-card small {
   color: var(--text-muted-color);
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .article-page .article-chart {
@@ -948,19 +958,19 @@ button:not(:disabled):hover {
   place-items: center;
   background: var(--surface-color);
   color: var(--text-muted-color);
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }
 
 .article-page .article-chart figcaption {
   margin-top: 0.65rem;
   color: var(--text-muted-color);
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   text-align: center;
 }
 
 @media (max-width: 40rem) {
   .article-page .article-content {
-    font-size: 0.98rem;
+    font-size: var(--font-size-md);
   }
 
   .article-page .chart-canvas {
@@ -997,7 +1007,7 @@ button:not(:disabled):hover {
 
 .chart-view-controls button {
   padding: var(--space-1) var(--space-3);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 button[aria-pressed="true"] {
@@ -1005,45 +1015,4 @@ button[aria-pressed="true"] {
   background: var(--heading-background);
   color: var(--heading-color);
   font-weight: 700;
-}
-
-.cc-icons {
-  display: flex;
-  flex-flow: row nowrap;
-  justify-content: end;
-  align-items: center;
-  gap: var(--space-1);
-  width: max-content;
-  color: var(--text-color);
-  text-decoration: none;
-}
-
-.cc-icons svg {
-  display: block;
-  flex: 0 0 2rem;
-}
-
-.cc-icons--workspace {
-  margin: var(--space-4) 0 var(--space-4) auto;
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--surface-color);
-}
-
-.cc-icons--workspace svg {
-  opacity: 0.5;
-  transition: opacity 0.2s ease-in-out;
-}
-
-.cc-icons--workspace:is(:hover, :focus-visible) svg {
-  opacity: 1;
-}
-
-.cc-icons--footer {
-  opacity: 0.5;
-  transition: opacity 0.2s ease-in-out;
-}
-
-.cc-icons--footer:is(:hover, :focus-visible) {
-  opacity: 1;
 }

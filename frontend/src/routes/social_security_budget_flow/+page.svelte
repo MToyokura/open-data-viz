@@ -1,8 +1,8 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
-  import ReferencePanel from "#lib/ReferencePanel.svelte";
-  import ReferenceTable from "#lib/ReferenceTable.svelte";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
+  import ReferencePanel from "#lib/references/ReferencePanel.svelte";
+  import ReferenceTable from "#lib/references/ReferenceTable.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import LoadState from "#lib/LoadState.svelte";
   import { onMount } from "svelte";
   import SplitSankey from "./SplitSankey.svelte";

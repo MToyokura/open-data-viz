@@ -1,6 +1,6 @@
 # Repository refactor overview
 
-Improve maintainability and consistency across data preparation, frontend workspaces, and dataset publishing. Release and verify data preparation changes one project at a time using the existing Google Cloud Storage (GCS) bucket (v2). Start the frontend workspace refactor after the planned project releases are verified in production.
+Improve maintainability and consistency across data preparation, frontend workspaces, and dataset publishing. Release and verify data preparation changes one project at a time using the existing Google Cloud Storage (GCS) bucket (v2).
 
 ## Stage 1 — Data preparation and project-by-project releases
 
@@ -23,8 +23,3 @@ Keep the frontend’s existing storage base URL. Use the following release steps
 
 Record the published prefix, affected routes, and production verification result for each project. Stage 1 is complete when every project in the migration scope has passed production verification.
 
-## Stage 2 — Frontend refactor
-
-Start after the Stage 1 project releases are verified in production. Use the browser data contracts verified in those releases.
-
-Share workspace components where routes have matching needs and rerun the browser baseline after changes.

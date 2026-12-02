@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LicenseLink from "#lib/LicenseLink.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
   import githubIcon from "#lib/assets/icons/GitHub_Invertocat_Black.svg";
   import { VITE_ROOT_PATH } from "#lib/paths.js";
 

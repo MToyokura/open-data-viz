@@ -1,4 +1,5 @@
 <script>
+  import SearchableFieldset from "#lib/workspace/SearchableFieldset.svelte";
   /** @typedef {import("./constants/types.js").AreaLookup} AreaLookup */
   /** @typedef {import("./constants/types.js").Cat02Lookup} Cat02Lookup */
   /** @typedef {{ cat02Code: string, areaCode: string }} Combination */
@@ -55,16 +56,13 @@
 </script>
 
 <div class="selector-group">
-  <fieldset>
-    <legend>品目（複数選択可）</legend>
-    <label class="search-label"
-      ><span>品目を検索</span><input
-        type="search"
-        bind:value={itemQuery}
-        placeholder="例：食パン"
-      /></label
-    >
-    <div class="options">
+  <SearchableFieldset
+    legend="品目（複数選択可）"
+    searchLabel="品目を検索"
+    bind:value={itemQuery}
+    placeholder="例：食パン"
+  >
+    {#snippet options()}
       {#each filteredItems as item (item.cat02_code)}
         <label class="option">
           <input
@@ -88,19 +86,18 @@
           />
           {item.cat02_name}
         </label>
-      {:else}<p class="muted">該当する品目がありません。</p>{/each}
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>地域（複数選択可）</legend>
-    <label class="search-label"
-      ><span>地域を検索</span><input
-        type="search"
-        bind:value={areaQuery}
-        placeholder="例：札幌市"
-      /></label
-    >
-    <div class="options">
+      {:else}<p class="muted search-empty-message">
+          該当する品目がありません。
+        </p>{/each}
+    {/snippet}
+  </SearchableFieldset>
+  <SearchableFieldset
+    legend="地域（複数選択可）"
+    searchLabel="地域を検索"
+    bind:value={areaQuery}
+    placeholder="例：札幌市"
+  >
+    {#snippet options()}
       {#each filteredAreas as area (area.area_code)}
         <label class="option">
           <input
@@ -124,9 +121,11 @@
           />
           {area.area_name}
         </label>
-      {:else}<p class="muted">該当する地域がありません。</p>{/each}
-    </div>
-  </fieldset>
+      {:else}<p class="muted search-empty-message">
+          該当する地域がありません。
+        </p>{/each}
+    {/snippet}
+  </SearchableFieldset>
 </div>
 
 <style>
@@ -134,61 +133,5 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-  fieldset {
-    min-width: 0;
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-default);
-    border-radius: var(--radius-md);
-  }
-  legend {
-    padding: 0 var(--space-1);
-    font-weight: 600;
-  }
-  .search-label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin-bottom: var(--space-2);
-    font-size: 0.875rem;
-  }
-  .search-label input {
-    width: 100%;
-  }
-  .options {
-    display: flex;
-    flex-direction: column;
-    max-height: 12rem;
-    overflow-y: auto;
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) 0;
-    cursor: pointer;
-  }
-  .option input[type="checkbox"] {
-    width: 13px;
-    height: 13px;
-    flex: 0 0 13px;
-  }
-  .option input:indeterminate {
-    appearance: none;
-    border: 1px solid var(--focus-color);
-    border-radius: 0.2rem;
-    background-color: var(--focus-color);
-    background-image: linear-gradient(
-      var(--surface-color),
-      var(--surface-color)
-    );
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 60% 3px;
-  }
-  .muted {
-    color: var(--text-muted-color);
-    font-size: 0.875rem;
   }
 </style>

@@ -1,6 +1,6 @@
 <script>
-  import LicenseLink from "#lib/LicenseLink.svelte";
-  import WorkspaceHeader from "#lib/WorkspaceHeader.svelte";
+  import LicenseLink from "#lib/references/LicenseLink.svelte";
+  import WorkspaceHeader from "#lib/workspace/WorkspaceHeader.svelte";
   import "leaflet/dist/leaflet.css";
   import { tick } from "svelte";
 
