@@ -30,7 +30,7 @@
 | データ取得・前処理   | Rust（既存の `data_preparation/`）                           |
 | 統計分析             | Python（計画上の予定。実装場所は未定）           |
 | ウェブアプリ         | SvelteKit / Svelte 5                                         |
-| ウェブ公開           | GitHub Pages                                                 |
+| ウェブ公開           | サイト本体はGitHub Pages、生成データはGoogle Cloud Storage等の外部ストレージから配信 |
 | 研究方針             | 公的統計に基づく実証研究・オープンサイエンス                 |
 | 策定日               | 2026年12月5日                                                |
 
@@ -214,6 +214,8 @@ Japan Fresh Produce Supply Network Research
 ## 5.2 公開形態
 
 研究成果は、HTMLを基本としたウェブサイトとして公開する。
+
+サイト本体は既存のGitHub Actions workflowを通じてGitHub Pagesに配置する。ブラウザー表示に必要な生成データはサイト本体と分け、外部ストレージ（現行構成ではGoogle Cloud Storage）へ別途公開する。フロントエンドは `VITE_STORAGE_BASE_URL` で指定されたベースURLからデータを読み込む。サイト本体のデプロイとデータの公開は別の手順として管理する。
 
 公開ウェブサイトは、以下の要素から構成する。
 
@@ -2161,9 +2163,10 @@ Exposure*{i,r,t}
 | Webアプリ・静的サイト生成 | SvelteKit / Svelte 5（既存の `frontend/`） |
 | スタイル・スクリプト | 既存フロントエンドの CSS・JavaScript / Svelte 構成 |
 | グラフ・地図 | 既存の `frontend/src/lib/charts/` と依存ライブラリを確認し、必要なものを再利用する |
-| ウェブ配信用データ | JSON・CSV等の静的ファイル |
+| ウェブ配信用データ | JSON・CSV等の静的ファイル（外部ストレージから配信） |
 | 地理データ | GeoJSON等 |
-| 公開 | GitHub Actions経由のGitHub Pages（既存workflowを利用） |
+| サイト本体の公開 | GitHub Actions経由のGitHub Pages（既存workflowを利用） |
+| 生成データの公開 | Google Cloud Storage等の外部ストレージ（現行の公開スクリプトを利用） |
 
 可視化ライブラリは既存フロントエンドで利用しているものを優先し、研究画面に必要な機能に応じて選定する。
 
@@ -2172,6 +2175,8 @@ Exposure*{i,r,t}
 地図表示については、まず軽量な地図描画方法を検討し、必要な機能に応じてMapLibre GL JS等を採用する。
 
 特定ライブラリへの過度な依存を避け、データ処理部分と描画部分を分離する。
+
+GitHub Pagesにはフロントエンドを配置し、生成済みJSON等は別途外部ストレージへ公開する。既存構成では `data_preparation/scripts/publish.sh` がGoogle Cloud Storageへのデータ公開を担い、フロントエンドは `VITE_STORAGE_BASE_URL` から読み込む。両者の公開・更新は独立した手順である。
 
 ## 26.3 Rust・Python・SvelteKitの計画上の役割
 
@@ -2219,7 +2224,12 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
                  JSON / CSV等
                         │
                         ▼
-        SvelteKit / Svelte 5（frontend）
+       Google Cloud Storage等の外部ストレージ
+                        │
+                 VITE_STORAGE_BASE_URL
+                        │
+                        ▼
+        SvelteKit / Svelte 5（GitHub Pages）
                         │
            ┌────────────┼────────────┐
            │            │            │
@@ -2315,6 +2325,8 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
 必要なデータのみを遅延読み込みする。
 
 一次データは公表元から取得する。加工済み研究データ全体のダウンロード公開は必須とせず、再現に必要な取得・加工・分析コード、統計表ID、取得条件および実行手順を公開する。画面表示に必要な生成ファイルはウェブ配信用の成果物として扱う。
+
+この配信用成果物は、既存構成に合わせてGitHub Pages上のサイト本体とは分離し、Google Cloud Storage等の外部ストレージへ別途配置する。フロントエンドは `VITE_STORAGE_BASE_URL` を通じて取得する。
 
 ## 27.3 URLによる表示条件の管理
 
@@ -2815,7 +2827,7 @@ O=1-R
 
 研究成果は学術誌への投稿を前提とせず、独立した在野研究としてウェブサイト上に公開する。
 
-データ取得・前処理には既存のRust実装を利用する。統計分析・計量経済学的分析にはPythonを使う計画だが、分析コードの配置先は未定であり、現状のinspection（調査記録・サンプル・実験）とは区別する。研究成果の公開には既存のSvelteKit / Svelte 5アプリを利用し、GitHub Pagesで配信する。論文本体は `frontend/src/routes/featured/` のような専用ディレクトリに配置する案とする。
+データ取得・前処理には既存のRust実装を利用する。統計分析・計量経済学的分析にはPythonを使う計画だが、分析コードの配置先は未定であり、現状のinspection（調査記録・サンプル・実験）とは区別する。研究成果の公開には既存のSvelteKit / Svelte 5アプリを利用し、サイト本体はGitHub Pagesで配信する。ブラウザー表示に必要な生成データはGoogle Cloud Storage等の外部ストレージへ別途公開し、フロントエンドから `VITE_STORAGE_BASE_URL` を通じて読み込む。サイトとデータの公開は別の手順とする。論文本体は `frontend/src/routes/featured/` のような専用ディレクトリに配置する案とする。
 
 ウェブサイトには研究論文本文に加え、産地リレー・エクスプローラー、供給ネットワーク、価格分析、供給レジリエンス分析等のインタラクティブなデータ探索環境を設ける。
 
