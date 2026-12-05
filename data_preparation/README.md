@@ -110,6 +110,26 @@ clone 後、ネット接続と e-Stat のアプリケーション ID を用意�
 ./scripts/prepare.sh run -- vegetable-relay
 ```
 
+2024年候補台帳にある全品目のAPI全件を取得し、公式Excelとの全セル照合を実行する場合は次を使います。検証済みのcapture・Excelは再利用し、全50品目について各14,976セルを比較します。
+
+```sh
+./scripts/prepare.sh run -- vegetable-relay-inspect-2024-candidates
+```
+
+従来のだいこん専用コマンドも利用できます。取得済みcaptureを公式Excelと再照合する場合は、captureディレクトリを指定します。
+
+```sh
+./scripts/prepare.sh run -- vegetable-relay-compare-2024-daikon-excel <api-run-dir>
+```
+
+全品目の照合後、通常の生成コマンドを実行すると、検証済みの2024年1～12月を各品目のsummary・detail・auditに追加します。保存済みのAPI captureと公式Excelを再利用します。
+
+```sh
+./scripts/prepare.sh run -- vegetable-relay
+```
+
+取得記録と値の解釈は[野菜リレーの調査記録](inspections/vegetable_production_relay/README.md#2024年データの候補調査)を参照してください。
+
 取得済みの検証済みcaptureは再利用します。配信用データは実行ごとに原本とmappingから再生成されます。生成に失敗した場合は出力が不完全な状態になり得るため、原因を修正して再実行してください。
 
 生成の仕組み、調査コマンド、ファイル形式、データの解釈は[野菜リレーの実験・調査記録](inspections/vegetable_production_relay/README.md)を参照してください。

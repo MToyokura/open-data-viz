@@ -90,7 +90,7 @@ fn print_usage() {
         "Commands include commodity-prices, prefectures-update, asset-distribution, vegetable-relay, workers-by-age-employment-type-education-sex, consumer-price-index, consumer-price-index-inspect, social-security-budget-flow, household-wealth-inspect, household-wealth-inspect-national-accounts, household-wealth-derive, and marine-fishery-catch."
     );
     println!(
-        "Vegetable inspections: vegetable-relay-inspect-workbooks, vegetable-relay-acquire-product-observations, vegetable-relay-verify-product-mappings, vegetable-relay-verify-daikon-mapping, vegetable-relay-validate-m3-m5."
+        "Vegetable inspections: vegetable-relay-inspect-2024-daikon, vegetable-relay-compare-2024-daikon-excel <api-run-dir>, vegetable-relay-append-2024-daikon <generated-output-dir>, vegetable-relay-inspect-workbooks, vegetable-relay-acquire-product-observations, vegetable-relay-verify-product-mappings, vegetable-relay-verify-daikon-mapping, vegetable-relay-validate-m3-m5."
     );
     println!("Workers data: workers-by-age-employment-type-education-sex [--transform-only].");
     println!("CPI data: consumer-price-index [--transform-only].");

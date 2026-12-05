@@ -5,6 +5,7 @@ pub mod cli;
 pub mod discovery;
 pub mod generation;
 pub mod inspection;
+pub mod inspection_2024;
 pub mod inspection_pipeline;
 pub mod metadata;
 pub mod normalization;

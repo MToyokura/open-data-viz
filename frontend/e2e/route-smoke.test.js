@@ -127,6 +127,36 @@ test("budget map amount labels remain keyboard usable on narrow screens", async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+async function mockHokkaidoGeojson(page) {
+  await page.route(
+    "**/prefectures/N03-20260101_prefecture_simplified.geojson",
+    (route) =>
+      route.fulfill({
+        json: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { N03_001: "北海道" },
+              geometry: {
+                type: "Polygon",
+                coordinates: [
+                  [
+                    [141, 43],
+                    [142, 43],
+                    [142, 44],
+                    [141, 44],
+                    [141, 43],
+                  ],
+                ],
+              },
+            },
+          ],
+        },
+      }),
+  );
+}
+
 test("vegetable production relay renders a map for the loaded month", async ({
   page,
 }) => {
@@ -172,33 +202,7 @@ test("vegetable production relay renders a map for the loaded month", async ({
         },
       }),
   );
-  await page.route(
-    "**/prefectures/N03-20260101_prefecture_simplified.geojson",
-    (route) =>
-      route.fulfill({
-        json: {
-          type: "FeatureCollection",
-          features: [
-            {
-              type: "Feature",
-              properties: { N03_001: "北海道" },
-              geometry: {
-                type: "Polygon",
-                coordinates: [
-                  [
-                    [141, 43],
-                    [142, 43],
-                    [142, 44],
-                    [141, 44],
-                    [141, 43],
-                  ],
-                ],
-              },
-            },
-          ],
-        },
-      }),
-  );
+  await mockHokkaidoGeojson(page);
 
   await page.goto("/vegetable_production_relay");
   await expect(
@@ -209,6 +213,122 @@ test("vegetable production relay renders a map for the loaded month", async ({
   ).toBeVisible();
   const map = page.locator('[aria-label="都道府県別の野菜卸売数量地図"]');
   await expect(map.locator(".leaflet-overlay-pane path").first()).toBeVisible();
+});
+
+test("vegetable relay displays the selected product's 2024 source and prefecture detail", async ({
+  page,
+}) => {
+  const daikon = { key: "veg-01", label: "だいこん" };
+  const otherVegetables = { key: "veg-50", label: "その他の野菜" };
+  const excelId = "000040317795";
+  const workbookUrl = `https://www.e-stat.go.jp/stat-search/files?stat_infid=${excelId}`;
+  const years = [2021, 2022, 2023, 2024].map((year) => ({
+    year,
+    table_id: String(year).padStart(10, "0"),
+    source_unit: "t",
+    ...(year === 2024 && {
+      excel_stats_infid: excelId,
+      source_workbook_url: workbookUrl,
+    }),
+    months: Array.from({ length: 12 }, (_, index) => ({
+      month: `${year}-${String(index + 1).padStart(2, "0")}`,
+      consignor_prefecture_code: "1002",
+      consignor_prefecture_name: "北海道",
+      reported_value_sum: year === 2024 ? "180" : "90",
+      source_unit: "t",
+      status: "valid",
+      reported_cells: 9,
+      below_display_unit_cells: 0,
+      no_fact_cells: 0,
+      unknown_or_uncollected_cells: 0,
+    })),
+  }));
+  const consumerRegions = [
+    ["1001", "北海道"],
+    ["1002", "東北"],
+    ["1004", "関東"],
+    ["1006", "北陸"],
+    ["1007", "東海"],
+    ["1008", "近畿"],
+    ["1009", "中国"],
+    ["1010", "四国"],
+    ["1011", "九州"],
+  ];
+  const products = [daikon, otherVegetables];
+  await page.route("**/vegetable_production_relay/products.json", (route) =>
+    route.fulfill({ json: { schema_version: 1, products } }),
+  );
+  for (const { key, label } of products) {
+    await page.route(
+      `**/vegetable_production_relay/${key}.summary.json`,
+      (route) =>
+        route.fulfill({
+          json: {
+            schema_version: 2,
+            status: "valid",
+            commodity: key,
+            commodity_label: label,
+            mapping_warnings: [],
+            years: key === daikon.key ? years.slice(0, 3) : years,
+          },
+        }),
+    );
+  }
+  await page.route(
+    "**/vegetable_production_relay/veg-50/details/1002.json",
+    (route) =>
+      route.fulfill({
+        json: {
+          schema_version: 2,
+          commodity: otherVegetables.key,
+          consignor_prefecture_code: "1002",
+          months: years.flatMap(({ year, months }) =>
+            months.map(({ month }) => ({
+              month,
+              contributions: consumerRegions.map(([code, name]) => ({
+                consumer_region_code: code,
+                consumer_region_name: name,
+                value_kind: "reported",
+                raw_value: year === 2024 ? "20" : "10",
+              })),
+            })),
+          ),
+        },
+      }),
+  );
+  await mockHokkaidoGeojson(page);
+
+  await page.goto("/vegetable_production_relay");
+  const productSelect = page.locator(".vegetable-control select");
+  await expect(productSelect).toBeEnabled();
+  await productSelect.selectOption("veg-50");
+  await expect(
+    page.getByRole("heading", { name: "その他の野菜 · 2021年 1月の出荷数量" }),
+  ).toBeVisible();
+
+  const monthSlider = page.getByRole("slider", { name: "年月" });
+  await expect(monthSlider).toHaveAttribute("max", "47");
+  await monthSlider.evaluate((element) => {
+    element.value = "36";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(
+    page.getByRole("heading", { name: "その他の野菜 · 2024年 1月の出荷数量" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/2024年は品目ごとに出典となる統計表が異なります/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "e-StatでExcelファイル情報を見る" }),
+  ).toHaveAttribute("href", workbookUrl);
+
+  const map = page.locator('[aria-label="都道府県別の野菜卸売数量地図"]');
+  const mapPaths = map.locator(".leaflet-overlay-pane path.leaflet-interactive");
+  await expect(mapPaths).toHaveCount(2);
+  await mapPaths.last().click();
+  const contributions = page.locator(".contributions li");
+  await expect(contributions).toHaveCount(9);
+  await expect(contributions.first()).toContainText("20");
 });
 
 test("marine fishery catch plots a selected species", async ({ page }) => {

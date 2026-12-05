@@ -213,7 +213,7 @@
     if (window.matchMedia("(max-width: 50rem)").matches) {
       document
         .getElementById("amount-detail")
-        ?.scrollIntoView({ block: "nearest" });
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
   }
 
@@ -316,7 +316,12 @@
     async function initMap() {
       const L = await import("leaflet");
       if (disposed) return;
-      map = L.map(mapElement, { maxZoom, scrollWheelZoom: true });
+      map = L.map(mapElement, {
+        maxZoom,
+        scrollWheelZoom: true,
+        zoomControl: false,
+      });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
       const tiles = L.tileLayer(
         "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         {
@@ -552,12 +557,13 @@
         <p class="map-note">
           ラベルを選ぶと金額と出典が表示されます。地図上では投影の影響で形状が歪んで見えることがあります。面積は球面モデルによる近似です。
         </p>
-        <div id="amount-detail" aria-live="polite">
+        <div aria-live="polite">
           {#if activeAmount}
             {@const [yen, label, details] = activeAmount}
             {@const area = yen / 10_000}
             {@const side = Math.sqrt(area)}
             <section
+              id="amount-detail"
               class="amount-detail"
               aria-labelledby="amount-detail-title"
             >
@@ -770,8 +776,10 @@
 
   .amount-detail {
     margin-top: 1rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid #d5ddda;
+    padding: 0.8rem;
+    border: 1px solid #d5ddda;
+    border-radius: 0.4rem;
+    scroll-margin-top: 1rem;
   }
 
   .amount-detail h2 {

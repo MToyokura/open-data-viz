@@ -21,6 +21,8 @@
 /** @typedef {Object} YearData
  * @property {number} year
  * @property {string} table_id
+ * @property {string} [excel_stats_infid]
+ * @property {string} [source_workbook_url]
  * @property {string} source_unit
  * @property {PrefectureMonth[]} months
  */
@@ -31,7 +33,7 @@
  * @property {string} commodity
  * @property {string} commodity_label
  * @property {string[]} mapping_warnings
- * @property {YearData[]} years
+ * @property {YearData[]} years (2024 availability depends on the product)
  */
 
 /** @typedef {Object} PrefectureDetail

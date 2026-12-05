@@ -47,10 +47,11 @@ fn validate_split(output_dir: &Path, key: &str, data: &Value) -> Result<()> {
         .get("years")
         .and_then(Value::as_array)
         .ok_or_else(|| fail(format!("{key}: yearly data missing")))?;
+    let expected_year_count = years.len();
     if count(data, "schema_version")? != 2
         || string(data, "commodity")? != key
         || !matches!(string(data, "status")?, "valid" | "incomplete")
-        || years.len() != 3
+        || (years.len() != 3 && years.len() != 4)
         || !data.get("mapping_warnings").is_some_and(Value::is_array)
     {
         return Err(fail(format!("{key}: invalid summary contract")));
@@ -63,6 +64,9 @@ fn validate_split(output_dir: &Path, key: &str, data: &Value) -> Result<()> {
         if count(year, "year")? != year_number as u64
             || string(year, "table_id")?.is_empty()
             || string(year, "source_unit")? != "t"
+            || (year_number == 2024
+                && (string(year, "excel_stats_infid").is_err()
+                    || string(year, "source_workbook_url").is_err()))
         {
             return Err(fail(format!("{key}: invalid yearly metadata")));
         }
@@ -129,8 +133,11 @@ fn validate_split(output_dir: &Path, key: &str, data: &Value) -> Result<()> {
     }
 
     for (code, summaries) in by_prefecture {
-        if summaries.len() != 36 {
-            return Err(fail(format!("{key}/{code}: expected 36 summary months")));
+        let expected_month_count = years.len() * 12;
+        if summaries.len() != expected_month_count {
+            return Err(fail(format!(
+                "{key}/{code}: expected {expected_month_count} summary months"
+            )));
         }
         let detail: Value =
             serde_json::from_slice(&fs::read(detail_dir.join(format!("{code}.json")))?)?;
@@ -144,7 +151,7 @@ fn validate_split(output_dir: &Path, key: &str, data: &Value) -> Result<()> {
             .get("months")
             .and_then(Value::as_array)
             .ok_or_else(|| fail("detail months missing"))?;
-        if months.len() != 36 {
+        if months.len() != expected_month_count {
             return Err(fail(format!("{key}/{code}: incomplete detail months")));
         }
         let mut seen = BTreeSet::new();
@@ -214,7 +221,7 @@ fn validate_split(output_dir: &Path, key: &str, data: &Value) -> Result<()> {
         || audit
             .get("years")
             .and_then(Value::as_array)
-            .map_or(true, |years| years.len() != 3)
+            .map_or(true, |audit_years| audit_years.len() != expected_year_count)
     {
         return Err(fail(format!("{key}: missing or invalid audit artifact")));
     }

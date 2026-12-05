@@ -1,0 +1,863 @@
+{
+  "notes": [
+    "全50品目についてAPI全14,976件と公式Excel 13シートをセル単位で比較し、各品目で不一致0件を確認済み。verificationにcapture run ID、API/Excel SHA-256、比較セル数を記録する。",
+    "output_statusは配信用summary・detail・auditの生成と品目索引検証を通過したことを示す。外部配信の公開状態は示さない。"
+  ],
+  "products": [
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-01",
+      "label": "だいこん",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317746",
+      "table_id": "0004044496",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "a33bd9ecc5d082f9bd46c1901eef3feb015f7d519c98f99a7ccfd74c5ea2891a",
+        "excel_sha256": "1d1a7b687d264e06bce7d50352bac24e761156dd6976711b3bc31a12bea175f6",
+        "metadata_sha256": "0fdb3d5b016e09be7621f681647fe9ea0961ffc9b64c733b4cb8c86710706a93",
+        "mismatch_count": 0,
+        "run_id": "2024-daikon-1796470325-778520628-23915"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-02",
+      "label": "かぶ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317747",
+      "table_id": "0004044410",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "f2f1fed58cfef650199f94f6463a67b57f04d258eea4341941f884d432661a2b",
+        "excel_sha256": "59eb6261cfff78ba404208b3dfa50e1f0dd9e38cc84fd75ee81c270b0464b5c4",
+        "metadata_sha256": "45f97114509228cca53ecf1d6a92c3b043d5fce647609cb9ecaa157abdd2a2de",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-02-compare-probe"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-03",
+      "label": "にんじん",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317748",
+      "table_id": "0004044411",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "50538b27ad511b97f365fc491462d13cc025ac46e8e1a663b1dd6e385b6e93ca",
+        "excel_sha256": "afa2e0d672120e00682f6d2f9a173f9eb94be00373d972726a10e2fa442e53d3",
+        "metadata_sha256": "023626a01c5ec84718a92a6c6d60da67f3fcbe28f24cb12a5f1d74f51e71aa86",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-03-1796475304-344163600-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-04",
+      "label": "ごぼう",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317749",
+      "table_id": "0004044412",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "cdca6f2e3f144ad248de73ff8b6bd7fff3b0129073e11a489551947eb0a8aca7",
+        "excel_sha256": "2492a9b839292750ea42f1d22ba9bed5474c09cd575a3e04380ca306fc6b4a70",
+        "metadata_sha256": "adde363cae181b61218667166b8ade564457509789abc8d1a886cad12d7ea4be",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-04-1796475309-559631767-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-05",
+      "label": "たけのこ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317750",
+      "table_id": "0004044413",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "e77b7a4308c059ceaf9cba76cde525edaa97d7807429e521897ace53587c4c38",
+        "excel_sha256": "458b4d9e116d71f8a6c6ee24c04bfff8bc147f877cde78a1042486fea777972a",
+        "metadata_sha256": "03b1a1178bd71227110d3639e2332f71cfc4615a0cf7374aedb01da8c34bba2b",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-05-1796475313-597224627-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-06",
+      "label": "れんこん",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317751",
+      "table_id": "0004044414",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ac4ffd939590068c7a154ecc857de690dfd69a097e04a939ea8df3a4655eace9",
+        "excel_sha256": "7152f1ab6a28d9e6baa423d7d8ad344093aa3cbda286d84729346e02e0d7722b",
+        "metadata_sha256": "812443649fd1ebd97fa3fe0ef4d660930e90d34a1583c988069f78ff0d501b11",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-06-1796475319-91811339-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-07",
+      "label": "はくさい",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317752",
+      "table_id": "0004044415",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "f2f4a2e43da951b9d83e32f2a3afd329e57caed5246165dcce6a583338355da5",
+        "excel_sha256": "7611b453ca8a6264dccf3dbbc3612d1a8025f7dfdc70cc438b0a39818e07a9ed",
+        "metadata_sha256": "7ab5a131f10dd042bbbd07cbf479182ecdc2b4f70042cf2fb499d3ee69dcefb6",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-07-1796475324-705948688-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-08",
+      "label": "みずな",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317753",
+      "table_id": "0004044416",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "43603af2613e2dd2914eb81ea66d3dc3db23e389a5b8dfe839618ddfdf6f97bb",
+        "excel_sha256": "a21c77cf28083f75a5184c4a2bd17b097c6a9b05d92bf762cad164f75fef214c",
+        "metadata_sha256": "84a1dcc0649aaa53e81fe8ad246ef216daaeac889ce6debbe43ed71b09e35e39",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-08-1796475329-624294876-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-09",
+      "label": "こまつな",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317754",
+      "table_id": "0004044417",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "9cc222076e4a75b07c2fbe28fc749debb8d2c02b545c4d6802b84920a19dbdc2",
+        "excel_sha256": "8876c106f652cabc952fb367bcc68c18b647b75d076ed1ccf545abcfa07f3193",
+        "metadata_sha256": "153915e7d1270d2ba309d008629bf6f3fc3c77bd669224dfbad167bc3c6cfb6c",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-09-1796475334-937039164-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-10",
+      "label": "その他の菜類",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317755",
+      "table_id": "0004044418",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "9f700f1e4da91bf1e0a976b9bc41422f6a91ad0e6da29f56e6dbb536794bf4f0",
+        "excel_sha256": "c1e8dacc7f932f6107c6aaf5d995d8eda5681935eecf33e89acb470548967d5a",
+        "metadata_sha256": "66c132bfe1c9be708ac388dfd2333c9a7bde35ab74ee57db42f84dcc4dfdd761",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-10-1796475340-160576006-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-11",
+      "label": "ちんげんさい",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317756",
+      "table_id": "0004044419",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "c47045132de3494a2b80e3cb73de58d61819ac309bc05045a1e4f3249f226b29",
+        "excel_sha256": "af5ca5adbac38330b8b5116b652816de5011b88eaa5d45b3e9a4dd2d446800e2",
+        "metadata_sha256": "4893197ab9307b3e5ee2141a4b60866f9b7b258b255530c1a180a224d003f05f",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-11-1796475345-886172829-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-12",
+      "label": "キャベツ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317757",
+      "table_id": "0004044497",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "d2dc9dffcf78b57298cfd7dcf67c56fa05c7daaefe0aa34ca8781fc186b150c1",
+        "excel_sha256": "8cb1dccbd12fcceba1a16b9e4c25a70d6963bf8c6599eb681feba93ce584d7ad",
+        "metadata_sha256": "798c2471b6f2f3712e2ebb2c3665b988aa462295f045eb6f51bb304c2c77a97c",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-12-1796475351-487106817-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-13",
+      "label": "ほうれんそう",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317758",
+      "table_id": "0004044420",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ec18f1f0a2795dabb97f0458dd79dd1efcab3078b103a8544819f162de74bd54",
+        "excel_sha256": "13a5306ced54e87ee3094370295f4f234cd634b0f1b30558b5f1fd4663fda2c7",
+        "metadata_sha256": "9f896f174a508edceb74ab55334361736a9871186a98262816e26a37cff207b3",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-13-1796475356-514717034-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-14",
+      "label": "ねぎ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317759",
+      "table_id": "0004044421",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "c066d33aed56ff1bbd071c7bad8df2811335d49662b4e2e66224ddf9965607de",
+        "excel_sha256": "ed972b20201773d22e6a2ed3d2f3706e2761193c78428f1f4647c42b67f430ef",
+        "metadata_sha256": "f0790c07262144437d6871d5865e1891fc87f8c22e0430a8a3e3a2f27c867d54",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-14-1796475362-417742435-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-15",
+      "label": "ふき",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317760",
+      "table_id": "0004044422",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "65968525ed4733ed96830133a64052e97d55da3e02e2f0f6ebc099bbddee2fd8",
+        "excel_sha256": "31ef607a830d18829ea077a979f546e3e6b33184d85e44eafa3d4b6b4c2c39e5",
+        "metadata_sha256": "e0a0ef813d7e969ec0a906b13a5ebae8bfb308369bf310e171f440e28b807f97",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-15-1796475367-882503448-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-16",
+      "label": "うど",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317761",
+      "table_id": "0004044423",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "6c546b9fb51ebdc831a67e3660985698ddce490ac6cb8534a2e9fc4236adc809",
+        "excel_sha256": "9c8930c8ba05e8a0e64cf1c2810888653080ed68928ee4fb3c91c4a3ddf3d90e",
+        "metadata_sha256": "b72317c3e26366b7add5d79e224b0574adad7ba223ca041c89a28327721ba609",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-16-1796475373-303394246-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-17",
+      "label": "みつば",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317762",
+      "table_id": "0004044424",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ba361039204821d49edd538e79c8afaf282d8310b33e01ffb9922b91d0ba8148",
+        "excel_sha256": "07349b526e0cdd3ed4977bd9714f0a2e366c9759d4553aefbe7e16a29c498c43",
+        "metadata_sha256": "73b984286d11eee4fb656a55012012457cbf4b4720e53060033d2e54c73d0c97",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-17-1796475379-51752707-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-18",
+      "label": "しゅんぎく",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317763",
+      "table_id": "0004044425",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "33b243239d7f8964b537a917090211614fc53beeb3cdd2f13dd826516cd48df1",
+        "excel_sha256": "c71c847e8e6df5d27a0f003f984d953120f1ba93aa43e0461e82a416901678cc",
+        "metadata_sha256": "4394fc3afbf7e74fdc7a0c3b61a1ed54082d37e23360a5150671fdcf4b6dab5f",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-18-1796475384-60546360-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-19",
+      "label": "にら",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317764",
+      "table_id": "0004044426",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "4dfa10b7771da12b580533f4ce2fa5e0abbccf65e3eb6c9b4ea78ba7a0fbb61f",
+        "excel_sha256": "0ceb031ace7cb0a862076402ddf1f8901834f3f83dadb3295aa8e3e7e115ced6",
+        "metadata_sha256": "58aa27954906742cbe8a5d375d0d260b6c82f06a83f86a3e238f94b5f7a07e22",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-19-1796475390-41939087-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-20",
+      "label": "セルリー",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317765",
+      "table_id": "0004044427",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "6ebf010a8a749c7513c645f260a778a1db07cb938fdc24dade25886dc6f66188",
+        "excel_sha256": "8845483ca6bde505002c9221bdde965505ea40cc57407ddf606f119c88162558",
+        "metadata_sha256": "476fb692be2e4372a5d8dbd7d153c4917ee482ef0a9d8d84bdfd4c63f3e7bc83",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-20-1796475395-672575034-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-21",
+      "label": "アスパラガス",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317766",
+      "table_id": "0004044428",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "66d665fb78508ffe23f936b64e64c08538f1c12c9ce724149b48a8dbbe2a2502",
+        "excel_sha256": "a65e1f46fc42f6585a8c56908469916f70ceee50f6872fb700e3c97ac386a0b3",
+        "metadata_sha256": "cf16bd91acc1c664579efa781ec89836a2150bfbe999850d88e46bc049e8f96a",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-21-1796475400-185752909-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-22",
+      "label": "カリフラワー",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317767",
+      "table_id": "0004044429",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "64a840fe36a1f1b6460644744c41119e5dfd8dacf2380d5df1756f025cfbfe39",
+        "excel_sha256": "3d2fff55ca1b956ee921403b7cc822080cea1cbdb5fd2d38390ea94fe6f5d6d7",
+        "metadata_sha256": "4490ee3be7ac01c12cabe487931ff1fed3291aa7202be8a2974c5ae5468de965",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-22-1796475405-20304997-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-23",
+      "label": "ブロッコリー",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317768",
+      "table_id": "0004044430",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "6b0629d0044c79fc7556487a733674614587a3018f19bcb78c2bc19e1fd07ec4",
+        "excel_sha256": "186bf83889fc06525fb82dc950bc9f140b1e6076cb49059ecd4fd607efbd02f6",
+        "metadata_sha256": "c5938319047382621851a48e0c89e2f44a1122acca39add124866a8f039bff96",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-23-1796475410-454335124-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-24",
+      "label": "レタス",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317769",
+      "table_id": "0004044431",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "67fd74bbb4b19fc32d8fe75fa46de15ac7a58762d3e9867e378a8629a86949a9",
+        "excel_sha256": "83707a97cf04f7f748861110749301f3572bbf962d4dba448915950d37642893",
+        "metadata_sha256": "9a3ed7ff6887a83e091f150623c95f2160ffac1915ef3264c2d2320ef455ef85",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-24-1796475415-771334865-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-25",
+      "label": "パセリ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317770",
+      "table_id": "0004044432",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "323536cd278330795af54bfff3017c5109d772d6e8a50c0500fa9cca7a7c5a8a",
+        "excel_sha256": "4b56e4af8877157609c2bc2178ec15fa03f87d384858ad0f4a729360b986b663",
+        "metadata_sha256": "50d13049ddf1fd15a6f38ee681d1f80d2b407f71ebd46e6a0bd6b9a868277a74",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-25-1796475421-622846350-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-26",
+      "label": "きゅうり",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317771",
+      "table_id": "0004044433",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "9d2569a187365f4fba45dbcc915e3eea807f2077090c4ebf2122daefbe1ab8cc",
+        "excel_sha256": "1a2b5834d6b21075b64e0a3a4041275d1bc4bed693f2b5084ef31e472f7a278d",
+        "metadata_sha256": "4965cdad51dacec9bc17cb972742164440f1b7ab16822eadac41d2cdc4bb2b87",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-26-1796475427-191740104-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-27",
+      "label": "かぼちゃ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317772",
+      "table_id": "0004044434",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ba23c05835eba7addc923bb9b11cff6978114ed7b4d1feeac50a54073dc88c4b",
+        "excel_sha256": "b5ce922189b8c6e11867b451ced7d0c262bb2af47b49bda3e2c019be3c845b54",
+        "metadata_sha256": "c4b550db01125fd683fe9558c4a61b244a6c4bf4979f09e7061dcefb66b8710c",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-27-1796475433-890010136-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-28",
+      "label": "なす",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317773",
+      "table_id": "0004044435",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "e418aae404801bd3199410fac47d54b7839683cf412b36c05304984ec15d5401",
+        "excel_sha256": "020bd30f631c792789b5ca664f2268ba4d73c60e4d7df4e679beedace7a81d59",
+        "metadata_sha256": "22a291bd7f39936c77e8cf605dc890470392a00d6da3e855b21f4a7a202c10d6",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-28-1796475439-743377807-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-29",
+      "label": "トマト",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317774",
+      "table_id": "0004044436",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "306952d9b71a2d60acedb473640d9ec8f90b6547ff0ff82ae343591fa74c0235",
+        "excel_sha256": "db18ed7ec1bc5aa33f2c4d9b2d7242965df6b9fa1d4afbb65511c1b70ca0fe76",
+        "metadata_sha256": "dc5eae2606b282a61fd556fbaefdd84972f957fb8db33ae5c70043fe10488c44",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-29-1796475444-826892780-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-30",
+      "label": "ミニトマト",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317775",
+      "table_id": "0004044437",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "372750971f6931d1e9fa71d68c32e76e83d0d858eb566fffb9f138fcfc04f039",
+        "excel_sha256": "565a7131f5e43240d1404c9ca519853cd8b91a43eca9b1af87670ff53a6f845d",
+        "metadata_sha256": "859afcae223b1845ecbf04fd872caa760548d5534719cd849d39105a1823bc94",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-30-1796475449-164009961-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-31",
+      "label": "ピーマン",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317776",
+      "table_id": "0004044438",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "3f66e8afc3877bdddc0a0e0443eefaaec5f7cb1202cbe0af6873023c22571ae6",
+        "excel_sha256": "8044bca42a7295dcfc5fd9e6acac2a4528bd431e735039cacfcff13f158ebf26",
+        "metadata_sha256": "886335570e1c85c91b9af19448caf71ced3c46ff2f86a82d33b052e93d07fe0a",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-31-1796475454-246673347-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-32",
+      "label": "ししとうがらし",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317777",
+      "table_id": "0004044439",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "feee9941451abf27e372b352714b27a411f9bd11301a729838c7d4a2e66bb71f",
+        "excel_sha256": "b661dda4e9bec1a829930c059b083f910d52d5f3f278e91a2c46fdae8692f4cb",
+        "metadata_sha256": "1c9b7586dd52ad988512f49ad93a734e6ac8157704c8b2245a086b34aecacd50",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-32-1796475459-581016533-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-33",
+      "label": "スイートコーン",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317778",
+      "table_id": "0004044440",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "0c50e9f64f71bc151d2ddf2bd22b12909779397393b6a75aa5795208509d2a78",
+        "excel_sha256": "0697595905419e4c087b6b095696a461ac35e3a9785e25348e303e23f3503a0e",
+        "metadata_sha256": "c39f11ffc09ec96bc6b85087c319fa654b663f508d7175a1149c80ce7e7f6e8d",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-33-1796475465-456469180-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-34",
+      "label": "さやいんげん",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317779",
+      "table_id": "0004044441",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "1db0170b04b56aa0cdc730afc34bcac49dd3a6cf234916b44da2a3484ab5c26c",
+        "excel_sha256": "605e634cbca8f96a911f61be90732e78beafd1a366e63c25cd6bd9cf55368947",
+        "metadata_sha256": "65615333f0c516d0271d4baf72482983d17eeab807fad676a11d1f329eb6b47e",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-34-1796475471-102345261-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-35",
+      "label": "さやえんどう",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317780",
+      "table_id": "0004044442",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "9d93f070361adbf44911965e492d9539bb4c47656555c067956927e8dbbd0961",
+        "excel_sha256": "d8271aeed58536d28f21c1cd17ff32205a14b0867cd4dea3d2ec8781b5859795",
+        "metadata_sha256": "f5b21d28eab533038a691a4f2b6cb136d440ea01ed216a7e33a89cf77a3182dc",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-35-1796475476-435842716-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-36",
+      "label": "実えんどう",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317781",
+      "table_id": "0004044498",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "40f44386e6f9d5e869dc3b65c47a6c5e0d06011e5d3974940494bf631e17f181",
+        "excel_sha256": "f24d4a72bac615d9f64b4511e1255e57857d3d35540624b441e37d04147c1903",
+        "metadata_sha256": "c3803177cb337b4d746dce198e77bf12fb4e7d2b65c46b7534cf396faa41294b",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-36-1796475482-121470317-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-37",
+      "label": "そらまめ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317782",
+      "table_id": "0004044443",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "0a41c9f073caff0ad05ee99ccfb11873ce0f4cc43e83728cfdec8376d9153a22",
+        "excel_sha256": "f8eb8e4bd2b91f24cf30a61e4e3d9505526eb725180f6c4eef5493db6d8c75db",
+        "metadata_sha256": "fde55c5107215878fb3ac973e3c6f7ecf4645bf8aeac4b3a71b5636d9699f092",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-37-1796475487-574932834-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-38",
+      "label": "えだまめ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317783",
+      "table_id": "0004044444",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "790a178ac7782cd3c88e1e5cbca113ccc7aec451e23651bb4d97fca4cbd8be1d",
+        "excel_sha256": "6f57dffe576d2afc9c8e9a29a5211e3dee05d789a34eb6b43eeb32749e70fdc8",
+        "metadata_sha256": "94a0d138c00dbb5eb6661d25d990493252f92acdc5d42f9075a2908d2b8d072b",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-38-1796475494-188455821-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-39",
+      "label": "かんしょ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317784",
+      "table_id": "0004044445",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "83b07245c86ab6a947861472cffcfc8b1b4999df7256e962c237c2f411c65570",
+        "excel_sha256": "e4c95c8bc63c8ef48e5120975d2bc54b88e1d4a5107e30811b4f8644e6d15751",
+        "metadata_sha256": "37d8cacd0cf80f3c81b750f8bc47e53ed5342b6a37d76d48c1bc0441b81e8d4c",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-39-1796475500-59103125-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-40",
+      "label": "ばれいしょ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317785",
+      "table_id": "0004044446",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "0c9612e6402c16cbd9573b6b92bc98e51a3ac757e47211240dfafd0ab79c5b8d",
+        "excel_sha256": "100ed6e0008150a496e61f5b2c5ca78e8b47e7f360f85214f7d5770db8e5fd18",
+        "metadata_sha256": "aabc04f93a0c993d44f72930e1b607500be541aaf05eba2729f9b9d00f320df7",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-40-1796475503-879567220-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-41",
+      "label": "さといも",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317786",
+      "table_id": "0004044447",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ffb1ace133cb317002bd1b89734d115c8c79acbddc6204c5d82831a1f5b4611a",
+        "excel_sha256": "da2f0596001c8455c8521eb6ebde2514cd81a55c6066f6468512ef68df6c08d1",
+        "metadata_sha256": "742d2884c11dd3f1c0a0b5528b9d5a945d42de9c2dc74e95c8c8e3d459bcf2d7",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-41-1796475509-369434302-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-42",
+      "label": "やまのいも",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317787",
+      "table_id": "0004044448",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "df37f8d0cf6ce1eedca2eab14280390c98b9a409d767d4ffe61039b781f20fb6",
+        "excel_sha256": "19ba62e96f4258e939d20027fd65163c06a82872342c2268021b0d8959fcda3e",
+        "metadata_sha256": "1966a95a053484af07b5d43fad1c7958f0948eef41d11dcaded311b5e25c3e65",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-42-1796475515-194167612-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-43",
+      "label": "たまねぎ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317788",
+      "table_id": "0004044449",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "5ade984212729c50e19028eedcc3c2ba92a804b54f274013fef7c075d5a16668",
+        "excel_sha256": "77ab1b02906f6aa8c886dbea18830d6947ca15dcd7f75fd1b3f027afce98e293",
+        "metadata_sha256": "60521f06368c7d3d96f83c62c9b1f30bba428a8d4f9fafe289b433154df2bbc5",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-43-1796475520-4453807-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-44",
+      "label": "にんにく",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317789",
+      "table_id": "0004044450",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "29f101885cadc079cf4c310c4080c29b0b6e93c64dc37efe621ae81747c8125c",
+        "excel_sha256": "24586227dc0e9075bcf5d4657918fa38f92441f4b00e3e349601a47d7618aa1b",
+        "metadata_sha256": "8dc19e497db6479d7a90ec4988498d1499ad12c814a206c891a5562aac84beac",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-44-1796475525-459823277-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-45",
+      "label": "しょうが",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317790",
+      "table_id": "0004044451",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "317b5daf726eb954da95bb578c5d4ef45b3e7b243eeccf9c8817e2d6481ac7f0",
+        "excel_sha256": "32c46363bfc056c6ba038c1265f284b0e0f903c727e4114d8a7298275d44270a",
+        "metadata_sha256": "21365a1ef7d1719b181ff884528cbc54da3cd8c422f5d8d3975a832ebefb0c9c",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-45-1796475531-401562703-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-46",
+      "label": "生しいたけ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317791",
+      "table_id": "0004044452",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "ef589f4c948b98e426cacafa22aacf0994537748b0bc2a5bfb12811b1f6ffb78",
+        "excel_sha256": "9f17cf064a3acbfc9271ea2290801b80e5a32e1893e06dadc2dfc600676831fd",
+        "metadata_sha256": "6c79b09e655f89dac0d153f61ba5fddf72c1e54c9e2168876bfb7dfc9e33988a",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-46-1796475537-531023096-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-47",
+      "label": "なめこ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317792",
+      "table_id": "0004044453",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "f0af66a781994939dc36e77d114100600a5e88a792af812c62250f44d3eb8ccb",
+        "excel_sha256": "db7fea3938f3afe8a6f15286252a42e4901973c90f38117dfdd839f82236d22b",
+        "metadata_sha256": "e0aa1468b2ce2cc7d2da4a8dc966c269dfcf5265d758455c931466ad81d713bb",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-47-1796475542-839923448-90381"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-48",
+      "label": "えのきだけ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317793",
+      "table_id": "0004044499",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "f6157ff258fa84ae4b40116dace41b05ad8b1440388d0a4ed60d58a0aa52217c",
+        "excel_sha256": "50256a0b28eb1e5cf06cc53c582ca610b360031b82dbd21e6c2d1ac18f670618",
+        "metadata_sha256": "2db6603fc68b132812392e5b54200243e9e999a605658706903a82cd9321ba49",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-48-1796475548-171270686-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-49",
+      "label": "しめじ",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317794",
+      "table_id": "0004044454",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "205f73753e639a96bbe18bffd68d94e0f9ff8971c5bf8a8d7f6e27a57f2c6bca",
+        "excel_sha256": "cbae95bca9e7438d3aef4257431a84f45f91e8069a95b8451dee51fdbb7ed149",
+        "metadata_sha256": "b7b6bfb129b19aadbd5e07bcd9e8927953f01fa4694007c99b1fce62a794e08a",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-49-1796475554-160895568-89997"
+      }
+    },
+    {
+      "api_capture_status": "captured_excel_exact_match",
+      "key": "veg-50",
+      "label": "その他の野菜",
+      "output_status": "eligible_after_manifest_validation",
+      "source_status": "verified_api_excel_exact_match",
+      "stat_inf_id": "000040317795",
+      "table_id": "0004044455",
+      "verification": {
+        "compared_cells": 14976,
+        "data_sha256": "d28bcb88b487d5b78b80d630b17d8a99cfdcb64df69c011b27a1eba86f5c8ac5",
+        "excel_sha256": "25a41f6972d6a6db546c55d6a53e4f576eb7de3fad28cd44da1f074c7e55b238",
+        "metadata_sha256": "222d9ec23094b4a10a70c9cef4642408254d0f199eb2e6f5387aa2e1eb08c425",
+        "mismatch_count": 0,
+        "run_id": "2024-veg-50-1796475559-293489350-89997"
+      }
+    }
+  ],
+  "schema_version": 1,
+  "source_catalogue": "https://www.e-stat.go.jp/stat-search/files?cycle=7&kikan=00500&layout=datalist&page=1&result_page=1&tclass1=000001020455&tclass2=000001232266&tclass3val=0&toukei=00500226&tstat=000001015623",
+  "source_publication": "令和６年青果物卸売市場調査（産地別）",
+  "status": "all_products_verified_api_excel_exact_match",
+  "year": 2024
+}

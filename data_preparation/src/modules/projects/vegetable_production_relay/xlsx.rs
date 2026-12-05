@@ -60,6 +60,22 @@ fn text_nodes(xml: &str) -> Result<Vec<String>> {
 }
 
 pub fn spreadsheet_cells(path: &Path) -> Result<BTreeMap<String, String>> {
+    spreadsheet_cells_for_sheet(path, 1)
+}
+
+pub fn spreadsheet_sheet_count(path: &Path) -> Result<usize> {
+    let workbook = archive_member(path, "xl/workbook.xml")?;
+    let sheet_re = Regex::new(r#"<sheet\b"#)?;
+    Ok(sheet_re.find_iter(&workbook).count())
+}
+
+pub fn spreadsheet_cells_for_sheet(
+    path: &Path,
+    sheet_index: usize,
+) -> Result<BTreeMap<String, String>> {
+    if sheet_index == 0 {
+        return Err("XLSX sheet indexes are one-based".into());
+    }
     let shared_xml = archive_member(path, "xl/sharedStrings.xml").ok();
     let shared_strings = if let Some(xml) = shared_xml {
         let item_re = Regex::new(r"(?s)<si(?:\s[^>]*)?>(.*?)</si>")?;
@@ -70,8 +86,8 @@ pub fn spreadsheet_cells(path: &Path) -> Result<BTreeMap<String, String>> {
     } else {
         Vec::new()
     };
-    let sheet = archive_member(path, "xl/worksheets/sheet1.xml")?;
-    let cell_re = Regex::new(r"(?s)<c\b([^>]*)>(.*?)</c>")?;
+    let sheet = archive_member(path, &format!("xl/worksheets/sheet{sheet_index}.xml"))?;
+    let cell_re = Regex::new(r"(?s)<c\b([^>]*?)(?:/>|>(.*?)</c>)")?;
     let reference_re = Regex::new(r#"\br="([A-Z]+[0-9]+)""#)?;
     let type_re = Regex::new(r#"\bt="([^"]+)""#)?;
     let value_re = Regex::new(r"(?s)<v(?:\s[^>]*)?>(.*?)</v>")?;
@@ -83,7 +99,10 @@ pub fn spreadsheet_cells(path: &Path) -> Result<BTreeMap<String, String>> {
             .captures(attributes)
             .ok_or("XLSX cell is missing its reference")?[1]
             .to_owned();
-        let body = &cell[2];
+        let body = cell
+            .get(2)
+            .map(|capture| capture.as_str())
+            .unwrap_or_default();
         let value = if let Some(value) = value_re.captures(body) {
             let value = xml_unescape(&value[1])?;
             if type_re
