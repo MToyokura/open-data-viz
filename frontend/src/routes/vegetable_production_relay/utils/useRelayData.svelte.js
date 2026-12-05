@@ -146,7 +146,7 @@ export function useRelayData() {
     }
   }
 
-  // Load details on selection; each response includes all 36 months.
+  // Load details on selection; each response includes all available months.
   /** @param {string} code */
   async function selectPrefectureDetail(code) {
     detailController?.abort();

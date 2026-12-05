@@ -605,7 +605,7 @@ pub fn verify_product_temporal_mappings() -> Result<()> {
     let inventory_path = root.join("product_inventory_2021_2023.json");
     let manifest_path = root.join("product_workbook_manifest_2021_2023.json");
     let mut inventory = read_json(&inventory_path)?;
-    let manifest = read_json(&manifest_path)?;
+    let mut manifest = read_json(&manifest_path)?;
     let workbook_records = manifest
         .get("workbooks")
         .and_then(Value::as_array)
@@ -831,6 +831,8 @@ pub fn verify_product_temporal_mappings() -> Result<()> {
         &root.join("product_temporal_mapping_report_2021_2023.json"),
         &report,
     )?;
+    manifest["status"] = json!("VALUE_MATCH_VERIFIED");
+    write_json(&manifest_path, &manifest)?;
     Ok(())
 }
 

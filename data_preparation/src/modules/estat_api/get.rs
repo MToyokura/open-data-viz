@@ -19,4 +19,15 @@ impl EstatClient {
             .error_for_status()?
             .text()?)
     }
+
+    /// Download a binary file from e-Stat's official file endpoint.
+    pub(crate) fn get_excel_file(&self, stat_inf_id: &str) -> Result<Vec<u8>, EstatError> {
+        let response = self
+            .0
+            .get("https://www.e-stat.go.jp/stat-search/file-download")
+            .query(&[("statInfId", stat_inf_id), ("fileKind", "0")])
+            .send()?
+            .error_for_status()?;
+        Ok(response.bytes()?.to_vec())
+    }
 }

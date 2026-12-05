@@ -443,6 +443,12 @@ pub fn generate_product_data(inventory: &Value) -> Result<()> {
         );
     }
 
+    if products
+        .iter()
+        .any(|product| product.get("key").and_then(Value::as_str) == Some("veg-01"))
+    {
+        super::inspection_2024::append_verified_output(data_dir)?;
+    }
     let index = product_index::generate(data_dir)?;
     println!("Generated product index: {}", index.display());
     Ok(())

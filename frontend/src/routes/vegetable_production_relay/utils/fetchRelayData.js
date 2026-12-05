@@ -10,7 +10,6 @@ import {
 /** @typedef {import("../constants/types.js").PrefectureDetail} PrefectureDetail */
 /** @typedef {import("../constants/types.js").RelayProductIndex} RelayProductIndex */
 
-const DETAIL_MONTH_COUNT = 36;
 const CONTRIBUTION_COUNT = 9;
 const VALID_VALUE_KINDS = new Set([
   "reported",
@@ -56,9 +55,9 @@ function isValidPrefectureDetail(result, key, code) {
     result.commodity === key &&
     result.consignor_prefecture_code === code &&
     Array.isArray(result.months) &&
-    result.months.length === DETAIL_MONTH_COUNT &&
+    (result.months.length === 36 || result.months.length === 48) &&
     new Set(result.months.map((month) => month.month)).size ===
-      DETAIL_MONTH_COUNT &&
+      result.months.length &&
     result.months.every(isValidDetailMonth)
   );
 }

@@ -60,6 +60,22 @@
               : "選択年の統計表情報を取得できませんでした",
           }),
     },
+    ...(yearData?.year === 2024 && yearData.excel_stats_infid
+      ? [
+          {
+            label: "公式Excel",
+            id: yearData.excel_stats_infid,
+            links: [
+              {
+                label: "e-StatでExcelファイル情報を見る",
+                href:
+                  yearData.source_workbook_url ??
+                  `https://www.e-stat.go.jp/stat-search/files?stat_infid=${yearData.excel_stats_infid}`,
+              },
+            ],
+          },
+        ]
+      : []),
     {
       label: "対象年／期間",
       value: yearData
@@ -247,6 +263,11 @@
       <li>
         令和4年（2022年）に年間取扱量等調査の対象が中央卸売市場の卸売会社のみに見直されました。年をまたぐ比較にはご注意ください。
       </li>
+      {#if yearData?.year === 2024}
+        <li>
+          2024年は品目ごとに出典となる統計表が異なります。各品目の出典は下の統計表IDから確認できます。過去の表との調査対象・方法の連続性は未確認のため、2021～2023年との比較にはご注意ください。
+        </li>
+      {/if}
     </ul>
     <h3>出典</h3>
     <ReferenceTable rows={referenceRows} />
@@ -322,8 +343,10 @@
               野菜
               <select
                 value={relayData.selectedProduct}
-                onchange={(event) =>
-                  relayData.selectProduct(event.currentTarget.value)}
+                onchange={(event) => {
+                  selectedMonth = "2021-01";
+                  relayData.selectProduct(event.currentTarget.value);
+                }}
                 disabled={relayData.products.length < 2 || relayData.isLoading}
               >
                 {#each relayData.products as product (product.key)}

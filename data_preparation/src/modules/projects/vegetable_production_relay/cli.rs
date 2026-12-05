@@ -23,6 +23,10 @@ pub fn run(args: &[String]) -> bool {
         "vegetable-relay-product-index" => generate_product_index(args),
         "vegetable-relay-acquire" | "vegetable-relay-acquisition-replay" => acquire_or_replay(args),
         "vegetable-relay-inspect" => inspect(),
+        "vegetable-relay-inspect-2024-daikon" => inspect_2024_daikon(),
+        "vegetable-relay-inspect-2024-candidates" => inspect_2024_candidates(),
+        "vegetable-relay-compare-2024-daikon-excel" => compare_2024_daikon_excel(args),
+        "vegetable-relay-append-2024-daikon" => append_2024_daikon(args),
         "vegetable-relay-discover" => discover(),
         "vegetable-relay-assess" => assess(args),
         "vegetable-relay-semantic-blocks" => semantic_blocks(args),
@@ -174,6 +178,60 @@ fn inspect() -> bool {
         Err(_) => fail("ESTAT_APP_ID not found"),
     };
     if let Err(error) = inspection::inspect_stats_list(&id) {
+        fail(error);
+    }
+    true
+}
+
+fn inspect_2024_daikon() -> bool {
+    let id = match std::env::var("ESTAT_APP_ID") {
+        Ok(id) => id,
+        Err(_) => fail("ESTAT_APP_ID not found"),
+    };
+    if let Err(error) = super::inspection_2024::capture(&id) {
+        fail(format!(
+            "2024 daikon e-Stat inspection failed: {}",
+            error.to_string().replace(&id, "[redacted]")
+        ));
+    }
+    true
+}
+
+fn inspect_2024_candidates() -> bool {
+    let id = match std::env::var("ESTAT_APP_ID") {
+        Ok(id) => id,
+        Err(_) => fail("ESTAT_APP_ID not found"),
+    };
+    if let Err(error) = super::inspection_2024::inspect_all_candidates(&id) {
+        fail(format!(
+            "2024 candidate verification failed: {}",
+            error.to_string().replace(&id, "[redacted]")
+        ));
+    }
+    true
+}
+
+fn compare_2024_daikon_excel(args: &[String]) -> bool {
+    let path = required_path(
+        args,
+        "vegetable-relay-compare-2024-daikon-excel <api-run-dir>",
+    );
+    if let Err(error) = super::inspection_2024::compare_excel(Path::new(path)) {
+        fail(error);
+    }
+    true
+}
+
+fn append_2024_daikon(args: &[String]) -> bool {
+    if args.len() != 2 {
+        usage("vegetable-relay-append-2024-daikon <generated-output-dir>");
+    }
+    match super::inspection_2024::append_verified_output(Path::new(&args[1])) {
+        Ok(true) => {}
+        Ok(false) => fail("no 2024 daikon capture with exact Excel comparison was found"),
+        Err(error) => fail(error),
+    }
+    if let Err(error) = product_index::generate(Path::new(&args[1])) {
         fail(error);
     }
     true
