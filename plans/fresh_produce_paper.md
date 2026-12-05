@@ -498,7 +498,7 @@ Japan Fresh Produce Supply Network Research
 
 ## 11.3 果実の分析
 
-研究対象を青果物とすることから、果実についてもデータ収集および基礎分析を実施する。
+果実は研究対象の拡張候補とする。現repoの産地リレー用データ生成処理と画面は野菜を対象としているため、初期の実装・公開では野菜を優先する。果実は統計表、取得方法、分類・年度間の比較可能性を確認し、必要な取得・前処理を追加した後に段階的に対象へ加える。
 
 | 品目   | 主な研究視点       |
 | ------ | ------------------ |
@@ -624,7 +624,7 @@ Japan Fresh Produce Supply Network Research
 
 Dataset AおよびBを基礎データとし、その他は再生成可能な派生データとする。
 
-Dataset E等の大規模なペアデータについては、必要に応じてDuckDB等によって動的に生成する。
+Dataset E等の大規模なペアデータについては、必要に応じて分割したJSON等として `data_preparation/output/` に生成する。
 
 ## 13.3 想定データ規模
 
@@ -648,15 +648,14 @@ Dataset E等の大規模なペアデータについては、必要に応じてDu
 
 | データ             | 保存形式                       |
 | ------------------ | ------------------------------ |
-| API取得元データ    | JSON・CSV                      |
-| 統計メタデータ     | JSON・CSV                      |
-| 加工データ         | Parquet                        |
-| 分析用データベース | DuckDB                         |
-| 分析結果           | Parquet・CSV・JSON             |
-| ウェブ配信用データ | JSON・CSV・必要に応じてParquet |
-| 地理データ         | GeoJSON・TopoJSON              |
+| API取得元データ・追試用サンプル | JSON・CSV（`data_preparation/inspections/`） |
+| 統計メタデータ                  | JSON・CSV |
+| 加工・分析用データ              | JSON等（`data_preparation/output/`） |
+| 分析結果                        | JSON・CSV等（`data_preparation/output/`） |
+| ウェブ配信用データ              | JSON・CSV等（`data_preparation/output/` から公開） |
+| 地理データ                      | GeoJSON等 |
 
-元データは原則として変更せず保存する。
+サンプル出力は `data_preparation/inspections/` に保存し、再生成する加工・分析データは `data_preparation/output/` にJSON等のファイル形式で保存する。Parquet形式やDuckDBは使用しない。元データは原則として変更せず保存する。
 
 ---
 
@@ -2153,6 +2152,7 @@ Exposure*{i,r,t}
 | --- | --- |
 | e-Stat等からのデータ取得・前処理 | Rust（`data_preparation/` の既存実装を利用・拡張） |
 | 調査・試行・取得記録 | `data_preparation/inspections/vegetable_production_relay/` |
+| 分析用データ・分析結果 | JSON等のファイル（`data_preparation/output/`） |
 | 統計分析・指標計算・計量分析 | Python（計画上の予定。実装場所は未定） |
 | 分析ライブラリ | Pythonの統計・科学計算ライブラリを候補とし、分析要件に応じて選定する |
 | 分析結果の受け渡し | フロントエンドで利用できるJSON等の静的データ |
@@ -2212,7 +2212,7 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
            Rust：前処理・品質検証
                         │
                         ▼
-               Parquet / DuckDB
+       JSON等（data_preparation/output/）
                         │
          ┌──────────────┼──────────────┐
          │              │              │
@@ -2282,8 +2282,8 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
 │   └── 供給リスクシナリオ
 │
 ├── 品目別分析
-│   ├── 野菜
-│   └── 果実
+│   ├── 野菜（初期対象）
+│   └── 果実（統計表と取得・前処理の確認後に段階追加）
 │
 ├── 地域別分析
 │   ├── 消費地域別
@@ -2367,8 +2367,10 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
 open_data_viz/
 ├── data_preparation/
 │   ├── src/                         # Rustによる取得・前処理
-│   └── inspections/
-│       └── vegetable_production_relay/ # 既存の調査記録・サンプル・実験
+│   ├── inspections/                 # 調査記録・追試用サンプル出力
+│   │   └── vegetable_production_relay/ # 既存の調査記録・サンプル・実験
+│   └── output/                      # 加工・分析用データ（JSON等、生成物）
+│       └── ...
 ├── frontend/
 │   ├── src/routes/featured/         # 研究論文本文の専用ページ群を置く案
 │   ├── src/lib/                     # 既存の共通部品・チャート等
@@ -2713,7 +2715,7 @@ O=1-R
 | [2024年 市場別統計の一覧](https://www.e-stat.go.jp/stat-search/database?page=1&layout=datalist&toukei=00500226&tstat=000001015623&cycle=7&tclass1=000001020455&tclass2=000001232265&cycle_facet=tclass1&tclass3val=0&metadata=1&data=1) | 市場別データの候補確認 |
 | [2024年 卸売市場別統計の例](https://www.e-stat.go.jp/dbview?sid=0004036991) | 市場別月次データの表構造確認 |
 
-最初の6品目と2024年データは、取得・検証手順を確認するためのパイロット対象であり、研究対象の品目・年を限定するものではない。野菜・果実の対象範囲と分析対象年は、統計表の提供状況、年度間比較可能性、調査制度・分類の変更およびデータ品質を確認して確定する。利用可能な過年度へ遡って対象期間を検討する。
+最初の6品目と2024年データは、取得・検証手順を確認するためのパイロット対象であり、野菜の研究対象品目・年を限定するものではない。初期のデータ生成と公開は、既存パイプラインがある野菜から始める。果実は統計表の提供状況、取得・前処理方法、年度間比較可能性、調査制度・分類の変更およびデータ品質を確認し、必要なパイプラインを追加してから対象に含める。利用可能な過年度へ遡って対象期間を検討する。
 
 | 管理項目                   | 内容                 |
 | -------------------------- | -------------------- |
