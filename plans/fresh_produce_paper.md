@@ -654,10 +654,10 @@ Dataset E等の大規模なペアデータについては、必要に応じて�
 | 統計メタデータ                  | JSON・CSV |
 | 加工・分析用データ              | JSON等（`data_preparation/output/`） |
 | 分析結果                        | JSON・CSV等（`data_preparation/output/`） |
-| ウェブ配信用データ              | JSON・CSV等（`data_preparation/output/` から公開） |
+| ウェブ配信用データ              | フロントエンドが利用するJSON・CSV等のみ（`data_preparation/output/` から公開） |
 | 地理データ                      | GeoJSON等 |
 
-サンプル出力は `data_preparation/inspections/` に保存し、再生成する加工・分析データは `data_preparation/output/` にJSON等のファイル形式で保存する。Parquet形式やDuckDBは使用しない。元データは原則として変更せず保存する。
+サンプル出力は `data_preparation/inspections/` に保存し、再生成する加工・分析データは `data_preparation/output/` にJSON等のファイル形式で保存する。途中計算のデータは外部へ配信しない。フロントエンド表示に必要な成果物だけを配信対象として選定する。Parquet形式やDuckDBは使用しない。元データは原則として変更せず保存する。
 
 ---
 
@@ -2170,7 +2170,7 @@ Exposure*{i,r,t}
 | ウェブ配信用データ | JSON・CSV等の静的ファイル（外部ストレージから配信） |
 | 地理データ | GeoJSON等 |
 | サイト本体の公開 | GitHub Actions経由のGitHub Pages（既存workflowを利用） |
-| 生成データの公開 | Google Cloud Storage等の外部ストレージ（現行の公開スクリプトを利用） |
+| 生成データの公開 | フロントエンドが使う成果物のみをGoogle Cloud Storage等へ公開（現行スクリプトのallowlistを更新） |
 
 可視化ライブラリは既存フロントエンドで利用しているものを優先し、研究画面に必要な機能に応じて選定する。
 
@@ -2180,7 +2180,7 @@ Exposure*{i,r,t}
 
 特定ライブラリへの過度な依存を避け、データ処理部分と描画部分を分離する。
 
-GitHub Pagesにはフロントエンドを配置し、生成済みJSON等は別途外部ストレージへ公開する。既存構成では `data_preparation/scripts/publish.sh` がGoogle Cloud Storageへのデータ公開を担い、フロントエンドは `VITE_STORAGE_BASE_URL` から読み込む。両者の公開・更新は独立した手順である。
+GitHub Pagesにはフロントエンドを配置し、画面表示に必要な生成済みJSON等だけを別途外部ストレージへ公開する。既存構成では `data_preparation/scripts/publish.sh` がallowlistに基づいてGoogle Cloud Storageへデータを公開し、フロントエンドは `VITE_STORAGE_BASE_URL` から読み込む。新しい画面用データが必要になった場合は公開allowlistに追加し、途中計算データは追加しない。サイトと必要データの公開・更新は独立した手順である。
 
 ## 26.3 Rust・Python・SvelteKitの計画上の役割
 
@@ -2328,7 +2328,7 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
 
 必要なデータのみを遅延読み込みする。
 
-一次データは公表元から取得する。加工済み研究データ全体のダウンロード公開は必須とせず、再現に必要な取得・加工・分析コード、統計表ID、取得条件および実行手順を公開する。画面表示に必要な生成ファイルはウェブ配信用の成果物として扱う。
+一次データは公表元から取得する。加工済み研究データ全体のダウンロード公開は必須とせず、再現に必要な取得・加工・分析コード、統計表ID、取得条件および実行手順を公開する。画面表示に必要な生成ファイルだけをウェブ配信用の成果物として扱い、途中計算のファイルは `data_preparation/output/` に保持して配信しない。
 
 この配信用成果物は、既存構成に合わせてGitHub Pages上のサイト本体とは分離し、Google Cloud Storage等の外部ストレージへ別途配置する。フロントエンドは `VITE_STORAGE_BASE_URL` を通じて取得する。
 
@@ -2673,6 +2673,7 @@ O=1-R
 
 - 論文本文とSvelteKit / Svelte 5の図表の統合
 - データ・エクスプローラーの完成
+- フロントエンドが必要とするデータだけを公開allowlistに登録し、途中計算データが配信対象外であることを確認
 - 再現性検証
 - 取得・加工・分析コードと再現手順の公開
 - コード公開
