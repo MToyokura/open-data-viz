@@ -9,7 +9,7 @@
 - 産地リレーの長期的な構造変化を分析対象に加える。
 - 産地構成変化と卸売価格変動の要因分解を導入する。
 - 共通供給産地への依存と広域的な供給リスクを分析する。
-- Pythonによるデータ処理・計量分析とJavaScriptによる可視化を分離する。
+- Rustによるデータ取得・前処理、Pythonによる統計分析、SvelteKit / Svelte 5による研究成果の公開を分担する。
 - 論文本文とインタラクティブなデータ探索環境を統合する。
 - 研究の再現性、透明性、継続的な拡張性を重視する。
 
@@ -27,8 +27,10 @@
 | 公開形態             | ウェブ公開型研究論文                                         |
 | 主要データソース     | e-Stat「青果物卸売市場調査」                                 |
 | 研究領域             | 農業経済学・農産物流通論・経済地理学・空間経済学・計量経済学 |
-| データ処理・実証分析 | Python                                                       |
-| ウェブ可視化         | JavaScript                                                   |
+| データ取得・前処理   | Rust（既存の `data_preparation/`）                           |
+| 統計分析             | Python（`data_preparation/inspections/vegetable_production_relay/` 内で実施）           |
+| ウェブアプリ         | SvelteKit / Svelte 5                                         |
+| ウェブ公開           | GitHub Pages                                                 |
 | 研究方針             | 公的統計に基づく実証研究・オープンサイエンス                 |
 | 策定日               | 2026年12月5日                                                |
 
@@ -235,9 +237,9 @@ Japan Fresh Produce Supply Network Research
 | 研究本文         | 研究背景・方法・結果・考察・結論 |
 | データ出典       | 統計表ID・表番号・取得日         |
 | 加工データ       | 分析に利用したデータ             |
-| データ処理コード | データ取得・整形・検証処理       |
-| 分析コード       | 指標計算・統計分析・計量分析     |
-| 可視化コード     | JavaScriptによる図表・地図描画   |
+| データ処理コード | Rustによるデータ取得・整形・検証処理 |
+| 分析コード       | inspection 内のPythonによる指標計算・統計分析・計量分析 |
+| 可視化コード     | SvelteKit / Svelte 5上のJavaScriptによる図表・地図描画 |
 | 分析結果         | 推定結果・標準誤差・信頼区間等   |
 | 研究上の制約     | 観測可能な範囲と解釈上の限界     |
 | 更新履歴         | データ追加・分析変更・誤りの訂正 |
@@ -2005,11 +2007,11 @@ Exposure*{i,r,t}
 
 ---
 
-# 第25章　JavaScriptによるインタラクティブ可視化
+# 第25章　SvelteKit / Svelte 5によるインタラクティブ可視化
 
 ## 25.1 基本方針
 
-本研究はウェブ公開型論文であることから、図表の可視化は原則としてJavaScriptによって実装する。
+本研究はウェブ公開型論文であることから、図表と画面は既存のSvelteKit / Svelte 5アプリ内に実装する。可視化コードはJavaScriptを基本とし、既存のチャート部品・ライブラリを確認して利用する。
 
 静的なグラフを単純にウェブページへ掲載するのではなく、読者が品目、産地、消費地域、卸売市場、期間等を変更しながら研究データを探索できる環境を構築する。
 
@@ -2141,75 +2143,54 @@ Exposure*{i,r,t}
 
 ---
 
-# 第26章　技術スタック
+# 第26章　技術スタックと repo 内の配置
 
 ## 26.1 データ取得・分析環境
 
-| 用途               | 採用技術・候補   |
-| ------------------ | ---------------- |
-| プログラミング言語 | Python           |
-| API取得            | requests・httpx  |
-| データ加工         | Polars・pandas   |
-| 数値計算           | NumPy            |
-| 科学計算           | SciPy            |
-| データ保存         | Parquet          |
-| データベース       | DuckDB           |
-| 統計分析           | statsmodels      |
-| パネルデータ分析   | linearmodels     |
-| 類型化・機械学習   | scikit-learn     |
-| ネットワーク分析   | NetworkX         |
-| 地理データ加工     | GeoPandas        |
-| 探索的分析         | Jupyter Notebook |
-| テスト             | pytest           |
-| バージョン管理     | Git              |
+| 用途 | 採用技術・配置 |
+| --- | --- |
+| e-Stat等からのデータ取得・前処理 | Rust（`data_preparation/` の既存実装を利用・拡張） |
+| 調査・試行・取得記録 | `data_preparation/inspections/vegetable_production_relay/` |
+| 統計分析・指標計算・計量分析 | Python（同 inspection 配下に分析コード・Notebook・環境定義を置く） |
+| 分析ライブラリ | Pythonの統計・科学計算ライブラリを候補とし、分析要件に応じて選定する |
+| 分析結果の受け渡し | フロントエンドで利用できるJSON等の静的データ |
+| バージョン管理 | Git（repo 既存構成に従う） |
 
 ## 26.2 ウェブ公開環境
 
-| 用途               | 採用技術・候補                   |
-| ------------------ | -------------------------------- |
-| マークアップ       | HTML5                            |
-| スタイル           | CSS                              |
-| プログラミング言語 | JavaScript                       |
-| 静的サイト構築     | Astro                            |
-| 基本的なグラフ描画 | Apache ECharts                   |
-| 独自可視化         | D3.js                            |
-| 地理的可視化       | MapLibre GL JS                   |
-| 統計表             | HTML Table・Tabulator            |
-| 数式表示           | KaTeX                            |
-| ウェブ配信用データ | JSON・CSV                        |
-| ブラウザ内集計     | 必要に応じてDuckDB-Wasm          |
-| 地理データ         | GeoJSON・TopoJSON                |
-| ウェブ公開         | GitHub Pages等の静的ホスティング |
+| 用途 | 採用技術・候補 |
+| --- | --- |
+| Webアプリ・静的サイト生成 | SvelteKit / Svelte 5（既存の `frontend/`） |
+| スタイル・スクリプト | 既存フロントエンドの CSS・JavaScript / Svelte 構成 |
+| グラフ・地図 | 既存の `frontend/src/lib/charts/` と依存ライブラリを確認し、必要なものを再利用する |
+| ウェブ配信用データ | JSON・CSV等の静的ファイル |
+| 地理データ | GeoJSON等 |
+| 公開 | GitHub Actions経由のGitHub Pages（既存workflowを利用） |
 
-基本的な可視化はApache EChartsを中心に実装する。
+可視化ライブラリは既存フロントエンドで利用しているものを優先し、研究画面に必要な機能に応じて選定する。
 
-D3.jsは、産地リレーカレンダーや独自の供給ネットワーク図等、既存のグラフライブラリでは実装しにくい可視化に利用する。
+独自の産地リレーカレンダーや供給ネットワーク図が必要な場合は、既存依存関係を確認したうえでD3.js等を利用する。
 
 地図表示については、まず軽量な地図描画方法を検討し、必要な機能に応じてMapLibre GL JS等を採用する。
 
 特定ライブラリへの過度な依存を避け、データ処理部分と描画部分を分離する。
 
-## 26.3 PythonとJavaScriptの役割分担
+## 26.3 Rust・Python・SvelteKitの役割分担
 
-| 処理                   | Python | JavaScript |
-| ---------------------- | :----: | :--------: |
-| e-Stat API取得         |   ◎    |     ―      |
-| データ前処理           |   ◎    |     ―      |
-| データ品質検証         |   ◎    |     ―      |
-| 指標算出               |   ◎    |     △      |
-| 統計分析               |   ◎    |     △      |
-| 計量経済分析           |   ◎    |     ―      |
-| 分析結果生成           |   ◎    |     ―      |
-| 公開用データ生成       |   ◎    |     ―      |
-| インタラクティブグラフ |   ―    |     ◎      |
-| 地図描画               |   ―    |     ◎      |
-| データフィルタリング   |   △    |     ◎      |
-| 簡易的な動的集計       |   ○    |     ◎      |
-| データダウンロード     |   ―    |     ◎      |
+| 処理 | Rust | Python（inspection） | SvelteKit / Svelte |
+| --- | :---: | :---: | :---: |
+| e-Stat等からのデータ取得 | ◎ | ― | ― |
+| 既存データの前処理・配信用データ生成 | ◎ | △ | ― |
+| データ品質検証 | ◎ | ◎ | ― |
+| 指標算出・統計分析・計量分析 | ― | ◎ | ― |
+| 論文で報告する分析結果の確定 | ― | ◎ | ― |
+| 確定結果の公開用データ生成 | △ | ◎ | ― |
+| 論文本文・図表・画面の実装 | ― | ― | ◎ |
+| インタラクティブ表示・絞り込み | ― | ― | ◎ |
 
-論文で主張する主要な実証結果はPythonによって確定する。
+Rustはデータ取得・前処理を担う。統計分析ライブラリの成熟度と分析要件を踏まえ、論文で主張する主要な実証結果はPythonによって確定する。研究用のPythonコードとNotebookは対象品目のinspection内に置く。
 
-JavaScriptは、主として確定した分析結果の表示、操作、比較および探索を担当する。
+SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作、比較および探索を担当する。
 
 ## 26.4 システム全体の構成
 
@@ -2217,20 +2198,20 @@ JavaScriptは、主として確定した分析結果の表示、操作、比較�
                    e-Stat API
                         │
                         ▼
-              Python：データ取得
+              Rust：データ取得
                         │
                         ▼
                     Raw Data
                         │
                         ▼
-           Python：前処理・品質検証
+           Rust：前処理・品質検証
                         │
                         ▼
                Parquet / DuckDB
                         │
          ┌──────────────┼──────────────┐
          │              │              │
-     指標計算         統計分析       計量経済分析
+     Python：指標計算・統計分析・計量分析
          │              │              │
          └──────────────┼──────────────┘
                         │
@@ -2240,7 +2221,7 @@ JavaScriptは、主として確定した分析結果の表示、操作、比較�
                  JSON / CSV等
                         │
                         ▼
-              ウェブサイト（Astro）
+        SvelteKit / Svelte 5（frontend）
                         │
            ┌────────────┼────────────┐
            │            │            │
@@ -2265,7 +2246,7 @@ JavaScriptは、主として確定した分析結果の表示、操作、比較�
 │   ├── 主要研究成果
 │   └── 代表的なインタラクティブ図表
 │
-├── 研究論文
+├── 研究論文（`frontend/src/routes/featured/` に専用ページ群を配置する案）
 │   ├── 第1章　序論
 │   ├── 第2章　先行研究と理論的枠組み
 │   ├── 第3章　データおよび分析方法
@@ -2371,91 +2352,24 @@ JavaScriptは、主として確定した分析結果の表示、操作、比較�
 # 第28章　プロジェクトディレクトリ構成
 
 ```text
-produce-relay-research/
-│
-├── data/
-│   ├── raw/
-│   │   ├── origin/
-│   │   ├── market/
-│   │   └── annual/
-│   ├── metadata/
-│   ├── catalog/
-│   ├── master/
-│   ├── interim/
-│   └── processed/
-│
-├── src/
-│   ├── acquisition/
-│   ├── preprocessing/
-│   ├── validation/
-│   ├── indicators/
-│   ├── seasonality/
-│   ├── decomposition/
-│   ├── modeling/
-│   ├── network/
-│   ├── resilience/
-│   └── export/
-│
-├── notebooks/
-│   ├── 01_data_catalog/
-│   ├── 02_data_validation/
-│   ├── 03_relay_structure/
-│   ├── 04_long_term_change/
-│   ├── 05_supply_network/
-│   ├── 06_price_stability/
-│   ├── 07_price_decomposition/
-│   ├── 08_market_integration/
-│   ├── 09_spatial_price_structure/
-│   └── 10_supply_resilience/
-│
-├── outputs/
-│   ├── tables/
-│   ├── models/
-│   ├── diagnostics/
-│   └── reports/
-│
-├── web/
-│   ├── src/
-│   │   ├── pages/
-│   │   ├── content/
-│   │   │   └── research/
-│   │   ├── components/
-│   │   ├── charts/
-│   │   ├── maps/
-│   │   ├── data/
-│   │   ├── utils/
-│   │   ├── layouts/
-│   │   └── styles/
-│   │
-│   ├── public/
-│   │   ├── data/
-│   │   ├── geojson/
-│   │   └── downloads/
-│   │
-│   └── tests/
-│
-├── literature/
-├── documentation/
-│   ├── research_plan/
-│   ├── methodology/
-│   ├── data_dictionary/
-│   └── technical_specifications/
-│
-├── config/
-├── tests/
-├── scripts/
-├── .gitignore
-├── .env.example
-├── pyproject.toml
-├── CITATION.cff
-├── CHANGELOG.md
-├── LICENSE
-└── README.md
+open_data_viz/
+├── data_preparation/
+│   ├── src/                         # Rustによる取得・前処理
+│   └── inspections/
+│       └── vegetable_production_relay/
+│           ├── ...                  # 既存の調査記録・サンプル・実験
+│           └── analysis/            # Python分析コード・Notebook・環境定義を置く案
+├── frontend/
+│   ├── src/routes/featured/         # 研究論文本文の専用ページ群を置く案
+│   ├── src/lib/                     # 既存の共通部品・チャート等
+│   └── static/                      # 静的アセット
+├── .github/workflows/deploy-sveltekit.yml
+└── plans/fresh_produce_paper.md
 ```
 
-研究データ、分析コード、分析結果、公開ウェブサイトを明確に分離する。
+ここに示すのは現 repo に沿った配置案であり、新しい `analysis/` や `featured/` は計画に基づき必要になった段階で追加する。既存のデータ取得・前処理は `data_preparation/` の Rust 実装を利用する。Python分析は予定どおり inspection の配下で行い、論文本体は `frontend/src/routes/featured/` のような専用ディレクトリに配置する。
 
-分析Notebookは探索および研究記録に利用し、主要なデータ処理・指標計算・分析処理については再実行可能なPythonモジュールとして実装する。
+研究データ、分析コード、分析結果、公開ウェブサイトを明確に分ける。分析Notebookは探索および研究記録に利用し、主要な指標計算・分析処理はinspection内の再実行可能なPythonコードとして実装する。
 
 ---
 
@@ -2479,7 +2393,7 @@ produce-relay-research/
 
 研究結果を再生成できるよう、以下の事項を管理する。
 
-- PythonおよびJavaScriptの実行環境
+- Rust・Python・Node.jsの実行環境
 - ライブラリのバージョン
 - 分析対象期間
 - 分析対象品目・地域・市場
@@ -2518,7 +2432,7 @@ O=1-R
 
 価格要因分解については、各要因の寄与と価格変化量の合計が整合することを検証する。
 
-ウェブ上の図表についても、表示値がPython側の分析結果と一致していることを確認する。
+ウェブ上の図表についても、表示値がinspection内で確定したPython分析結果と一致していることを確認する。
 
 ## 29.4 研究成果の更新
 
@@ -2662,7 +2576,7 @@ O=1-R
 | 作業                             | 優先度 |
 | -------------------------------- | ------ |
 | ウェブサイトの基本構成           | 高     |
-| JavaScriptグラフコンポーネント   | 高     |
+| SvelteKit / Svelte 5による画面・図表実装 | 高 |
 | 産地リレーカレンダー             | 高     |
 | 産地別供給シェアグラフ           | 高     |
 | ヒートマップ                     | 高     |
@@ -2743,7 +2657,7 @@ O=1-R
 
 主な作業：
 
-- 論文本文とJavaScript図表の統合
+- 論文本文とSvelteKit / Svelte 5の図表の統合
 - データ・エクスプローラーの完成
 - 再現性検証
 - データ公開
@@ -2844,7 +2758,7 @@ O=1-R
 |   8 | 産地別・市場別統計の集計範囲が整理されている |
 |   9 | 月別産地構成が再構築できる                   |
 |  10 | HHI等の基本指標が検証可能である              |
-|  11 | JavaScriptによる基本図表が描画できる         |
+|  11 | SvelteKit / Svelte 5上で基本図表が描画できる |
 
 ---
 
@@ -2868,7 +2782,7 @@ O=1-R
 |  12 | 分析結果の頑健性を検証する                         |
 |  13 | 先行研究との比較によって独自性を確定する           |
 |  14 | データから説明可能な範囲を超えた結論を導かない     |
-|  15 | Pythonによる分析とJavaScriptによる可視化を分離する |
+|  15 | Rustによる取得・前処理、Python分析、SvelteKitによる公開の役割を分ける |
 |  16 | 可視化による探索と仮説検証を区別する               |
 |  17 | データ・コード・分析方法の透明性を確保する         |
 |  18 | 研究成果のバージョン管理を実施する                 |
@@ -2893,7 +2807,7 @@ O=1-R
 
 研究成果は学術誌への投稿を前提とせず、独立した在野研究としてウェブサイト上に公開する。
 
-データ取得、前処理、統計分析および計量経済学的分析にはPythonを利用し、研究成果の可視化にはJavaScriptを利用する。
+データ取得・前処理には既存のRust実装を利用する。統計分析・計量経済学的分析はPythonで行い、対象品目のinspection配下にコードと記録を置く。研究成果の公開には既存のSvelteKit / Svelte 5アプリを利用し、GitHub Pagesで配信する。論文本体は `frontend/src/routes/featured/` のような専用ディレクトリに配置する案とする。
 
 ウェブサイトには研究論文本文に加え、産地リレー・エクスプローラー、供給ネットワーク、価格分析、供給レジリエンス分析等のインタラクティブなデータ探索環境を設ける。
 
@@ -2941,7 +2855,7 @@ O=1-R
 | 果実を含む対象品目の拡張 | 推奨方針                   |
 | ARI・REG等の追加指標     | 本研究独自の操作的指標候補 |
 | 15の研究仮説             | 検証前の仮説               |
-| Astro・ECharts・D3.js    | 推奨技術構成               |
+| SvelteKit / Svelte 5・既存のチャート構成 | repo に合わせた技術構成 |
 | 供給減少・回復判定の閾値 | 感度分析を前提とする候補   |
 | 学術的新規性             | 先行研究レビュー後に確定   |
 
