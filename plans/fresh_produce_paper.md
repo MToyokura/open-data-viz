@@ -650,14 +650,15 @@ Dataset E等の大規模なペアデータについては、必要に応じて�
 
 | データ             | 保存形式                       |
 | ------------------ | ------------------------------ |
-| API取得元データ・追試用サンプル | JSON・CSV（`data_preparation/inspections/`） |
-| 統計メタデータ                  | JSON・CSV |
-| 加工・分析用データ              | JSON等（`data_preparation/output/`） |
-| 分析結果                        | JSON・CSV等（`data_preparation/output/`） |
-| ウェブ配信用データ              | フロントエンドが利用するJSON・CSV等のみ（`data_preparation/output/` から公開） |
+| API取得元データ                  | JSON・CSV（`data_preparation/output/{project}/raw_data/`） |
+| 統計メタデータ                  | JSON・CSV（`data_preparation/output/{project}/meta_data/`） |
+| 追試用サンプル出力              | JSON・CSV（`data_preparation/inspections/`） |
+| 加工・分析用データ              | JSON等（`data_preparation/output/{project}/`） |
+| 分析結果                        | JSON・CSV等（`data_preparation/output/{project}/`） |
+| ウェブ配信用データ              | フロントエンドが利用するJSON・CSV等のみ（`data_preparation/output/{project}/` から公開） |
 | 地理データ                      | GeoJSON等 |
 
-サンプル出力は `data_preparation/inspections/` に保存し、再生成する加工・分析データは `data_preparation/output/` にJSON等のファイル形式で保存する。途中計算のデータは外部へ配信しない。フロントエンド表示に必要な成果物だけを配信対象として選定する。Parquet形式やDuckDBは使用しない。元データは原則として変更せず保存する。
+実際のAPI取得データと再生成する加工・分析データは `data_preparation/output/{project}/` にJSON等のファイル形式で保存する。追試用サンプル出力は `data_preparation/inspections/` に保存する。途中計算のデータは外部へ配信しない。フロントエンド表示に必要な成果物だけを配信対象として選定する。Parquet形式やDuckDBは使用しない。元データは原則として変更せず保存する。
 
 ---
 
@@ -2408,7 +2409,7 @@ open_data_viz/
 
 研究結果を再生成できるよう、以下の事項を管理する。
 
-生成した分析用データ本体はGitにコミットせず、`data_preparation/output/` に保存する。各分析版のJSON manifestはGit管理下の関連する `data_preparation/inspections/` に保存し、統計表ID、取得日時、分析対象と処理条件、入力・出力のSHA-256、生成に使ったソースコードのコミットIDを記録する。これにより、分析結果の再生成と既存成果物の同一性確認を行えるようにする。
+取得元データと生成した加工・分析データ本体はGitにコミットせず、`data_preparation/output/{project}/` に保存する。各データ版のJSON manifestはGit管理下の関連する `data_preparation/inspections/` に保存し、統計表ID、取得日時、分析対象と処理条件、入力・出力のSHA-256、生成に使ったソースコードのコミットIDを記録する。これにより、分析結果の再生成と既存成果物の同一性確認を行えるようにする。
 
 - Rust・Python・Node.jsの実行環境
 - ライブラリのバージョン
