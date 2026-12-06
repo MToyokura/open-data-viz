@@ -70,3 +70,21 @@ mise exec -- uv run --locked python phase5_longitudinal.py
 - 47都道府県を9つの消費地域と同じ地方区分へ対応付け、月次に同一区分産地の数量シェアを計算します。これは物理距離や地理的隣接を測る指標ではなく、manifestに対応表と解釈上の制約を記録します。
 
 機械可読出力は `monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`annual_diversity.json`、`same_month_comparisons.json`、`seasonal_summaries.json`、`supply_network.json`、`manifest.json` です。研究ページは `/featured/longitudinal` にあります。制度上の比較条件と代表ケースは[Phase 5結果記録](../../inspections/fresh_produce_paper/phase5_results.md)を参照してください。
+
+## Phase 6 価格・供給安定性
+
+Phase 5を再生成した後、保存済みの2021〜2023年API captureと2024年Phase 2観測値、Phase 5指標から価格・数量変化、切替比較、共通産地価格分解、固定効果パネルの探索結果を生成します。APIへの再接続は行いません。
+
+```sh
+mise exec -- uv run --locked python phase6_stability.py
+```
+
+出力はPhase 5と同じ `output/fresh_produce_paper/2024/longitudinal/` に追加します。`phase6_manifest.json` が入力・生成コード・出力のSHA-256、適格数、除外理由、カバー率感度、推定仕様を記録します。2024年の価格分解は既存Phase 3の全594主要地域遷移と照合し、値が一致しない場合は生成を失敗させます。
+
+- 主分析は2022〜2024年。2021年は調査枠変更前の別区間として行単位データと価格分解に残し、主比較・パネル推定に含めません。
+- Phase 5の同月比較行を使い、価格・数量の対象年値と対象年を除いた同月平均との差を出します。基準年と観測数を記録し、2021年に2022年以後の基準を適用しません。
+- 主要産地切替比較は価格・数量の変化率絶対値、中央値、四分位範囲、件数を切替有無別に示し、品目・地域・対象月の層別も出力します。
+- パネルモデルは価格・数量の前月変化率絶対値を対象に、品目×地域、対象月、年の固定効果を含めます。標準誤差は品目×地域でクラスタ化し、推定は探索的な記述とします。
+- 市場規模と価格安定性は複数市場の同一定義・複数年データがまだ揃っていないため未推定です。必要な市場ID対応・同一品目の市場別系列はPhase 7へ引き継ぎます。
+
+Phase 6の結果と解釈上の制約は[Phase 6結果記録](../../inspections/fresh_produce_paper/phase6_results.md)を参照してください。

@@ -50,4 +50,4 @@ mise exec -- uv run --locked python phase5_longitudinal.py
 
 年度比較画面は `/featured/longitudinal`。品目・9親地域・年・月をキーボード操作可能な選択欄で切り替え、同月年度表、年間HHI/平均月間HHI、月次主要産地・構成変化、同一地方区分の産地シェア、季節基準、供給元の地域横断表を確認できる。2021年は別区間として視覚的にも表示する。既存の2024年研究ページからリンクする。
 
-Phase 6には同じ月次指標行に価格・数量加重平均・価格対象数量比・産地構成を渡す。主要産地切替月と前年月の変化指数は `transitions.json` に、適格可否と理由も含める。出力はGCSの `fresh_produce_paper/2024/longitudinal/` へ配信する設定とし、この作業ではdry-runまで確認する。GCSアップロードと本番接続確認は未実施。
+Phase 6ではこの月次指標・遷移・産地別の価格数量入力を使い、価格・数量変化、切替比較、共通産地価格分解を実施した。結果と方法は[Phase 6結果記録](phase6_results.md)。出力はGCSの `fresh_produce_paper/2024/longitudinal/` へ配信する設定だが、Phase 6の再生成後dry-run、GCSアップロード、本番ブラウザ確認は未実施。

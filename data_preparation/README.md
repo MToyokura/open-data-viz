@@ -91,6 +91,8 @@ mise exec -- uv run --locked python phase5_longitudinal.py
 
 出力は `output/fresh_produce_paper/2024/longitudinal/` です。2021年は2022年の調査対象変更前として別区間にし、主な年度比較と季節基準は2022〜2024年で作成します。分析定義、ハッシュ検証、出力仕様は[分析コードREADME](analysis/fresh_produce_paper/README.md#phase-5-複数年度指標)、実データの検証は[Phase 5結果記録](inspections/fresh_produce_paper/phase5_results.md)を参照してください。
 
+同じディレクトリで `mise exec -- uv run --locked python phase6_stability.py` を実行すると、価格・数量の月次変化、主要産地切替比較、共通産地による価格分解、固定効果パネル分析を追加します。実行前に `phase5_longitudinal.py` を実行してください。入力と出力のハッシュ、方法、適格数は[Phase 6結果記録](inspections/fresh_produce_paper/phase6_results.md)にあります。
+
 ## 家計純資産分布のe-Stat調査
 
 2024年全国家計構造調査の表7-82・7-64・4-21-1・4-21-2・4-21-3を取得し、純資産十分位・五分位から上位10％・20％・30％の保有割合を検討します。
