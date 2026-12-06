@@ -3,6 +3,7 @@
   import DataAndMethods from "../DataAndMethods.svelte";
   import Introduction from "../Introduction.svelte";
   import LiteratureReview from "../LiteratureReview.svelte";
+  import RelayStructure from "../RelayStructure.svelte";
 
   /** @type {import("./$types").PageProps} */
   let { data } = $props();
@@ -31,6 +32,8 @@
       <Introduction />
     {:else if data.chapter.id === "03"}
       <DataAndMethods />
+    {:else if data.chapter.id === "04"}
+      <RelayStructure />
     {:else}
       <p>{data.chapter.summary}</p>
 
