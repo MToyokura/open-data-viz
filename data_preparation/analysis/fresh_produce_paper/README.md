@@ -104,3 +104,18 @@ API入力を更新する場合だけ、`ESTAT_APP_ID` を環境に設定し、`c
 出力は同じ `output/fresh_produce_paper/2024/longitudinal/` に追加します。`phase7_manifest.json` は入力と出力のSHA-256、表ID、分類、適格・除外件数、計算式、相関の標本数、保留理由を記録します。主なファイルは `phase7_market_monthly.json`（36 market-month行）、`phase7_market_comparisons.json`（36共通月）、`phase7_origin_overlap.json`（7,776品目・年月・地域ペア）です。研究ページ `/featured/longitudinal` は選択年・月と連動してこれらを表示します。
 
 3年・36価格は市場統合推定には短いため、単位根・共和分・誤差修正・先行遅行は推定しません。市場価格の相関や市場規模との比較は探索的な記述値として扱います。結果・台帳・Phase 8引継ぎは[Phase 7結果記録](../../inspections/fresh_produce_paper/phase7_results.md)を参照してください。
+
+## Phase 8 供給レジリエンス
+
+Phase 5の保存済み原観測と月次地域合計を使い、対象年を除く2年の同月中央値、産地減少イベント、補完率、地域数量維持率、回復期間・累積不足量、高・低重複地域ペアを作ります。Phase 5と6、7の出力を先に再生成してから実行します。外部APIへの接続はありません。
+
+```sh
+mise exec -- uv run --locked python phase5_longitudinal.py
+mise exec -- uv run --locked python phase6_stability.py
+mise exec -- uv run --locked python phase7_spatial_markets.py
+mise exec -- uv run --locked python phase8_resilience.py
+```
+
+出力は同じ `output/fresh_produce_paper/2024/longitudinal/` に保存します。`phase8_manifest.json` は入力・生成器・出力のSHA-256、同月基準年、特殊値、閾値、採用件数、感度分析、回復の打切り、地域ペア選定、シナリオ仮定を記録します。主なファイルは `phase8_monthly_resilience.json`（1,944 item-region-year-month行）、`phase8_decline_events.json`（主閾値イベントの対象産地と補完指標）、`phase8_event_sensitivity.json`（減少率・最低基準シェアの9仕様）、`phase8_recovery_episodes.json`、`phase8_region_pairs.json`、`phase8_scenarios.json` です。研究ページ `/featured/longitudinal` は選択した品目・地域・年・月と連動します。
+
+産地基準数量は正値として報告された都道府県数量を使い、`0`（表示単位未満）と `-`（事実なし）は表示値集計で0として状態を保持します。`…`・欠測は対象産地の比較から除き、対象年と参照2年で同一産地集合を使います。公表数量は地域合計の同月基準、カバー率、回復の評価に別途使います。指標定義、イベント結果、解釈上の制約、Phase 9への引継ぎは[Phase 8結果記録](../../inspections/fresh_produce_paper/phase8_results.md)を参照してください。

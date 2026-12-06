@@ -2,8 +2,9 @@
   import { onMount } from "svelte";
   import LoadState from "#lib/LoadState.svelte";
   import { VITE_ROOT_PATH } from "#lib/paths.js";
-  import { fetchFreshProduceLongitudinal } from "../longitudinalData.js";
+  import { fetchFreshProduceLongitudinal, fetchFreshProducePhase8 } from "../longitudinalData.js";
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceLongitudinal>>} LongitudinalData */
+  /** @typedef {Awaited<ReturnType<typeof fetchFreshProducePhase8>>} Phase8Data */
 
   const items = [
     { code: "veg-01", label: "だいこん" }, { code: "veg-03", label: "にんじん" },
@@ -19,13 +20,16 @@
   ];
   const years = [2021, 2022, 2023, 2024];
   let data = $state.raw(/** @type {LongitudinalData | null} */ (null));
+  let phase8Data = $state.raw(/** @type {Phase8Data | null} */ (null));
   let loading = $state(true);
+  let phase8Loading = $state(false);
   let error = $state("");
   let itemCode = $state("veg-01");
   let regionCode = $state("1001");
   let year = $state(2024);
   let month = $state(2);
   let marketYear = $state(2024);
+  /** @type {AbortController | null} */ let activeController = null;
 
   const selectedItem = $derived(items.find((row) => row.code === itemCode));
   const selectedRegion = $derived(regions.find((row) => row.code === regionCode));
@@ -75,6 +79,29 @@
     const values = phase7MarketRows.flatMap((row) => [row.price_yen_per_kg, row.ota_price_yen_per_kg].filter((value) => value != null));
     return { min: values.length ? Math.min(...values) : 0, max: values.length ? Math.max(...values) : 0 };
   });
+  const phase8Manifest = $derived(phase8Data?.manifest ?? null);
+  const phase8TrendRows = $derived((phase8Data?.monthlyResilience ?? []).filter((row) => row.year === year && row.item_code === itemCode && row.region_code === regionCode).sort((a, b) => a.month - b.month));
+  const phase8Current = $derived(phase8TrendRows.find((row) => row.month === month));
+  const phase8CurrentEvent = $derived((phase8Data?.declineEvents ?? []).find((row) => row.year === year && row.item_code === itemCode && row.region_code === regionCode && row.month === month));
+  const phase8EventExclusionLabels = /** @type {Record<string, string>} */ ({ nonpositive_baseline_quantity: "参照基準量が正でない", baseline_share_below_minimum: "基準シェアが最低条件未満", decline_below_threshold: "減少率がイベント閾値未満" });
+  const phase8CensorLabels = /** @type {Record<string, string>} */ ({ year_end: "年末", missing_or_ineligible_followup: "欠測・不適格月", not_recovered_by_observation_end: "観測期間内に未回復" });
+  const phase8EventExclusions = $derived(Object.entries(phase8CurrentEvent?.non_event_origin_exclusion_counts ?? {}).map(([reason, count]) => ({ reason, label: phase8EventExclusionLabels[reason] ?? reason, count })));
+  const phase8RecoveryEpisode = $derived((phase8Data?.recoveryEpisodes ?? []).find((row) => row.year === year && row.item_code === itemCode && row.region_code === regionCode && row.start_month === month));
+  const phase8RecoveryRows = $derived([90, 95, 100].map((threshold) => ({ threshold, ...(phase8RecoveryEpisode?.recovery_thresholds?.[String(threshold)] ?? { status: "—" }) })));
+  const phase8PairRows = $derived((phase8Data?.regionPairs ?? []).filter((row) => row.year === year && row.item_code === itemCode && row.month === month));
+  const phase8SensitivityRows = $derived(phase8Manifest?.event_sensitivity ?? []);
+  const phase8ScenarioRows = $derived(phase8Data?.scenarios ?? []);
+  const phase8SupplyPlot = $derived.by(() => {
+    const values = phase8TrendRows.flatMap((row) => [row.target_published_quantity_t, row.baseline_published_quantity_t].filter((value) => value != null));
+    const min = values.length ? Math.min(...values) : 0;
+    const max = values.length ? Math.max(...values) : 0;
+    const path = /** @param {"target_published_quantity_t"|"baseline_published_quantity_t"} field */ (field) => phase8TrendRows.filter((row) => row[field] != null).map((row, index) => {
+      const value = row[field] ?? min;
+      const y = max === min ? 128 : 208 - ((value - min) / (max - min)) * 160;
+      return `${index ? "L" : "M"} ${42 + (row.month - 1) * (640 / 11)},${y}`;
+    }).join(" ");
+    return { min, max, actualPath: path("target_published_quantity_t"), baselinePath: path("baseline_published_quantity_t") };
+  });
   /** @param {"price_yen_per_kg"|"ota_price_yen_per_kg"} field */
   const marketPath = (field) => phase7MarketRows.filter((row) => row[field] != null).map((row, index) => {
     const price = row[field] ?? 0;
@@ -96,6 +123,7 @@
     error = "";
     try {
       data = await fetchFreshProduceLongitudinal(signal);
+      if (year !== 2021) void loadPhase8(signal);
     } catch (cause) {
       if (!(cause instanceof DOMException && cause.name === "AbortError")) error = cause instanceof Error ? cause.message : String(cause);
     } finally {
@@ -103,24 +131,50 @@
     }
   }
 
+  /** @param {number} nextYear */
+  function selectYear(nextYear) {
+    year = nextYear;
+    if (nextYear !== 2021 && data) void loadPhase8(activeController?.signal);
+  }
+
+  /** @param {AbortSignal} [signal] @param {boolean} [retry] */
+  async function loadPhase8(signal, retry = false) {
+    if (year === 2021 || phase8Loading || (phase8Data && !retry)) return;
+    if (retry) phase8Data = null;
+    phase8Loading = true;
+    try {
+      phase8Data = await fetchFreshProducePhase8(signal);
+    } catch (cause) {
+      if (!(cause instanceof DOMException && cause.name === "AbortError")) {
+        phase8Data = { manifest: null, monthlyResilience: [], declineEvents: [], sensitivity: [], recoveryEpisodes: [], regionPairs: [], scenarios: [], error: cause instanceof Error ? cause.message : String(cause) };
+      }
+    } finally {
+      phase8Loading = false;
+    }
+  }
+
   onMount(() => {
     const controller = new AbortController();
+    activeController = controller;
     void load(controller.signal);
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      activeController = null;
+    };
   });
 </script>
 
 <svelte:head>
   <title>青果物の産地リレー・年度比較 | Open Data Viz</title>
-  <meta name="description" content="野菜6品目について2021年と2022〜2024年を分け、産地構成の年度比較と月次変化を表示します。" />
+  <meta name="description" content="野菜6品目について2021年と2022〜2024年を分け、産地構成、供給減少イベント、補完・維持・回復を表示します。" />
 </svelte:head>
 
 <main class="page" lang="ja">
   <a class="back" href={`${VITE_ROOT_PATH}/featured`}>← 2024年の産地リレーへ</a>
   <header>
-    <p class="eyebrow">青果物産地リレー研究 · Phase 5–7</p>
+    <p class="eyebrow">青果物産地リレー研究 · Phase 5–8</p>
     <h1>供給構造と年度変化</h1>
-    <p class="intro">品目・消費地域・月を選び、月次の産地構成と年度間の違いを確認します。2021年は調査対象が異なるため独立した区間として表示し、季節基準と年度比較には2022〜2024年を使います。</p>
+    <p class="intro">品目・消費地域・月を選び、月次の産地構成、年度間の違い、産地の供給減少に対する他産地の変化と地域全体の維持・回復を確認します。2021年は調査対象が異なるため独立した区間として表示し、季節基準とレジリエンス比較には2022〜2024年を使います。</p>
   </header>
 
   {#if loading}
@@ -131,7 +185,7 @@
     <section class="panel controls" aria-label="表示条件">
       <label>品目<select bind:value={itemCode}>{#each items as option (option.code)}<option value={option.code}>{option.label}</option>{/each}</select></label>
       <label>消費地域<select bind:value={regionCode}>{#each regions as option (option.code)}<option value={option.code}>{option.label}</option>{/each}</select></label>
-      <label>表示年<select bind:value={year}>{#each years as value (value)}<option value={value}>{value}年{value === 2021 ? "（別区間）" : ""}</option>{/each}</select></label>
+      <label>表示年<select value={year} onchange={(event) => selectYear(Number(event.currentTarget.value))}>{#each years as value (value)}<option value={value}>{value}年{value === 2021 ? "（別区間）" : ""}</option>{/each}</select></label>
       <label>月<select bind:value={month}>{#each Array.from({ length: 12 }, (_, i) => i + 1) as value (value)}<option value={value}>{value}月</option>{/each}</select></label>
     </section>
 
@@ -314,7 +368,80 @@
     <section class="panel notes" aria-labelledby="phase7-pending-title"><p class="eyebrow">Phase 7 · 公開データ待ち</p><h2 id="phase7-pending-title">市場・地域ペア比較</h2><p>Phase 5・6の比較ページは表示しています。Phase 7の分析JSONがまだ読み込めないため、新しい比較図表を表示できません。</p><p class="caption">{data.phase7Error || "Phase 7 JSONをlongitudinalの公開先へ追加してください。"} Phase 7結果記録と再生成・公開コマンドはリポジトリのdata_preparation/inspections/fresh_produce_paper/phase7_results.mdに記録しています。</p></section>
     {/if}
 
-    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。特殊値は補完せず、正の数値数量だけを分母に使います。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6・7の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
+    <section class="panel resilience" aria-labelledby="phase8-title">
+      <p class="eyebrow">Phase 8 · 供給レジリエンス</p><h2 id="phase8-title">産地の供給減少と地域全体の維持・回復</h2>
+      {#if year === 2021}
+        <p class="notice">同月基準は調査対象が同じ2022〜2024年で作成します。2021年は別区間のため、イベント比較から除外しています。</p>
+      {:else if phase8Loading}
+        <p role="status">供給レジリエンス分析を読み込んでいます。既存の年度比較は引き続き利用できます。</p>
+      {:else if phase8Data?.error}
+        <p class="notice">Phase 8の分析JSONを読み込めませんでした: {phase8Data.error}</p>
+        <button type="button" onclick={() => loadPhase8(activeController?.signal, true)}>Phase 8を再試行</button>
+      {:else}
+        <p class="notice">Phase 8の分析JSONを確認できません。<button type="button" onclick={() => loadPhase8(activeController?.signal, true)}>読み込む</button></p>
+      {/if}
+      {#if year !== 2021 && phase8Manifest}
+        <p class="caption">基準は対象年を除く他の2年の同じ暦月の中央値です。対象産地は基準数量の20%以上減少し、比較対象産地の基準数量合計の5%以上を占めるものとします。選択: {selectedItem?.label}・{selectedRegion?.label}・{year}年{month}月。</p>
+        <figure class="chart">
+          <svg viewBox="0 0 720 250" role="img" aria-labelledby="resilience-chart-title resilience-chart-desc">
+            <title id="resilience-chart-title">{selectedItem?.label}・{selectedRegion?.label}・{year}年の公表数量と同月基準</title>
+            <desc id="resilience-chart-desc">実線は公表数量、破線は対象年を除く2年の同月中央値です。</desc>
+            {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}<line x1="42" x2="682" y1={208 - tick * 160} y2={208 - tick * 160} class="grid-line" /><text x="34" y={212 - tick * 160} text-anchor="end" class="axis-label">{number(phase8SupplyPlot.min + (phase8SupplyPlot.max - phase8SupplyPlot.min) * tick, 0)}</text>{/each}
+            {#each Array.from({ length: 12 }, (_, i) => i + 1) as tick (tick)}<text x={42 + (tick - 1) * (640 / 11)} y="232" text-anchor="middle" class="axis-label">{tick}</text>{/each}
+            <path d={phase8SupplyPlot.baselinePath} class="trend-line resilience-baseline" /><path d={phase8SupplyPlot.actualPath} class="trend-line resilience-actual" />
+            {#each phase8TrendRows as row (row.month)}{#if row.target_published_quantity_t != null}<circle cx={42 + (row.month - 1) * (640 / 11)} cy={phase8SupplyPlot.max === phase8SupplyPlot.min ? 128 : 208 - (((row.target_published_quantity_t - phase8SupplyPlot.min) / (phase8SupplyPlot.max - phase8SupplyPlot.min)) * 160)} r="3.5" class="resilience-point"><title>{row.month}月: 実績 {number(row.target_published_quantity_t, 0)}t、基準 {number(row.baseline_published_quantity_t, 0)}t</title></circle>{/if}{/each}
+          </svg>
+          <div class="legend"><span class="resilience-actual-legend">公表数量</span><span class="resilience-baseline-legend">同月基準</span></div>
+          <figcaption>{year}年・12か月。基準・実績とも札幌や個別市場値ではなく消費地域全体の公表数量です。</figcaption>
+        </figure>
+        {#if phase8Current?.eligible}
+          <div class="metrics phase8-metrics">
+            <div><span>地域公表数量 · 実績／基準</span><strong>{number(phase8Current.target_published_quantity_t, 0)} / {number(phase8Current.baseline_published_quantity_t, 0)} t</strong></div>
+            <div><span>地域数量維持率</span><strong>{percent(phase8Current.public_quantity_ratio)}</strong></div>
+            <div><span>比較産地 · 揃った数</span><strong>{phase8Current.aligned_origin_count}産地</strong></div>
+            <div><span>産地内訳 · 実績／基準</span><strong>{number(phase8Current.aligned_actual_origin_quantity_t, 0)} / {number(phase8Current.aligned_baseline_origin_quantity_t, 0)} t</strong></div>
+            <div><span>揃った産地の数量維持率</span><strong>{percent(phase8Current.origin_quantity_ratio)}</strong></div>
+            <div><span>Phase 5数量カバー率</span><strong>{number(phase8Current.target_coverage_percent, 2)}%</strong></div>
+          </div>
+          {#if phase8CurrentEvent}
+            <h3>対象産地の減少と他産地の変化</h3>
+            <div class="metrics phase8-metrics">
+              <div><span>対象産地の減少量</span><strong>{number(phase8CurrentEvent.target_origin_decline_t, 1)} t</strong></div>
+              <div><span>総補完率</span><strong>{percent(phase8CurrentEvent.gross_complement_rate)}</strong></div>
+              <div><span>純補完率</span><strong>{percent(phase8CurrentEvent.net_complement_rate)}</strong></div>
+              <div><span>地域全体の維持率</span><strong>{percent(phase8CurrentEvent.region_quantity_retention_rate)}</strong></div>
+              <div><span>対象産地数</span><strong>{phase8CurrentEvent.event_origin_count}</strong></div>
+              <div><span>対象外産地の増加合計</span><strong>{number(phase8CurrentEvent.gross_complement_increase_t, 1)} t</strong></div>
+            </div>
+            <div class="table-wrap"><table><caption>対象産地 · 基準年 {phase8CurrentEvent.reference_years.join("・")}年</caption><thead><tr><th scope="col">産地</th><th scope="col">基準量</th><th scope="col">実績</th><th scope="col">減少量</th><th scope="col">減少率</th><th scope="col">表示状態</th></tr></thead><tbody>{#each phase8CurrentEvent.event_origins as origin (origin.origin_code)}<tr><th scope="row">{origin.origin_label}</th><td>{number(origin.baseline_quantity_t, 1)}t</td><td>{number(origin.actual_quantity_t, 1)}t</td><td>{number(origin.decline_quantity_t, 1)}t</td><td>{percent(origin.decline_rate)}</td><td>{origin.target_state} · {origin.target_raw_value}</td></tr>{/each}</tbody></table></div>
+            <details class="exclusions"><summary>対象外となった判定理由の件数を表示</summary><ul>{#each phase8EventExclusions as exclusion (exclusion.reason)}<li>{exclusion.label}: {number(exclusion.count, 0)}産地（理由は重複計上あり）</li>{/each}</ul></details>
+            <p class="caption">イベントは産地の減少を示します。地域全体の供給が維持された場合もイベントとして残し、他産地の増加を意図的な代替と解釈しません。</p>
+          {:else}
+            <p class="notice">この品目・地域・年月では、20%減少かつ基準シェア5%以上の対象産地はありません。</p>
+          {/if}
+          {#if phase8Current.excluded_origins.length}
+            <p class="notice">比較から除外した産地: {phase8Current.excluded_origins.map((origin) => `${origin.origin_label}（${origin.reason}）`).join("、")}</p>
+          {/if}
+          {#if phase8RecoveryEpisode}
+            <h3>{month}月開始の地域供給不足 · 回復と打切り</h3>
+            <div class="table-wrap"><table><caption>基準比の回復閾値 · 年内で追跡</caption><thead><tr><th scope="col">回復水準</th><th scope="col">判定</th><th scope="col">回復月</th><th scope="col">回復まで</th><th scope="col">翌月も水準以上</th><th scope="col">打切り理由</th></tr></thead><tbody>{#each phase8RecoveryRows as row (row.threshold)}<tr><th scope="row">{row.threshold}%</th><td>{row.status === "recovered" ? "回復" : row.status === "censored" ? "打切り" : row.status}</td><td>{row.month == null ? "—" : `${row.month}月`}</td><td>{row.months_to_recovery == null ? "—" : `${row.months_to_recovery}か月`}</td><td>{row.sustained_next_month == null ? "確認不可" : row.sustained_next_month ? "はい" : "いいえ"}</td><td>{phase8CensorLabels[row.censor_reason] ?? row.censor_reason ?? "—"}</td></tr>{/each}</tbody></table></div>
+            <p class="caption">開始時の公表数量は基準 {number(phase8RecoveryEpisode.start_baseline_quantity_t, 0)}t に対し {number(phase8RecoveryEpisode.start_public_quantity_t, 0)}t。95%回復または打切りまでの累積不足量は {number(phase8RecoveryEpisode.cumulative_shortage_t_until_95_recovery_or_censor, 1)}tです。</p>
+          {/if}
+          <h3>イベント閾値の感度分析</h3>
+          <div class="table-wrap"><table><caption>対象期間全体 · 各行の閾値を変更</caption><thead><tr><th scope="col">産地減少閾値</th><th scope="col">最低基準シェア</th><th scope="col">イベント月</th><th scope="col">地域維持率95%以上</th><th scope="col">総補完率中央値</th><th scope="col">純補完率中央値</th></tr></thead><tbody>{#each phase8SensitivityRows as row (`${row.decline_threshold_percent}-${row.minimum_baseline_share_percent}`)}<tr><th scope="row">{number(row.decline_threshold_percent, 0)}%</th><td>{number(row.minimum_baseline_share_percent, 0)}%</td><td>{number(row.event_months, 0)}</td><td>{number(row.region_quantity_maintained_95_event_months, 0)}</td><td>{percent(row.median_gross_complement_rate)}</td><td>{percent(row.median_net_complement_rate)}</td></tr>{/each}</tbody></table></div>
+          <h3>共通産地重複度と同時供給減少</h3>
+          <div class="table-wrap"><table><caption>{selectedItem?.label}・{year}年{month}月 · 高重複2組・低重複1組</caption><thead><tr><th scope="col">地域ペア</th><th scope="col">Phase 7平均重複度</th><th scope="col">対象月の基準重複度</th><th scope="col">地域数量維持率 A/B</th><th scope="col">両地域95%未満</th><th scope="col">両地域で20%以上減った共通産地数</th><th scope="col">主な共通産地</th></tr></thead><tbody>{#each phase8PairRows as row (`${row.region_a_code}-${row.region_b_code}`)}<tr><th scope="row">{row.region_a_label}–{row.region_b_label}</th><td>{number(row.mean_phase7_overlap, 3)} ({row.pair_type})</td><td>{number(row.baseline_overlap_coefficient, 3)}</td><td>{percent(row.public_quantity_ratio_a)} / {percent(row.public_quantity_ratio_b)}</td><td>{row.public_both_below_95_percent == null ? "比較不可" : row.public_both_below_95_percent ? "はい" : "いいえ"}</td><td>{row.common_origins_declined_20_percent_in_both_regions}</td><td>{row.common_origins.slice(0, 3).map((origin) => origin.origin_label).join("・") || "—"}</td></tr>{/each}</tbody></table></div>
+          <p class="caption">全品目・年月を通じた比較: {#each phase8Manifest.region_pair_summary as summary (`${summary.region_a_label}-${summary.region_b_label}`)}{summary.region_a_label}–{summary.region_b_label}は同時に95%未満が{summary.simultaneous_below_95_rows}/{summary.comparable_rows}、両地域で20%以上減った共通産地の産地・観測数が{summary.common_origins_jointly_declined_20_percent}。 {/each}観測上の同時性であり、共通ショックや補完の因果を示しません。</p>
+          <h3>指定産地の仮想的な数量減少</h3>
+          <div class="table-wrap"><table><caption>2024年2月だいこん · 東海・近畿で基準シェアの大きい共通産地を選択</caption><thead><tr><th scope="col">消費地域</th><th scope="col">産地</th><th scope="col">基準シェア</th><th scope="col">仮定した産地減少</th><th scope="col">直接的な地域数量減少割合</th></tr></thead><tbody>{#each phase8ScenarioRows as row (`${row.region_code}-${row.assumed_origin_quantity_reduction_percent}`)}<tr><th scope="row">{row.region_label}</th><td>{row.origin_label}</td><td>{percent(row.origin_baseline_share)}</td><td>{number(row.assumed_origin_quantity_reduction_percent, 0)}%</td><td>{number(row.direct_region_quantity_reduction_percent, 2)}%</td></tr>{/each}</tbody></table></div>
+          <p class="caption">シナリオは対象産地以外の供給・需要・価格・流通経路を固定し、代替供給を置かない静的感応度です。実測の補完や将来予測とは別に扱います。対象年除外の基準は2年だけの短期参照水準で、原因や意図的調達の変更はデータから判定できません。</p>
+        {:else}
+          <p class="notice">この選択では対象月と基準2年のいずれかが産地数量カバー率95%未満または公表数量欠測のため、比較できません。理由: {phase8Current?.unavailable_reason ?? "基準行なし"}</p>
+        {/if}
+      {/if}
+    </section>
+
+    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。Phase 8では `0` と `-` を表示数量集計で0とし、`…` と欠測を比較集合から外します。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6〜8の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
   {/if}
 </main>
 
@@ -322,4 +449,5 @@
   .page{max-width:1120px;margin:0 auto;padding:2rem 1.25rem 5rem;color:#17241f}.back{display:inline-block;color:#17684a;font-weight:700;margin-bottom:2rem}header{max-width:800px;margin-bottom:2rem}.eyebrow{margin:0 0 .45rem;color:#28785a;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:.3rem 0 1rem}.intro{font-size:1.08rem;line-height:1.7;color:#40534a}.panel{background:#fff;border:1px solid #dce5de;border-radius:18px;padding:1.25rem;margin:1rem 0;box-shadow:0 8px 28px #173b2610}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.controls label{display:grid;gap:.45rem;font-weight:700}.controls select{width:100%;border:1px solid #b8c8bd;border-radius:9px;padding:.7rem;background:#fff;color:#17241f;font:inherit}.section-title{display:flex;justify-content:space-between;gap:1rem;align-items:center}.panel h2{margin:.2rem 0 1rem;font-size:1.4rem}.regime{white-space:nowrap;border-radius:999px;background:#e8f4ec;color:#226344;padding:.45rem .75rem;font-size:.8rem;font-weight:700}.regime.separate{background:#fff1dc;color:#875315}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.metrics div{display:grid;gap:.35rem;background:#f4f8f4;border-radius:12px;padding:1rem}.metrics span{font-size:.83rem;color:#55685e}.metrics strong{font-size:1.2rem}.caption{font-size:.86rem;line-height:1.6;color:#586a60;margin:.9rem 0 0}.notice{padding:.75rem;background:#fff1dc;border-radius:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}caption{text-align:left;color:#607169;padding:0 0 .55rem}th,td{padding:.65rem .55rem;border-bottom:1px solid #e2e9e3;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:.78rem;color:#52665a;background:#f5f8f5}tbody th{font-weight:700}.separate-row{background:#fffaf1}.chart{margin:1rem 0 1.5rem}.chart svg{width:100%;height:auto;max-height:270px;overflow:visible}.grid-line{stroke:#dce5de;stroke-width:1}.axis-label{fill:#52665a;font-size:12px}.series-line{fill:none;stroke-width:2.5}.series-point{stroke:#fff;stroke-width:1}.year-2021{stroke:#bd782e;color:#bd782e}.year-2022{stroke:#2c7a5a;color:#2c7a5a}.year-2023{stroke:#3b77a3;color:#3b77a3}.year-2024{stroke:#8758a8;color:#8758a8}.series-point.year-2021{fill:#bd782e}.series-point.year-2022{fill:#2c7a5a}.series-point.year-2023{fill:#3b77a3}.series-point.year-2024{fill:#8758a8}.separate-line{stroke-dasharray:7 5}.chart figcaption{font-size:.85rem;color:#586a60}.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.6rem}.legend span{display:flex;align-items:center;gap:.4rem;font-size:.82rem}.legend i{width:18px;border-top:3px solid currentColor}.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.trend{margin:0 0 1rem;background:#f8faf8;padding:.8rem;border-radius:12px}.trend h3{margin:.2rem 0;font-size:1rem}.trend svg{width:100%;height:auto}.trend-line{fill:none;stroke-width:3}.price-line{stroke:#ad6234}.quantity-line{stroke:#2c7a5a}.price-point{fill:#ad6234}.quantity-point{fill:#2c7a5a}.trend figcaption{font-size:.8rem;color:#586a60}.notes li{line-height:1.7;margin:.45rem 0}.notes a{color:#17684a;font-weight:700}@media(max-width:700px){.page{padding:1.25rem .85rem 3rem}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.panel{padding:1rem;border-radius:14px}table{font-size:.82rem}}
   .market-line{stroke:#a45d36}.market-point{fill:#a45d36}.overlap-point{fill:#246e9a;stroke:#fff;stroke-width:1.5}
   .ota-line{stroke:#287596;stroke-dasharray:7 4}.ota-point{fill:#287596}.market-legend{color:#a45d36}.ota-legend{color:#287596}.market-legend:before,.ota-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.year-picker{display:grid;gap:.35rem;font-size:.9rem;font-weight:700}.year-picker select{border:1px solid #b8c8bd;border-radius:9px;padding:.55rem;background:#fff;color:#17241f;font:inherit}
+  .resilience-actual{stroke:#a45d36}.resilience-point{fill:#a45d36}.resilience-baseline{stroke:#287596;stroke-dasharray:7 4}.resilience-actual-legend{color:#a45d36}.resilience-baseline-legend{color:#287596}.resilience-actual-legend:before,.resilience-baseline-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.phase8-metrics{margin:.8rem 0 1rem}.resilience h3{margin:1.4rem 0 .6rem;font-size:1.05rem}.exclusions{max-height:18rem;overflow:auto;margin:.8rem 0;padding:.7rem;background:#f7f9f7;border-radius:8px}.exclusions summary{font-weight:700;cursor:pointer}.exclusions li{font-size:.85rem;line-height:1.5;margin:.3rem 0}
 </style>

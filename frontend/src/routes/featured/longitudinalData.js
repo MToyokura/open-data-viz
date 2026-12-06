@@ -13,6 +13,10 @@ export const FRESH_PRODUCE_LONGITUDINAL_PATH = `${VITE_STORAGE_BASE_URL}/fresh_p
 /** @typedef {{schema_version: number, phase: number, years: number[], row_counts: {market_monthly: number, market_comparisons: number, market_pair_price_comparable: number, market_pair_quantity_comparable: number, origin_overlap: number, origin_overlap_eligible: number, origin_overlap_with_comparable_prices: number, origin_overlap_with_both_eligible_and_prices: number}, market_comparison_status: {status: string, candidate_market: string, candidate_table_id: string, source_url: string, api_fetch_attempt: string, comparison_rows: number, comparison_years: number[], reason: string}, market_pair_methods: {price_level_correlation: number|null, price_level_n: number, log_return_correlation: number|null, log_return_n: number, same_month_year_over_year_log_change_correlation: number|null, same_month_year_over_year_n: number, month_demeaned_log_price_correlation: number|null, month_demeaned_log_price_n: number}, market_size_stability: {results: {sapporo_quantity_by_year_t: Record<string, number>, ota_quantity_by_year_t: Record<string, number>, sapporo_mean_absolute_monthly_log_return: number|null, ota_mean_absolute_monthly_log_return: number|null}, interpretation: string}, integration_assessment: {status: string, reason: string, needed: string}, limitations: string[]}} Phase7Manifest */
 /** @typedef {{year: number, month: number, item_code: string, item_label: string, market_id: string, market_label: string, table_id: string, quantity_t: number|null, quantity_state: string, quantity_raw: string|null, price_yen_per_kg: number|null, price_state: string, price_raw: string|null, price_difference_a_minus_b_yen_per_kg: number|null, absolute_log_price_difference: number|null, ota_quantity_t: number|null, ota_price_yen_per_kg: number|null, ota_table_id: string}} Phase7MarketRow */
 /** @typedef {{year: number, month: number, item_code: string, item_label: string, region_a_code: string, region_a_label: string, region_b_code: string, region_b_label: string, overlap_coefficient: number|null, eligible: boolean, unavailable_reason: string|null, coverage_a_percent: number|null, coverage_b_percent: number|null, quantity_a_t: number|null, quantity_b_t: number|null, price_a_yen_per_kg: number|null, price_b_yen_per_kg: number|null, price_difference_a_minus_b_yen_per_kg: number|null, absolute_log_price_difference: number|null, price_comparable: boolean, common_origins: Array<{origin_code: string, origin_label: string, share_a: number, share_b: number, shared_share: number}>}} Phase7OverlapRow */
+/** @typedef {{schema_version: number, phase: number, years: number[], row_counts: {monthly_resilience: number, eligible_monthly_resilience: number, primary_decline_event_months: number, primary_decline_origins: number, event_sensitivity_rows: number, recovery_episodes: number, region_pair_months: number, scenario_rows: number}, baseline: Record<string, any>, event_definition: Record<string, any>, metrics: Record<string, any>, event_sensitivity: Array<Record<string, any>>, recovery_summary: Record<string, any>, region_pair_summary: Array<Record<string, any>>, selected_region_pairs: Array<Record<string, any>>, interpretation_limits: string[]}} Phase8Manifest */
+/** @typedef {{year: number, item_code: string, region_code: string, region_label: string, month: number, reference_years: number[], target_published_quantity_t: number|null, baseline_published_quantity_t: number|null, public_quantity_ratio: number|null, target_coverage_percent: number|null, coverage_eligible: boolean, eligible: boolean, unavailable_reason: string|null, aligned_origin_count: number, excluded_origin_count: number, aligned_baseline_origin_quantity_t: number|null, aligned_actual_origin_quantity_t: number|null, origin_quantity_ratio: number|null, excluded_origins: Array<Record<string, any>>}} Phase8MonthRow */
+/** @typedef {{year: number, item_code: string, month: number, pair_type: string, region_a_code: string, region_a_label: string, region_b_code: string, region_b_label: string, mean_phase7_overlap: number, eligible: boolean, baseline_overlap_coefficient: number|null, public_quantity_ratio_a: number|null, public_quantity_ratio_b: number|null, public_both_below_95_percent: boolean|null, common_origins_declined_20_percent_in_both_regions: number, common_origins: Array<{origin_code: string, origin_label: string, shared_baseline_share: number}>}} Phase8PairRow */
+/** @typedef {{manifest: Phase8Manifest|null, monthlyResilience: Phase8MonthRow[], declineEvents: Array<Record<string, any>>, sensitivity: Array<Record<string, any>>, recoveryEpisodes: Array<Record<string, any>>, regionPairs: Phase8PairRow[], scenarios: Array<Record<string, any>>, error: string}} Phase8Data */
 /** @typedef {{year: number, item_code: string, region_code: string, month: number, published_price_yen_per_kg: number|null, published_quantity_t: number|null, price_reference_mean_yen_per_kg: number|null, price_reference_years: number[], price_reference_observations: number, price_deviation_yen_per_kg: number|null, price_deviation_percent: number|null, quantity_reference_mean_t: number|null, quantity_reference_years: number[], quantity_reference_observations: number, quantity_deviation_t: number|null, quantity_deviation_percent: number|null}} Phase6SameMonthRow */
 /** @typedef {{year: number, item_code: string, region_code: string, month: number, published_quantity_t: number|null, coverage_percent: number|null, hhi: number|null, top_origin_label: string|null, top_origin_share: number|null, published_price_yen_per_kg: number|null, weighted_origin_price_yen_per_kg: number|null, weighted_price_coverage_percent: number|null}} Phase6MonthlyRow */
 /** @typedef {{year: number, item_code: string, region_code: string, region_label: string, from_month: number, to_month: number, transition_eligible_95_percent: boolean, composition_change_index: number|null, primary_origin_switched: boolean|null, previous_hhi: number|null, current_hhi: number|null, hhi_change: number|null, public_price_change_yen_per_kg: number|null, public_price_change_percent: number|null, absolute_public_price_change_percent: number|null, public_quantity_change_t: number|null, public_quantity_change_percent: number|null, absolute_public_quantity_change_percent: number|null, quantity_change_direction: string|null, price_change_eligible: boolean, quantity_change_eligible: boolean, decomposition_eligible: boolean}} Phase6TransitionRow */
@@ -105,4 +109,53 @@ export async function fetchFreshProduceLongitudinal(signal) {
     phase7Error = cause instanceof Error ? cause.message : String(cause);
   }
   return { manifest, monthly, annual, comparisons, seasonal, transitions, network, phase6Manifest, phase6SameMonth, phase6Monthly, phase6Transitions, phase6SwitchComparisons, phase6Decompositions, phase7Manifest, phase7Error, phase7MarketMonthly, phase7MarketComparisons, phase7OriginOverlap };
+}
+
+/** @param {AbortSignal} [signal] @returns {Promise<Phase8Data>} */
+export async function fetchFreshProducePhase8(signal) {
+  /** @type {Phase8Manifest|null} */ let manifest = null;
+  /** @type {Phase8MonthRow[]} */ let monthlyResilience = [];
+  /** @type {Array<Record<string, any>>} */ let declineEvents = [];
+  /** @type {Array<Record<string, any>>} */ let sensitivity = [];
+  /** @type {Array<Record<string, any>>} */ let recoveryEpisodes = [];
+  /** @type {Phase8PairRow[]} */ let regionPairs = [];
+  /** @type {Array<Record<string, any>>} */ let scenarios = [];
+  let error = "";
+  try {
+    [manifest, monthlyResilience, declineEvents, sensitivity, recoveryEpisodes, regionPairs, scenarios] = await Promise.all([
+      /** @type {Promise<Phase8Manifest>} */ (fetchJson("phase8_manifest", signal)),
+      /** @type {Promise<Phase8MonthRow[]>} */ (fetchJson("phase8_monthly_resilience", signal)),
+      /** @type {Promise<Array<Record<string, any>>>} */ (fetchJson("phase8_decline_events", signal)),
+      /** @type {Promise<Array<Record<string, any>>>} */ (fetchJson("phase8_event_sensitivity", signal)),
+      /** @type {Promise<Array<Record<string, any>>>} */ (fetchJson("phase8_recovery_episodes", signal)),
+      /** @type {Promise<Phase8PairRow[]>} */ (fetchJson("phase8_region_pairs", signal)),
+      /** @type {Promise<Array<Record<string, any>>>} */ (fetchJson("phase8_scenarios", signal)),
+    ]);
+    const mismatches = [];
+    if (manifest.schema_version !== 1 || manifest.phase !== 8) mismatches.push(`manifest schema/phase=${manifest.schema_version}/${manifest.phase}`);
+    if (JSON.stringify(manifest.years) !== JSON.stringify([2022, 2023, 2024])) mismatches.push(`years=${JSON.stringify(manifest.years)}`);
+    const counts = [
+      ["phase8_monthly_resilience", monthlyResilience.length, manifest.row_counts.monthly_resilience],
+      ["phase8_decline_events", declineEvents.length, manifest.row_counts.primary_decline_event_months],
+      ["phase8_event_sensitivity", sensitivity.length, manifest.row_counts.event_sensitivity_rows],
+      ["phase8_recovery_episodes", recoveryEpisodes.length, manifest.row_counts.recovery_episodes],
+      ["phase8_region_pairs", regionPairs.length, manifest.row_counts.region_pair_months],
+      ["phase8_scenarios", scenarios.length, manifest.row_counts.scenario_rows],
+    ];
+    for (const [name, actual, expected] of counts) {
+      if (typeof expected !== "number" || actual !== expected) mismatches.push(`${name}: ${actual}/${expected ?? "manifest未記録"}`);
+    }
+    if (mismatches.length) throw new Error(mismatches.join("、"));
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+    manifest = null;
+    monthlyResilience = [];
+    declineEvents = [];
+    sensitivity = [];
+    recoveryEpisodes = [];
+    regionPairs = [];
+    scenarios = [];
+    error = cause instanceof Error ? cause.message : String(cause);
+  }
+  return { manifest, monthlyResilience, declineEvents, sensitivity, recoveryEpisodes, regionPairs, scenarios, error };
 }

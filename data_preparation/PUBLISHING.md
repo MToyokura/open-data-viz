@@ -55,7 +55,7 @@ GCS_BUCKET=gs://YOUR_BUCKET
 ./data_preparation/scripts/publish.sh --only marine_fishery_catch
 ```
 
-### 青果物研究 Phase 4〜6 データ
+### 青果物研究 Phase 4〜8 データ
 
 Phase 2の保存済みAPI captureから野菜産地別6品目を再生成し、mise管理のPython 3.15 / uv環境でPhase 3指標を作成します。これらの処理はe-Statへの再アクセスを行いません。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
 
@@ -73,13 +73,14 @@ mise exec -- uv run --locked python phase3_indicators.py
 mise exec -- uv run --locked python phase5_longitudinal.py
 mise exec -- uv run --locked python phase6_stability.py
 mise exec -- uv run --locked python phase7_spatial_markets.py
+mise exec -- uv run --locked python phase8_resilience.py
 cd ../../..
 ./data_preparation/scripts/publish.sh --only fresh_produce_paper --dry-run
 ```
 
 API入力を更新する場合は、`ESTAT_APP_ID` を環境変数に設定した上で `mise exec -- uv run --locked python capture_phase7_market_inputs.py` を分析ディレクトリから先に実行します。保存済み入力からの再生成だけならAPIアクセスは不要です。
 
-dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json`、Phase 6の `phase6_*.json` とPhase 7の `phase7_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
+dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json`、Phase 6の `phase6_*.json`、Phase 7の `phase7_*.json`、Phase 8の `phase8_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
 
 ```sh
 ./data_preparation/scripts/publish.sh --only fresh_produce_paper
