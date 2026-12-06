@@ -16,7 +16,7 @@
 
 候補台帳 [`product_inventory_2024_candidates.json`](product_inventory_2024_candidates.json) の50品目すべてについて、e-Stat API表と公式Excelを照合しました。各表は産地48区分、数量・価格、消費地域12区分、年間計・12か月の14,976セルです。各品目のAPI全件、metadata、公式Excel、Excel照合レポート、SHA-256は `runs/2024-*` に保存しています。台帳には取得・照合状態と出典IDを記録しています。各品目の公式Excel統計情報IDは、生成summary・auditにも保存されます。[e-Statの調査結果一覧](https://www.maff.go.jp/j/tokei/kouhyou/seika_orosi/index.html) から令和6年の産地別データを選べます。
 
-e-Statの[令和6年産地別データ一覧](https://www.e-stat.go.jp/stat-search/files?cycle=7&kikan=00500&layout=datalist&page=1&result_page=1&tclass1=000001020455&tclass2=000001232266&tclass3val=0&toukei=00500226&tstat=000001015623)には野菜50品目の表とExcelが掲載されています。品目ごとの統計表ID・Excel統計情報IDは候補台帳に記録しています。配信用データの生成時には、保存済みの取得記録を公式Excelと再照合し、全セルが一致した品目の2024年データを追加します。
+e-Statの[令和6年産地別データ一覧](https://www.e-stat.go.jp/stat-search/files?cycle=7&kikan=00500&layout=datalist&page=1&result_page=1&tclass1=000001020455&tclass2=000001232266&tclass3val=0&toukei=00500226&tstat=000001015623)には野菜50品目の表とExcelが掲載されています。品目ごとの統計表ID・Excel統計情報IDは候補台帳に記録しています。配信用データの生成時には、保存済みの全セル一致の記録にAPI取得データのSHA-256が一致することを確認し、2024年データを追加します。
 
 この表の「消費地域・産地」軸は9つの主要消費地域と、その内訳にあたる3地域を含みます。親地域と内訳を同時に足すと二重計上になるため、現在の表示と同様に親地域だけを集計する必要があります。また、この数量は卸売市場で扱われた流通量であって、都道府県の農業生産量ではありません。調査対象・単位未満や欠測記号の意味は[農林水産省の調査概要](https://www.maff.go.jp/j/tokei/kouhyou/seika_orosi/gaiyou/)を参照してください。
 

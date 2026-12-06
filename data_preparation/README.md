@@ -149,7 +149,7 @@ clone 後、ネット接続と e-Stat のアプリケーション ID を用意�
 ./scripts/prepare.sh run -- vegetable-relay-compare-2024-daikon-excel <api-run-dir>
 ```
 
-全品目の照合後、通常の生成コマンドを実行すると、検証済みの2024年1～12月を各品目のsummary・detail・auditに追加します。保存済みのAPI captureと公式Excelを再利用します。
+全品目の照合後、通常の生成コマンドを実行すると、検証済みの2024年1～12月を各品目のsummary・detail・auditに追加します。保存済みの照合結果とAPI captureのSHA-256を確認して生成するため、この工程に公式Excelファイルは不要です。
 
 ```sh
 ./scripts/prepare.sh run -- vegetable-relay

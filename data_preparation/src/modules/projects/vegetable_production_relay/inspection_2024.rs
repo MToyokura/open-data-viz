@@ -824,10 +824,9 @@ pub fn append_verified_output(output_dir: &Path) -> Result<bool, Box<dyn Error>>
 }
 
 fn append_verified_capture(output_dir: &Path, api_run: &Path) -> Result<(), Box<dyn Error>> {
-    // The on-disk report is a convenient record, not a trust anchor. Re-run the
-    // complete cell comparison before any values are added to generated output.
-    let comparison_path = compare_excel(api_run)?;
-    let comparison: Value = serde_json::from_slice(&fs::read(&comparison_path)?)?;
+    // Reuse the saved comparison and verify the API bytes it certified below.
+    let comparison_file = "excel_cell_comparison.json";
+    let comparison: Value = serde_json::from_slice(&fs::read(api_run.join(comparison_file))?)?;
     let manifest: Value = serde_json::from_slice(&fs::read(api_run.join("manifest.json"))?)?;
     let product_key = manifest["product_key"]
         .as_str()
@@ -850,10 +849,22 @@ fn append_verified_capture(output_dir: &Path, api_run: &Path) -> Result<(), Box<
     let stat_inf_id = candidate["stat_inf_id"]
         .as_str()
         .ok_or("candidate Excel statistics ID missing")?;
+    if comparison["status"].as_str() != Some("exact_match")
+        || comparison["table_id"].as_str() != Some(table_id)
+        || comparison["product_key"].as_str() != Some(product_key)
+        || comparison["stat_inf_id"].as_str() != Some(stat_inf_id)
+        || number(&comparison["compared_cells"]) != Some(EXPECTED_TOTAL)
+        || number(&comparison["mismatch_count"]) != Some(0)
+        || comparison["excel_file_sha256"].as_str().is_none()
+    {
+        return Err("2024 candidate has no matching exact Excel comparison".into());
+    }
     let metadata_bytes = fs::read(api_run.join("metadata.json"))?;
     let metadata: Value = serde_json::from_slice(&metadata_bytes)?;
     let metadata_sha = hash(&metadata_bytes);
-    if manifest["metadata_sha256"].as_str() != Some(metadata_sha.as_str()) {
+    if manifest["metadata_sha256"].as_str() != Some(metadata_sha.as_str())
+        || comparison["api_metadata_sha256"].as_str() != Some(metadata_sha.as_str())
+    {
         return Err("2024 candidate metadata checksum mismatch".into());
     }
 
@@ -915,7 +926,10 @@ fn append_verified_capture(output_dir: &Path, api_run: &Path) -> Result<(), Box<
         .as_str()
         .ok_or("2024 data page path missing")?;
     let page_bytes = fs::read(api_run.join(page_name))?;
-    if hash(&page_bytes) != manifest["pages"][0]["sha256"].as_str().unwrap_or_default() {
+    let page_sha = hash(&page_bytes);
+    if manifest["pages"][0]["sha256"].as_str() != Some(page_sha.as_str())
+        || comparison["api_data_sha256"].as_str() != Some(page_sha.as_str())
+    {
         return Err("2024 candidate data page checksum mismatch".into());
     }
     let page: Value = serde_json::from_slice(&page_bytes)?;
@@ -1137,7 +1151,7 @@ fn append_verified_capture(output_dir: &Path, api_run: &Path) -> Result<(), Box<
         "excel_stats_infid": stat_inf_id,
         "source_workbook_url": format!("https://www.e-stat.go.jp/stat-search/files?stat_infid={stat_inf_id}"),
         "excel_file_sha256": comparison["excel_file_sha256"],
-        "excel_cell_comparison": comparison_path.file_name().and_then(|v| v.to_str()).unwrap_or("excel_cell_comparison.json"),
+        "excel_cell_comparison": comparison_file,
         "compared_cells": comparison["compared_cells"],
         "source_scope_note": "2024年は青果物卸売市場で扱われた数量であり、都道府県の農業生産量ではありません。過年度とは調査範囲・出典が異なります。",
         "metadata_sha256": metadata_sha,
