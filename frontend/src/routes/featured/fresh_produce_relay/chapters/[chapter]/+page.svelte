@@ -1,5 +1,6 @@
 <script>
   import { resolve } from "$app/paths";
+  import DataAndMethods from "../DataAndMethods.svelte";
   import Introduction from "../Introduction.svelte";
   import LiteratureReview from "../LiteratureReview.svelte";
 
@@ -19,22 +20,19 @@
 
 <main lang="ja">
   <nav aria-label="論文の目次">
-    <a href={resolve("/featured/fresh_produce_relay#paper-toc")}>← 論文の目次へ</a>
+    <a href={resolve("/featured/fresh_produce_relay#paper-toc")}
+      >← 論文の目次へ</a
+    >
   </nav>
 
   <article>
     <h1>{chapterTitle}</h1>
     {#if data.chapter.id === "01"}
       <Introduction />
+    {:else if data.chapter.id === "03"}
+      <DataAndMethods />
     {:else}
       <p>{data.chapter.summary}</p>
-
-      <h2>この章の主な論点</h2>
-      <ul>
-        {#each data.chapter.topics as topic (topic)}
-          <li>{topic}</li>
-        {/each}
-      </ul>
 
       {#if data.chapter.id === "02"}
         <LiteratureReview />
@@ -72,10 +70,6 @@
   h1 {
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     line-height: 1.4;
-  }
-
-  h2 {
-    font-size: 1.125rem;
   }
 
   .chapter-navigation {
