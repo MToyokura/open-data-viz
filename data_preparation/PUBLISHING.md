@@ -13,6 +13,7 @@
 | 野菜の産地リレー | `vegetable_production_relay/products.json`、`*.summary.json`、`veg-*/details/` 内の JSON |
 | 海面漁業魚種別漁獲量 | `marine_fishery_catch/transformed_data/catches.json` |
 | 都道府県地図 | `prefectures/N03-20260101_prefecture_simplified.geojson` |
+| 青果物研究 Phase 4 | `fresh_produce_paper/2024/indicators/` 内のJSON一式 |
 
 公開対象は `scripts/publish.sh` に列挙しています。生成形式やフロントエンドの読み込み先を変更した場合は、この一覧とスクリプトも更新してください。
 
@@ -53,6 +54,31 @@ GCS_BUCKET=gs://YOUR_BUCKET
 ```sh
 ./data_preparation/scripts/publish.sh --only marine_fishery_catch
 ```
+
+### 青果物研究 Phase 4 データ
+
+Phase 2の保存済みAPI captureから野菜産地別6品目を再生成し、mise管理のPython 3.15 / uv環境でPhase 3指標を作成します。これらの処理はe-Statへの再アクセスを行いません。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
+
+リポジトリルートで次を実行します。
+
+```sh
+cd data_preparation
+./scripts/prepare.sh run -- fresh-produce-phase2-vegetable-origin-2024
+cd analysis/fresh_produce_paper
+mise install
+mise exec -- uv sync --locked
+mise exec -- uv run --locked python phase3_indicators.py
+cd ../../..
+./data_preparation/scripts/publish.sh --only fresh_produce_paper --dry-run
+```
+
+dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
+
+```sh
+./data_preparation/scripts/publish.sh --only fresh_produce_paper
+```
+
+公開前に `VITE_STORAGE_BASE_URL` が公開先prefixを指すことを確認します。公開後のURLの相対パスは `fresh_produce_paper/2024/indicators/` 以下で、JSONは `.json` のURLのままgzip転送されます。
 
 指定しなかったプロジェクトの出力はアップロード対象に含まれません。プロジェクト名はスクリプトの `--help` で確認できます。
 

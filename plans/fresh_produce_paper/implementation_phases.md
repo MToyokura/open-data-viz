@@ -4,9 +4,9 @@
 
 ## 現在の進捗
 
-- 完了フェーズ: 4 / 11（Phase 0–3）
-- 作業対象: Phase 4（未着手）
-- 次の作業: [Phase 3の出力仕様](../../data_preparation/analysis/fresh_produce_paper/README.md)に沿い、代表品目・地域で可視化の読み込みと選択条件を実装する
+- 完了フェーズ: 5 / 11（Phase 0–4。Phase 4は実装・ローカル検証済み）
+- 作業対象: Phase 5（供給構造と長期変化の分析）
+- 次の作業: 年度・分類・調査範囲の比較可能性を確認し、Phase 4で整えた野菜の月次表示を長期比較へ拡張する条件を決める
 - 未解決事項: 複数年分析の主区間は制度境界・分類比較後に決める。全市場分析を選ぶ場合の市場台帳、その他品目の個別整合性確認、2016年以前を含める場合の2015/2016比較は対象拡大時に実施。季節標準を計算する場合も同月複数年データの整合性確認が必要。詳細は [Phase 2](phases/phase-02.md)、[Phase 3](phases/phase-03.md)、[分析記録](../../data_preparation/inspections/fresh_produce_paper/phase3_results.md)。
 
 状態の根拠は各 Phase ファイルに記録し、この表と進捗欄はその要約として同期します。更新の手順は[フェーズ間の進め方](phases/workflow.md)を参照してください。
@@ -17,7 +17,7 @@
 | 1 | e-Stat データ調査とデータカタログ | 完了 | [phase-01](phases/phase-01.md) |
 | 2 | Rust による取得・前処理 | 完了 | [phase-02](phases/phase-02.md) |
 | 3 | 指標と分析基盤 | 完了 | [phase-03](phases/phase-03.md) |
-| 4 | 基礎可視化と研究ページの拡張 | 未着手 | [phase-04](phases/phase-04.md) |
+| 4 | 基礎可視化と研究ページの拡張 | 完了（実装・ローカル検証） | [phase-04](phases/phase-04.md) |
 | 5 | 供給構造と長期変化の分析 | 未着手 | [phase-05](phases/phase-05.md) |
 | 6 | 価格・供給安定性分析 | 未着手 | [phase-06](phases/phase-06.md) |
 | 7 | 空間的市場構造分析 | 未着手 | [phase-07](phases/phase-07.md) |

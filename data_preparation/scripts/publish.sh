@@ -17,6 +17,7 @@ Projects:
   prefectures
   social_security_budget_flow
   marine_fishery_catch
+  fresh_produce_paper
 
 Without --only, all projects are published.
 --dry-run collects and gzip-compresses the allowlisted files locally, then lists them without uploading.
@@ -32,6 +33,7 @@ PROJECTS=(
   prefectures
   social_security_budget_flow
   marine_fishery_catch
+  fresh_produce_paper
 )
 declare -A SELECTED_PROJECTS=()
 ONLY_PROJECTS_SET=0
@@ -168,6 +170,9 @@ if should_publish social_security_budget_flow; then
 fi
 if should_publish marine_fishery_catch; then
   copy_file "$OUTPUT/marine_fishery_catch/transformed_data/catches.json" marine_fishery_catch/transformed_data/catches.json
+fi
+if should_publish fresh_produce_paper; then
+  copy_json_tree "$OUTPUT/fresh_produce_paper/2024/indicators" fresh_produce_paper/2024/indicators
 fi
 
 mapfile -d '' files < <(find "$PUBLISH_DIR" -type f \( -name '*.json' -o -name '*.geojson' \) -print0)
