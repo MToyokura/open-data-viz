@@ -1,0 +1,2 @@
+# Keep tracked research captures. Ignore new runs unless explicitly selected.
+/runs/*
