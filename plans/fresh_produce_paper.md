@@ -805,10 +805,10 @@ aggregation_warning
 ## 15.3 産地別供給シェア
 
 \[
-s*{c,i,r,t}
+s_{c,i,r,t}
 =
-\frac{Q*{c,i,r,t}}
-{\sum*j Q*{c,j,r,t}}
+\frac{Q_{c,i,r,t}}
+{\sum_j Q_{c,j,r,t}}
 \]
 
 産地別供給シェアをすべての供給構造分析の基礎とする。
@@ -820,9 +820,9 @@ s*{c,i,r,t}
 ## 15.4 産地集中度（HHI）
 
 \[
-HHI*{c,r,t}
+HHI_{c,r,t}
 =
-\sum_i s*{c,i,r,t}^{2}
+\sum_i s_{c,i,r,t}^{2}
 \]
 
 値が大きいほど、特定産地への供給集中度が高い。
@@ -830,9 +830,9 @@ HHI*{c,r,t}
 ## 15.5 有効産地数
 
 \[
-N*{\mathrm{eff},c,r,t}
+N_{\mathrm{eff},c,r,t}
 =
-\frac{1}{HHI*{c,r,t}}
+\frac{1}{HHI_{c,r,t}}
 \]
 
 供給集中度を実質的な供給産地数として表現する。
@@ -842,9 +842,9 @@ HHIと有効産地数は数学的に一対一の関係にあるため、独立�
 ## 15.6 Shannon多様性指数
 
 \[
-H*{c,r,t}
+H_{c,r,t}
 =
--\sum_i s*{c,i,r,t}\ln s\_{c,i,r,t}
+-\sum_i s_{c,i,r,t}\ln s_{c,i,r,t}
 \]
 
 供給産地数およびシェアの均等性を評価する。
@@ -854,7 +854,7 @@ H*{c,r,t}
 必要に応じて、Shannon指数を指数変換した有効多様性も算出する。
 
 \[
-N\_{\mathrm{Shannon}}=e^H
+N_{\mathrm{Shannon}}=e^H
 \]
 
 ## 15.7 年間多様性と月間多様性
@@ -864,8 +864,8 @@ N\_{\mathrm{Shannon}}=e^H
 \[
 s^{annual}_{c,i,r,y}
 =
-\frac{\sum_{k=1}^{12}Q*{c,i,r,y,k}}
-{\sum_j\sum*{k=1}^{12}Q\_{c,j,r,y,k}}
+\frac{\sum_{k=1}^{12}Q_{c,i,r,y,k}}
+{\sum_j\sum_{k=1}^{12}Q_{c,j,r,y,k}}
 \]
 
 年間産地集中度は、
@@ -884,7 +884,7 @@ HHI^{annual}_{c,r,y}
 \[
 \overline{HHI}^{monthly}_{c,r,y}
 =
-\frac{1}{12}\sum_{k=1}^{12}HHI\_{c,r,y,k}
+\frac{1}{12}\sum_{k=1}^{12}HHI_{c,r,y,k}
 \]
 
 とする。
@@ -896,16 +896,14 @@ HHI^{annual}_{c,r,y}
 ## 15.8 産地構成変化指数
 
 \[
-R*{c,r,t}
+R_{c,r,t}
 =
 \frac{1}{2}
 \sum_i
 \left|
-s*{c,i,r,t}
-
-- s\_{c,i,r,t-1}
-  \right|
-  \]
+s_{c,i,r,t} - s_{c,i,r,t-1}
+\right|
+\]
 
 | 指標値  | 解釈                               |
 | ------- | ---------------------------------- |
@@ -921,20 +919,20 @@ s*{c,i,r,t}
 ## 15.9 前月・当月間の供給構成重複度
 
 \[
-O*{c,r,t}
+O_{c,r,t}
 =
 \sum_i
 \min
 \left(
-s*{c,i,r,t},
-s\_{c,i,r,t-1}
+s_{c,i,r,t},
+s_{c,i,r,t-1}
 \right)
 \]
 
 供給構成の時間的連続性を示す。
 
 \[
-O*{c,r,t}=1-R*{c,r,t}
+O_{c,r,t}=1-R_{c,r,t}
 \]
 
 したがって、産地構成変化指数と供給構成重複度を同一モデルの独立した説明変数として使用しない。
@@ -947,7 +945,7 @@ O*{c,r,t}=1-R*{c,r,t}
 \bar{s}_{c,i,r,k}
 =
 \frac{1}{N}
-\sum_{y=1}^{N}s\_{c,i,r,y,k}
+\sum_{y=1}^{N}s_{c,i,r,y,k}
 \]
 
 基準となる期間は明示し、データの欠測や調査制度の変更を考慮する。
@@ -962,11 +960,9 @@ R^{season}_{c,r,k}
 \frac{1}{2}
 \sum_i
 \left|
-\bar{s}_{c,i,r,k}
-
-- \bar{s}\_{c,i,r,k-1}
-  \right|
-  \]
+\bar{s}_{c,i,r,k} - \bar{s}_{c,i,r,k-1}
+\right|
+\]
 
 通常の季節的な産地交替の程度を示す。
 
@@ -975,11 +971,11 @@ R^{season}_{c,r,k}
 ## 15.12 年間産地リレー強度
 
 \[
-ARI*{c,r}
+ARI_{c,r}
 =
 \frac{1}{12}
-\sum*{k=1}^{12}
-R^{season}\_{c,r,k}
+\sum_{k=1}^{12}
+R^{season}_{c,r,k}
 \]
 
 1年間を通じた通常の季節的産地交替の強度を評価する。
@@ -989,16 +985,14 @@ R^{season}\_{c,r,k}
 ## 15.13 産地構成乖離指数
 
 \[
-D*{c,r,t}
+D_{c,r,t}
 =
 \frac{1}{2}
 \sum_i
 \left|
-s*{c,i,r,t}
-
-- \bar{s}\_{c,i,r,k(t)}
-  \right|
-  \]
+s_{c,i,r,t} - \bar{s}_{c,i,r,k(t)}
+\right|
+\]
 
 実際の産地構成が、通常の季節的産地構成からどの程度乖離しているかを示す。
 
@@ -1009,11 +1003,11 @@ s*{c,i,r,t}
 年間の平均的な産地構成乖離を利用し、以下の指標を候補とする。
 
 \[
-REG*{c,r,y}
+REG_{c,r,y}
 =
 1-
 \frac{1}{12}
-\sum*{k=1}^{12}D\_{c,r,y,k}
+\sum_{k=1}^{12}D_{c,r,y,k}
 \]
 
 値が1に近いほど、当該年度の産地構成が季節標準構成に近い。
@@ -1025,19 +1019,19 @@ REG*{c,r,y}
 各月の最大供給シェアを有する産地を主要産地とする。
 
 \[
-L*{c,r,t}
+L_{c,r,t}
 =
-\arg\max_i s*{c,i,r,t}
+\arg\max_i s_{c,i,r,t}
 \]
 
 主要産地切替ダミーを以下のように定義する。
 
 \[
-Switch*{c,r,t}
+Switch_{c,r,t}
 =
 \mathbf{1}
 \left(
-L*{c,r,t}\neq L\_{c,r,t-1}
+L_{c,r,t}\neq L_{c,r,t-1}
 \right)
 \]
 
@@ -1060,9 +1054,9 @@ L*{c,r,t}\neq L\_{c,r,t-1}
 新旧主要産地を \(i,j\) とした場合、当該月の同時供給強度の候補を以下のように定義する。
 
 \[
-B*{i,j,t}
+B_{i,j,t}
 =
-2\min(s*{i,t},s\_{j,t})
+2\min(s_{i,t},s_{j,t})
 \]
 
 この指標は、両産地が同一月にどの程度のシェアを有しているかを表す。
@@ -1091,7 +1085,7 @@ B*{i,j,t}
 産地と消費地域をノードとし、産地別卸売数量をエッジの重みとする二部ネットワークを構築する。
 
 \[
-W*{i,r,t}=Q*{i,r,t}
+W_{i,r,t}=Q_{i,r,t}
 \]
 
 ネットワークは品目別・年月別に構築する。
@@ -1112,26 +1106,26 @@ W*{i,r,t}=Q*{i,r,t}
 消費地域間のコサイン類似度を算出する。
 
 \[
-Similarity*{c,a,b,t}
+Similarity_{c,a,b,t}
 =
 \frac{
-\sum_i s*{c,i,a,t}s*{c,i,b,t}
+\sum_i s_{c,i,a,t}s_{c,i,b,t}
 }{
-\sqrt{\sum_i s*{c,i,a,t}^{2}}
-\sqrt{\sum*i s*{c,i,b,t}^{2}}
+\sqrt{\sum_i s_{c,i,a,t}^{2}}
+\sqrt{\sum_i s_{c,i,b,t}^{2}}
 }
 \]
 
 ## 16.3 共通供給構成重複度
 
 \[
-C*{c,a,b,t}
+C_{c,a,b,t}
 =
 \sum_i
 \min
 \left(
-s*{c,i,a,t},
-s\_{c,i,b,t}
+s_{c,i,a,t},
+s_{c,i,b,t}
 \right)
 \]
 
@@ -1140,10 +1134,10 @@ s\_{c,i,b,t}
 ## 16.4 共通産地依存指数
 
 \[
-E*{c,a,b,t}
+E_{c,a,b,t}
 =
 \sum_i
-s*{c,i,a,t}s\_{c,i,b,t}
+s_{c,i,a,t}s_{c,i,b,t}
 \]
 
 両消費地域が共通する産地に集中して依存している程度を評価する。
@@ -1185,9 +1179,9 @@ CV_P=\frac{\sigma_P}{\bar P}
 対数価格変化率は、
 
 \[
-\Delta\ln P*t
+\Delta\ln P_t
 =
-\ln P_t-\ln P*{t-1}
+\ln P_t-\ln P_{t-1}
 \]
 
 とする。
@@ -1214,22 +1208,18 @@ CV_P=\frac{\sigma_P}{\bar P}
 価格残差を以下のように定義する。
 
 \[
-u^P*{c,r,t}
+u^P_{c,r,t}
 =
-\ln P*{c,r,t}
-
-- \widehat{\ln P}\_{c,r,t}
-  \]
+\ln P_{c,r,t} - \widehat{\ln P}_{c,r,t}
+\]
 
 数量残差は、
 
 \[
-u^Q*{c,r,t}
+u^Q_{c,r,t}
 =
-\ln Q*{c,r,t}
-
-- \widehat{\ln Q}\_{c,r,t}
-  \]
+\ln Q_{c,r,t} - \widehat{\ln Q}_{c,r,t}
+\]
 
 とする。
 
@@ -1266,12 +1256,12 @@ u^Q*{c,r,t}
 地域全体の卸売価格を、同一集計範囲における産地別価格の数量加重平均として表す。
 
 \[
-P*{r,t}
+P_{r,t}
 =
-\sum_i s*{i,r,t}p\_{i,r,t}
+\sum_i s_{i,r,t}p_{i,r,t}
 \]
 
-ここで、\(p\_{i,r,t}\) は産地別卸売価格を示す。
+ここで、\(p_{i,r,t}\) は産地別卸売価格を示す。
 
 地域全体の平均価格が変動する場合、以下の二つの要因が考えられる。
 
@@ -1287,19 +1277,18 @@ P*{r,t}
 \[
 \Delta P
 =
-\sum_i\bar{s}\_i\Delta p_i
-
-- \sum_i\bar{p}\_i\Delta s_i
-  \]
+\sum_i\bar{s}_i\Delta p_i
++ \sum_i\bar{p}_i\Delta s_i
+\]
 
 ただし、
 
 \[
-\bar{s}_i=\frac{s_{i,t}+s\_{i,t-1}}{2}
+\bar{s}_i=\frac{s_{i,t}+s_{i,t-1}}{2}
 \]
 
 \[
-\bar{p}_i=\frac{p_{i,t}+p\_{i,t-1}}{2}
+\bar{p}_i=\frac{p_{i,t}+p_{i,t-1}}{2}
 \]
 
 とする。
@@ -1366,15 +1355,15 @@ P*{r,t}
 
 \[
 \begin{aligned}
-Y*{c,r,t}
+Y_{c,r,t}
 =&\ \alpha
-+\beta_1 HHI*{c,r,t-1}\\
-&+\beta*2 R^{season}*{c,r,k(t)}\\
-&+\beta*3 D*{c,r,t}\\
-&+\gamma'X*{c,r,t}\\
-&+\mu*{c,r}
-+\lambda*{c,t}
-+\varepsilon*{c,r,t}
++\beta_1 HHI_{c,r,t-1}\\
+&+\beta_2 R^{season}_{c,r,k(t)}\\
+&+\beta_3 D_{c,r,t}\\
+&+\gamma'X_{c,r,t}\\
+&+\mu_{c,r}
++\lambda_{c,t}
++\varepsilon_{c,r,t}
 \end{aligned}
 \]
 
@@ -1461,14 +1450,12 @@ Y*{c,r,t}
 ## 20.2 市場間価格差
 
 \[
-Gap*{c,a,b,t}
+Gap_{c,a,b,t}
 =
 \left|
-\ln P*{c,a,t}
-
-- \ln P\_{c,b,t}
-  \right|
-  \]
+\ln P_{c,a,t} - \ln P_{c,b,t}
+\right|
+\]
 
 正の価格が観測される市場ペアについて算出する。
 
@@ -1528,13 +1515,13 @@ Gap*{c,a,b,t}
 
 \[
 \begin{aligned}
-Gap*{c,a,b,t}
+Gap_{c,a,b,t}
 =&\ \alpha
-+\beta Similarity*{c,a,b,t}\\
-&+\gamma'X*{c,a,b,t}
-+\mu*{c,a,b}
-+\lambda*{c,t}
-+\varepsilon*{c,a,b,t}
++\beta Similarity_{c,a,b,t}\\
+&+\gamma'X_{c,a,b,t}
++\mu_{c,a,b}
++\lambda_{c,t}
++\varepsilon_{c,a,b,t}
 \end{aligned}
 \]
 
@@ -1590,7 +1577,7 @@ Gap*{c,a,b,t}
 ## 22.2 基準供給数量
 
 \[
-\widehat Q\_{c,i,r,t}
+\widehat Q_{c,i,r,t}
 \]
 
 を、季節性および必要に応じてトレンドを考慮した基準供給数量とする。
@@ -1632,10 +1619,10 @@ CR^{gross}_t
 =
 \frac{
 \sum_{i\notin A}
-\max(Q*{i,t}-\widehat Q*{i,t},0)
+\max(Q_{i,t}-\widehat Q_{i,t},0)
 }{
-\sum*{i\in A}
-(\widehat Q*{i,t}-Q\_{i,t})
+\sum_{i\in A}
+(\widehat Q_{i,t}-Q_{i,t})
 }
 \]
 
@@ -1648,10 +1635,10 @@ CR^{net}_t
 =
 \frac{
 \sum_{i\notin A}
-(Q*{i,t}-\widehat Q*{i,t})
+(Q_{i,t}-\widehat Q_{i,t})
 }{
-\sum*{i\in A}
-(\widehat Q*{i,t}-Q\_{i,t})
+\sum_{i\in A}
+(\widehat Q_{i,t}-Q_{i,t})
 }
 \]
 
@@ -1664,10 +1651,10 @@ CR^{net}_t
 ## 22.6 供給数量維持率
 
 \[
-SR*t
+SR_t
 =
-\frac{\sum_i Q*{i,t}}
-{\sum*i\widehat Q*{i,t}}
+\frac{\sum_i Q_{i,t}}
+{\sum_i\widehat Q_{i,t}}
 \]
 
 消費地域全体の供給数量が、通常水準に対してどの程度維持されたかを評価する。
@@ -1687,7 +1674,7 @@ SR*t
 \[
 CSL
 =
-\sum\_{t=t_0}^{t_1}
+\sum_{t=t_0}^{t_1}
 \max(\widehat Q_t-Q_t,0)
 \]
 
@@ -1709,9 +1696,9 @@ CSL
 産地 \(i\) の供給が仮想的に \(\delta\) の割合だけ減少した場合、他産地の供給が変化しないという条件の下で、地域 \(r\) の供給減少割合は、
 
 \[
-Exposure*{i,r,t}
+Exposure_{i,r,t}
 =
-\delta s*{i,r,t}
+\delta s_{i,r,t}
 \]
 
 となる。
