@@ -51,3 +51,22 @@ mise exec -- uv sync --locked
 | `manifest.json` | 入力・出力ハッシュ、数式例、利用条件、件数、適格行数 |
 
 ファイルはすべてJSON配列またはJSONオブジェクトです。Phase 4では品目・地域・月で絞り込み、各指標の適格フラグ・理由・分母・カバー率と一緒に表示してください。Phase 2の原出典、単位、特殊値の説明は[Phase 3引き継ぎ](../../inspections/fresh_produce_paper/phase3_handoff.md)を参照。
+
+## Phase 5 複数年度指標
+
+保存済みの2021〜2023年野菜6品目API captureと、2024年Phase 2観測表から年度比較用JSONを再生成します。API再取得は行いません。
+
+```sh
+mise exec -- uv run --locked python phase5_longitudinal.py
+```
+
+入力には2021〜2023年の時間対応付け記録を使い、各年・各品目の月を公式Excelの全1,152セルとの完全一致で一意に対応できること、表ID・metadata・capture件数・SHA-256を検証します。2024年はPhase 2の観測値を入力にします。出力先は `output/fresh_produce_paper/2024/longitudinal/` で、入力ハッシュ、表ID、件数、適格数、感度確認をmanifestに記録します。
+
+- 2021年は調査対象変更前の別区間として単年記述に使い、2022〜2024年の年度比較・季節基準には含めません。2022年以降、産地別調査対象は中央卸売市場の卸売会社に変更されています。
+- 指標の表示対象は、親子重複を避けるため9つの主要消費地域です。3つの内訳地域は親地域に加算しません。
+- 月次HHI・シェアは公表数量が正で、産地表示数量カバー率95%以上の場合に適格です。年間HHIは12か月すべて適格な年に限ります。特殊値は補完しません。
+- 季節基準は2022〜2024年の比較可能な同月シェア平均から隣接月の変化を計算します。対象年の乖離は対象年を除く基準とし、2年以上の参照年が揃わない場合はnullにします。1月の年跨ぎ実測比較は生成しません。
+- `monthly_indicators.json` と `same_month_comparisons.json` には価格の公表値、数量加重平均価格、価格対象数量とカバー率も含め、Phase 6への引き継ぎに使います。
+- 47都道府県を9つの消費地域と同じ地方区分へ対応付け、月次に同一区分産地の数量シェアを計算します。これは物理距離や地理的隣接を測る指標ではなく、manifestに対応表と解釈上の制約を記録します。
+
+機械可読出力は `monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`annual_diversity.json`、`same_month_comparisons.json`、`seasonal_summaries.json`、`supply_network.json`、`manifest.json` です。研究ページは `/featured/longitudinal` にあります。制度上の比較条件と代表ケースは[Phase 5結果記録](../../inspections/fresh_produce_paper/phase5_results.md)を参照してください。

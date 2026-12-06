@@ -79,6 +79,18 @@ mise exec -- uv run --locked python phase3_indicators.py
 
 出力は `output/fresh_produce_paper/2024/indicators/` に保存されます。入力条件、出力形式、適格条件は[分析コードREADME](analysis/fresh_produce_paper/README.md)、実データの検証結果は[Phase 3結果記録](inspections/fresh_produce_paper/phase3_results.md)を参照してください。
 
+## 青果物研究 Phase 5 複数年度指標
+
+保存済みの2021〜2023年API captureと2024年のPhase 2観測表から、野菜6品目の年度比較指標をオフライン再生成します。各年の月とAPI分類の対応を公式Excelの全セル照合記録で確認し、データ取得は行いません。
+
+```sh
+cd analysis/fresh_produce_paper
+mise exec -- uv sync --locked
+mise exec -- uv run --locked python phase5_longitudinal.py
+```
+
+出力は `output/fresh_produce_paper/2024/longitudinal/` です。2021年は2022年の調査対象変更前として別区間にし、主な年度比較と季節基準は2022〜2024年で作成します。分析定義、ハッシュ検証、出力仕様は[分析コードREADME](analysis/fresh_produce_paper/README.md#phase-5-複数年度指標)、実データの検証は[Phase 5結果記録](inspections/fresh_produce_paper/phase5_results.md)を参照してください。
+
 ## 家計純資産分布のe-Stat調査
 
 2024年全国家計構造調査の表7-82・7-64・4-21-1・4-21-2・4-21-3を取得し、純資産十分位・五分位から上位10％・20％・30％の保有割合を検討します。

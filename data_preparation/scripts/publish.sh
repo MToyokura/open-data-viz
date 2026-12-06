@@ -173,6 +173,7 @@ if should_publish marine_fishery_catch; then
 fi
 if should_publish fresh_produce_paper; then
   copy_json_tree "$OUTPUT/fresh_produce_paper/2024/indicators" fresh_produce_paper/2024/indicators
+  copy_json_tree "$OUTPUT/fresh_produce_paper/2024/longitudinal" fresh_produce_paper/2024/longitudinal
 fi
 
 mapfile -d '' files < <(find "$PUBLISH_DIR" -type f \( -name '*.json' -o -name '*.geojson' \) -print0)

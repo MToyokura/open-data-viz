@@ -25,6 +25,7 @@
 
 - [`phase2_results.md`](phase2_results.md): 2024年野菜6品目と代表市場・果実表の再生成、照合、比較可能性の結果。
 - [`phase3_results.md`](phase3_results.md): 6品目の指標適格行数、計算例、価格分解の検証結果。
+- [`phase5_results.md`](phase5_results.md): 2021〜2024年6品目の期間判定、年度比較・季節基準、代表例と感度分析。
 - [`phase3_handoff.md`](phase3_handoff.md): Phase 2の観測仕様とPhase 3の指標利用条件。
 - 分析コードは `data_preparation/analysis/fresh_produce_paper/` に置く。生成手順とPhase 4用JSON仕様は同ディレクトリのREADMEを参照する。
 
