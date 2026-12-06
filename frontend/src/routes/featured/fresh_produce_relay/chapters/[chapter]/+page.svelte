@@ -1,5 +1,7 @@
 <script>
   import { resolve } from "$app/paths";
+  import Introduction from "../Introduction.svelte";
+  import LiteratureReview from "../LiteratureReview.svelte";
 
   /** @type {import("./$types").PageProps} */
   let { data } = $props();
@@ -22,14 +24,22 @@
 
   <article>
     <h1>{chapterTitle}</h1>
-    <p>{data.chapter.summary}</p>
+    {#if data.chapter.id === "01"}
+      <Introduction />
+    {:else}
+      <p>{data.chapter.summary}</p>
 
-    <h2>この章の主な論点</h2>
-    <ul>
-      {#each data.chapter.topics as topic (topic)}
-        <li>{topic}</li>
-      {/each}
-    </ul>
+      <h2>この章の主な論点</h2>
+      <ul>
+        {#each data.chapter.topics as topic (topic)}
+          <li>{topic}</li>
+        {/each}
+      </ul>
+
+      {#if data.chapter.id === "02"}
+        <LiteratureReview />
+      {/if}
+    {/if}
   </article>
 
   <nav class="chapter-navigation" aria-label="前後の章">
