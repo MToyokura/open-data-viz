@@ -433,6 +433,48 @@ fn compare_mikan_origin_workbook(
     }))
 }
 
+/// Recompare a newly captured Phase 2 table with the retained Phase 1 workbook.
+pub fn compare_phase2_workbook(
+    key: &str,
+    run_dir: &Path,
+    metadata: &Value,
+    observations: &Value,
+    workbook_bytes: &[u8],
+) -> Result<Value, Box<dyn Error>> {
+    match key {
+        "vegetable_market_sapporo" => compare_official_workbook(
+            run_dir,
+            metadata,
+            observations,
+            workbook_bytes,
+            "0004036991",
+            "000040317588",
+            61,
+            27,
+            1_647,
+            "D",
+            5,
+        ),
+        "fruit_origin_mikan" => {
+            compare_mikan_origin_workbook(run_dir, metadata, observations, workbook_bytes)
+        }
+        "fruit_market_yodobashi" => compare_official_workbook(
+            run_dir,
+            metadata,
+            observations,
+            workbook_bytes,
+            "0004037062",
+            "000040317699",
+            52,
+            27,
+            1_404,
+            "F",
+            7,
+        ),
+        _ => Err(format!("no Phase 2 workbook comparison configured for {key}").into()),
+    }
+}
+
 pub fn run(app_id: &str) -> Result<(), Box<dyn Error>> {
     if app_id.is_empty() {
         return Err("application ID is required".into());

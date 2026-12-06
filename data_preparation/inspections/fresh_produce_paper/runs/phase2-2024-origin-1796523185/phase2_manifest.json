@@ -1,0 +1,149 @@
+{
+  "generated_at_unix": 1796523185,
+  "input_inventory": "inspections/vegetable_production_relay/product_inventory_2024_candidates.json",
+  "input_inventory_sha256": "c894e42a30a49b9119c44ff9400640535d24e7b97667ed3f96ae56ac37ae1b0e",
+  "input_mode": "offline replay; no e-Stat request or app ID used",
+  "key_uniqueness_and_cartesian_coverage_verified": true,
+  "output_directory": "output/fresh_produce_paper/2024/vegetable_origin",
+  "products": [
+    {
+      "api_response_sha256": "a33bd9ecc5d082f9bd46c1901eef3feb015f7d519c98f99a7ccfd74c5ea2891a",
+      "capture_manifest_sha256": "f9f5305100494fe89f5a00293fd117af6e9591b37242ec077586c0f03360e7fb",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "fee6df13d551adf0b433aed1f4f26a3917e3708e495888bfc31a669c5abbf3e4",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "0fdb3d5b016e09be7621f681647fe9ea0961ffc9b64c733b4cb8c86710706a93",
+      "observation_key_count": 14976,
+      "observations_sha256": "81e72934ee798ef77cedb62349eaec32f61d09b6c55be6d6060e01718e31a870",
+      "product_key": "veg-01",
+      "product_label": "だいこん",
+      "source_capture": "vegetable_production_relay/runs/2024-daikon-1796470325-778520628-23915",
+      "stat_inf_id": "000040317746",
+      "table_id": "0004044496",
+      "validation_row_count": 144,
+      "validation_sha256": "f16c7af34c9f325aa6ff0c15e3f0ad32048cc6c3c0f686a80f974d7f134b33df"
+    },
+    {
+      "api_response_sha256": "50538b27ad511b97f365fc491462d13cc025ac46e8e1a663b1dd6e385b6e93ca",
+      "capture_manifest_sha256": "7dcc8733830e3c956a44da8d2c5436a73324b6a0e7e31561e089e1954f22adcf",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "d0806c0387fdd5826726681b5da7c536268b46e1fc36cacb1c7a322bb5dc05e3",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "023626a01c5ec84718a92a6c6d60da67f3fcbe28f24cb12a5f1d74f51e71aa86",
+      "observation_key_count": 14976,
+      "observations_sha256": "0f57961909b6c44cca05d4f1aed84fb8405d82211eff72604e7b1e8db08ecfae",
+      "product_key": "veg-03",
+      "product_label": "にんじん",
+      "source_capture": "vegetable_production_relay/runs/2024-veg-03-1796475304-344163600-90381",
+      "stat_inf_id": "000040317748",
+      "table_id": "0004044411",
+      "validation_row_count": 144,
+      "validation_sha256": "ef32a78058a760106b8fc3783be01632c99e874c4eb57a731445a8d94181ab80"
+    },
+    {
+      "api_response_sha256": "f2f4a2e43da951b9d83e32f2a3afd329e57caed5246165dcce6a583338355da5",
+      "capture_manifest_sha256": "87b1771f790e9371dee3ce2554551339ec2b82335d351c9cd0b9e1c58827cb39",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "1d9ccfba046c92a7a499843da3cccbbf221a8dfe8935b293a59a3f47940e1770",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "7ab5a131f10dd042bbbd07cbf479182ecdc2b4f70042cf2fb499d3ee69dcefb6",
+      "observation_key_count": 14976,
+      "observations_sha256": "247fb46da31184e7035637c937285245ce69e39e421211c92b0bced5818aa6eb",
+      "product_key": "veg-07",
+      "product_label": "はくさい",
+      "source_capture": "vegetable_production_relay/runs/2024-veg-07-1796475324-705948688-90381",
+      "stat_inf_id": "000040317752",
+      "table_id": "0004044415",
+      "validation_row_count": 144,
+      "validation_sha256": "3f827b9006553e0115f6a7e0bedc1610227d9e94a9f6e55149e80258a214a9e6"
+    },
+    {
+      "api_response_sha256": "d2dc9dffcf78b57298cfd7dcf67c56fa05c7daaefe0aa34ca8781fc186b150c1",
+      "capture_manifest_sha256": "1939716c787a4a6f81b0a7b8c1ee8f919c50fc62b443db23541bf25c1af796e8",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "362984034a725abfe643987d2b79fc93e38f8be6b27df37b52a9c252cc6e2d84",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "798c2471b6f2f3712e2ebb2c3665b988aa462295f045eb6f51bb304c2c77a97c",
+      "observation_key_count": 14976,
+      "observations_sha256": "40a738110a7183bbd890629fcc9ea3d4e2873adc6f9d83114831dceeacf33004",
+      "product_key": "veg-12",
+      "product_label": "キャベツ",
+      "source_capture": "vegetable_production_relay/runs/2024-veg-12-1796475351-487106817-89997",
+      "stat_inf_id": "000040317757",
+      "table_id": "0004044497",
+      "validation_row_count": 144,
+      "validation_sha256": "1aebf3b328c64212b8f1aa85df7b7041ae204af57eb3bd1f3fda18d5e5c8ed22"
+    },
+    {
+      "api_response_sha256": "6b0629d0044c79fc7556487a733674614587a3018f19bcb78c2bc19e1fd07ec4",
+      "capture_manifest_sha256": "8f3af8d8d1fdcdcef03752399b886a4c56c2c778e4b118f9f11d1c935d69a686",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "fdd5fe042d35a9a268b613703f6ddb80a56fe50ade811eb19db7e5c28b1a2d50",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "c5938319047382621851a48e0c89e2f44a1122acca39add124866a8f039bff96",
+      "observation_key_count": 14976,
+      "observations_sha256": "a517ed73a3e203aa50c0014b7db79afd3081b4cea6c5339e15cd9e080c14ac7d",
+      "product_key": "veg-23",
+      "product_label": "ブロッコリー",
+      "source_capture": "vegetable_production_relay/runs/2024-veg-23-1796475410-454335124-90381",
+      "stat_inf_id": "000040317768",
+      "table_id": "0004044430",
+      "validation_row_count": 144,
+      "validation_sha256": "f6b4817c4e27c0606e77b4a5d4c4c5b1fbb1a6c2016e617a2a01f6555eb04257"
+    },
+    {
+      "api_response_sha256": "67fd74bbb4b19fc32d8fe75fa46de15ac7a58762d3e9867e378a8629a86949a9",
+      "capture_manifest_sha256": "af8ab48e40aa06c26fb307833893b9c9497c6f5e93e0a93438c33b342c890ccf",
+      "category_counts": {
+        "measure": 2,
+        "origin": 48,
+        "period": 13,
+        "region": 12
+      },
+      "excel_compared_cells": 14976,
+      "excel_comparison_sha256": "a3aaa333449429bd76d975008bcc020074e9b639a1d4e8fcc493311ec7fc6161",
+      "excel_mismatch_count": 0,
+      "metadata_sha256": "9a3ed7ff6887a83e091f150623c95f2160ffac1915ef3264c2d2320ef455ef85",
+      "observation_key_count": 14976,
+      "observations_sha256": "90c9d7101fdc0dbbb987d99fad8bd411a94c8ff42467a250d16c05e09a7bde70",
+      "product_key": "veg-24",
+      "product_label": "レタス",
+      "source_capture": "vegetable_production_relay/runs/2024-veg-24-1796475415-771334865-90381",
+      "stat_inf_id": "000040317769",
+      "table_id": "0004044431",
+      "validation_row_count": 144,
+      "validation_sha256": "ce58baf3dda952d786ea7f66d61f7885e9f3a25b1c193fc73f546af62eda02b1"
+    }
+  ],
+  "status": "replayed_verified_inputs"
+}

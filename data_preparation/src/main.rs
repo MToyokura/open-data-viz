@@ -14,6 +14,9 @@ fn main() {
     if modules::projects::vegetable_production_relay::cli::run(&args) {
         return;
     }
+    if modules::projects::fresh_produce_paper::phase2::run_command(&args) {
+        return;
+    }
     if modules::projects::fresh_produce_paper::inspection::run_inspection(&args) {
         return;
     }
@@ -102,4 +105,5 @@ fn print_usage() {
     println!(
         "Fresh produce API inspections: fresh-produce-market-inspect-2024-sapporo, fresh-produce-fruit-inspect-2024."
     );
+    println!("Fresh produce Phase 2: fresh-produce-phase2-vegetable-origin-2024, fresh-produce-phase2-representative-tables-2024.");
 }

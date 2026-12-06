@@ -1,0 +1,159 @@
+{
+  "captured_at_unix": 1796523587,
+  "credential_handling": "appId used from environment and omitted from saved request manifests",
+  "excel_policy": "Phase 1 official workbooks reused locally because the earlier full API responses had not been retained; new full API captures were re-compared cell-by-cell",
+  "status": "api_captured_exact_excel_match",
+  "tables": [
+    {
+      "additional_validation": null,
+      "api_endpoint": "getMetaInfo + getStatsData",
+      "api_parameters": {
+        "getMetaInfo": {
+          "lang": "J",
+          "statsDataId": "0004036991"
+        },
+        "getStatsData": {
+          "limit": 50000,
+          "metaGetFlg": "N",
+          "startPosition": 1,
+          "statsDataId": "0004036991"
+        }
+      },
+      "api_record_count": 1647,
+      "api_response_date": "2026-12-06T11:19:48.318+09:00",
+      "api_response_sha256": "2965b1eeb2f7e388e221273f75ba77894ebaf117b27dde9cc9d91fd1e09b9c66",
+      "captured_at_unix": 1796523587,
+      "excel_comparison": {
+        "apiRecordCount": 1647,
+        "apiResponseSha256": "0a1f683ab916b264393acf66d899c1a313d85e504be4a2c0edab71ff946452c7",
+        "comparedCells": 1647,
+        "itemCategoryCount": 61,
+        "measureCategoryCount": 27,
+        "mismatchCount": 0,
+        "mismatchExamples": [],
+        "numericValueCount": 1497,
+        "numericZeroCount": 26,
+        "officialWorkbookBytes": 33702,
+        "officialWorkbookSha256": "50d24964e3cedebe2b66f2ebeff208e405f630c4a30a6932dee375276e2d7035",
+        "specialValueCounts": {
+          "-": 150
+        },
+        "statInfId": "000040317588",
+        "statsDataId": "0004036991",
+        "status": "exact_match",
+        "worksheetCount": 1
+      },
+      "excel_file_reused_from_phase1": "inspections/fresh_produce_paper/runs/market-2024-sapporo-1796518254-52771/official.xlsx",
+      "inspection_capture_dir": "fresh_produce_paper/runs/phase2-2024-representatives-1796523587/vegetable_market_sapporo",
+      "key": "vegetable_market_sapporo",
+      "label": "札幌市中央卸売市場の野菜表",
+      "metadata_sha256": "8382756140e944a50f6fa06323083e1553a546ffdfa8c7a4f5e3a0f792aa8a92",
+      "normalized_sha256": "7b856ddb3081a138cc11e72f312326cb6503d94b2259f611c1fdc17c8e1e6232",
+      "stat_inf_id": "000040317588",
+      "table_id": "0004036991"
+    },
+    {
+      "additional_validation": {
+        "path": "output/fresh_produce_paper/2024/representative_tables/fruit_origin_mikan.validation.json",
+        "row_count": 144,
+        "sha256": "56a64adafc5d09e9014f4292995572e23a52dc187deda5da92dd166010e6bcff"
+      },
+      "api_endpoint": "getMetaInfo + getStatsData",
+      "api_parameters": {
+        "getMetaInfo": {
+          "lang": "J",
+          "statsDataId": "0004044456"
+        },
+        "getStatsData": {
+          "limit": 50000,
+          "metaGetFlg": "N",
+          "startPosition": 1,
+          "statsDataId": "0004044456"
+        }
+      },
+      "api_record_count": 1300,
+      "api_response_date": "2026-12-06T11:19:49.248+09:00",
+      "api_response_sha256": "cbc844b59a16aa8bc6a16a08f0206ee41383173df598bb36d7a6c9a93172858d",
+      "captured_at_unix": 1796523587,
+      "excel_comparison": {
+        "apiRecordCount": 1300,
+        "comparedCells": 1300,
+        "measureCategoryCount": 2,
+        "mismatchCount": 0,
+        "mismatchExamples": [],
+        "numericValueCount": 1022,
+        "numericZeroCount": 32,
+        "officialWorkbookBytes": 80086,
+        "officialWorkbookSha256": "912b78b97f9925a926b3513d7ff8b62765c9ada7fb1569889c17dd07016e6636",
+        "periodCategoryCount": 13,
+        "priceMeasureCode": "1002",
+        "quantityMeasureCode": "1001",
+        "regionOriginCategoryCount": 50,
+        "specialValueCounts": {
+          "-": 190,
+          "…": 88
+        },
+        "statInfId": "000040317796",
+        "statsDataId": "0004044456",
+        "status": "exact_match",
+        "worksheetCount": 1
+      },
+      "excel_file_reused_from_phase1": "inspections/fresh_produce_paper/runs/fruit-2024-1796520031-78044/origin_mikan/official.xlsx",
+      "inspection_capture_dir": "fresh_produce_paper/runs/phase2-2024-representatives-1796523587/fruit_origin_mikan",
+      "key": "fruit_origin_mikan",
+      "label": "果実みかん産地別表",
+      "metadata_sha256": "5e5865feafea644e639653d81ac0a91b89eb8f52939b7ff6e68ea2f105a5354d",
+      "normalized_sha256": "d02ed055324652cad69ed6e6b7e306316549c8a9a5fa672723eeac3fd1a5c8b5",
+      "stat_inf_id": "000040317796",
+      "table_id": "0004044456"
+    },
+    {
+      "additional_validation": null,
+      "api_endpoint": "getMetaInfo + getStatsData",
+      "api_parameters": {
+        "getMetaInfo": {
+          "lang": "J",
+          "statsDataId": "0004037062"
+        },
+        "getStatsData": {
+          "limit": 50000,
+          "metaGetFlg": "N",
+          "startPosition": 1,
+          "statsDataId": "0004037062"
+        }
+      },
+      "api_record_count": 1404,
+      "api_response_date": "2026-12-06T11:19:50.153+09:00",
+      "api_response_sha256": "8c3cdcffe7614bb9671bfc19ce18342151c5d7e40c4c5ffcadaaf504043cefc6",
+      "captured_at_unix": 1796523587,
+      "excel_comparison": {
+        "apiRecordCount": 1404,
+        "apiResponseSha256": "5f789dfb0d8ef0a9b2e81630671d1ec0cedfa1d9b33947462165ed730612fc50",
+        "comparedCells": 1404,
+        "itemCategoryCount": 52,
+        "measureCategoryCount": 27,
+        "mismatchCount": 0,
+        "mismatchExamples": [],
+        "numericValueCount": 1058,
+        "numericZeroCount": 22,
+        "officialWorkbookBytes": 31534,
+        "officialWorkbookSha256": "d4e63adb189ce1cca980d47bf0f9a772c5bd2f4a0f7964f0aa179320ca4a67fa",
+        "specialValueCounts": {
+          "-": 346
+        },
+        "statInfId": "000040317699",
+        "statsDataId": "0004037062",
+        "status": "exact_match",
+        "worksheetCount": 1
+      },
+      "excel_file_reused_from_phase1": "inspections/fresh_produce_paper/runs/fruit-2024-1796520031-78044/market_yodobashi/official.xlsx",
+      "inspection_capture_dir": "fresh_produce_paper/runs/phase2-2024-representatives-1796523587/fruit_market_yodobashi",
+      "key": "fruit_market_yodobashi",
+      "label": "東京都中央卸売市場 淀橋市場の果実表",
+      "metadata_sha256": "3e25139ab66efad925281227010ae023c0e4b1f2e1696c06ed169a257c1b55ad",
+      "normalized_sha256": "0fa03d340caf5002d3daf44bd17ec33dad766e74efebb54267de0e7394cda281",
+      "stat_inf_id": "000040317699",
+      "table_id": "0004037062"
+    }
+  ]
+}

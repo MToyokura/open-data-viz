@@ -130,6 +130,22 @@ clone 後、ネット接続と e-Stat のアプリケーション ID を用意�
 
 取得記録と値の解釈は[野菜リレーの調査記録](inspections/vegetable_production_relay/README.md#2024年データの候補調査)を参照してください。
 
+論文向けの分析用観測表と産地内訳検証表を、保存済みcaptureからオフライン再生成するには次を実行します。2024年の指定6品目を対象に、分類キーの一意性・直積網羅性、入力ハッシュ、既存のAPI/Excel完全照合記録を確認します。e-Statへの再アクセスは行いません。
+
+```sh
+./scripts/prepare.sh run -- fresh-produce-phase2-vegetable-origin-2024
+```
+
+出力は `output/fresh_produce_paper/2024/vegetable_origin/`、追試manifestは `inspections/fresh_produce_paper/runs/phase2-2024-origin-*/` に保存します。各品目の検証表は月別×消費地域別で、公表数量と都道府県表示値の差・カバー率、数量と価格がそろう産地だけの加重平均価格・採用数量比、特殊値件数を示します。年計は原観測表に保持し、月次検証表には混ぜません。
+
+札幌市場の野菜表、みかんの産地別表、淀橋市場の果実表の全観測値をAPIから再取得し、Phase 1で保存した公式Excelと全セル再照合するには次を実行します。API応答、メタデータ、比較結果、出力のハッシュを inspections に、分類情報を保った観測表を output に保存します。e-Statへの接続と `.env` の `ESTAT_APP_ID` が必要です。
+
+```sh
+./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024
+```
+
+この再照合では、Phase 1時点で全件取得がメモリ内比較のみで、全API応答を保存していなかったため、公式Excelをローカルで再利用します。みかんの産地別検証表では、消費地域・月ごとに掲載上位産地の数量を公表計と比べ、掲載範囲のカバー率を出します。産地区分は固定パネルではないため、全産地の集中度指標には直接用いません。
+
 取得済みの検証済みcaptureは再利用します。配信用データは実行ごとに原本とmappingから再生成されます。生成に失敗した場合は出力が不完全な状態になり得るため、原因を修正して再実行してください。
 
 生成の仕組み、調査コマンド、ファイル形式、データの解釈は[野菜リレーの実験・調査記録](inspections/vegetable_production_relay/README.md)を参照してください。

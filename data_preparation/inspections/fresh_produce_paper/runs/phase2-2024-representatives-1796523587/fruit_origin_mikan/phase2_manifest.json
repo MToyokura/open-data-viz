@@ -1,0 +1,55 @@
+{
+  "additional_validation": {
+    "path": "output/fresh_produce_paper/2024/representative_tables/fruit_origin_mikan.validation.json",
+    "row_count": 144,
+    "sha256": "56a64adafc5d09e9014f4292995572e23a52dc187deda5da92dd166010e6bcff"
+  },
+  "api_endpoint": "getMetaInfo + getStatsData",
+  "api_parameters": {
+    "getMetaInfo": {
+      "lang": "J",
+      "statsDataId": "0004044456"
+    },
+    "getStatsData": {
+      "limit": 50000,
+      "metaGetFlg": "N",
+      "startPosition": 1,
+      "statsDataId": "0004044456"
+    }
+  },
+  "api_record_count": 1300,
+  "api_response_date": "2026-12-06T11:19:49.248+09:00",
+  "api_response_sha256": "cbc844b59a16aa8bc6a16a08f0206ee41383173df598bb36d7a6c9a93172858d",
+  "captured_at_unix": 1796523587,
+  "excel_comparison": {
+    "apiRecordCount": 1300,
+    "comparedCells": 1300,
+    "measureCategoryCount": 2,
+    "mismatchCount": 0,
+    "mismatchExamples": [],
+    "numericValueCount": 1022,
+    "numericZeroCount": 32,
+    "officialWorkbookBytes": 80086,
+    "officialWorkbookSha256": "912b78b97f9925a926b3513d7ff8b62765c9ada7fb1569889c17dd07016e6636",
+    "periodCategoryCount": 13,
+    "priceMeasureCode": "1002",
+    "quantityMeasureCode": "1001",
+    "regionOriginCategoryCount": 50,
+    "specialValueCounts": {
+      "-": 190,
+      "…": 88
+    },
+    "statInfId": "000040317796",
+    "statsDataId": "0004044456",
+    "status": "exact_match",
+    "worksheetCount": 1
+  },
+  "excel_file_reused_from_phase1": "inspections/fresh_produce_paper/runs/fruit-2024-1796520031-78044/origin_mikan/official.xlsx",
+  "inspection_capture_dir": "fresh_produce_paper/runs/phase2-2024-representatives-1796523587/fruit_origin_mikan",
+  "key": "fruit_origin_mikan",
+  "label": "果実みかん産地別表",
+  "metadata_sha256": "5e5865feafea644e639653d81ac0a91b89eb8f52939b7ff6e68ea2f105a5354d",
+  "normalized_sha256": "d02ed055324652cad69ed6e6b7e306316549c8a9a5fa672723eeac3fd1a5c8b5",
+  "stat_inf_id": "000040317796",
+  "table_id": "0004044456"
+}
