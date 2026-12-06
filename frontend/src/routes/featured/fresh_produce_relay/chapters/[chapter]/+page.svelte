@@ -4,7 +4,7 @@
   /** @type {import("./$types").PageProps} */
   let { data } = $props();
 
-  const chapterRoute = "/featured/fresh-produce-relay/chapters/[chapter]";
+  const chapterRoute = "/featured/fresh_produce_relay/chapters/[chapter]";
   const chapterTitle = $derived(
     `第${data.chapter.number}章 ${data.chapter.title}`,
   );
@@ -17,7 +17,7 @@
 
 <main lang="ja">
   <nav aria-label="論文の目次">
-    <a href={resolve("/featured/fresh-produce-relay#paper-toc")}>← 論文の目次へ</a>
+    <a href={resolve("/featured/fresh_produce_relay#paper-toc")}>← 論文の目次へ</a>
   </nav>
 
   <article>

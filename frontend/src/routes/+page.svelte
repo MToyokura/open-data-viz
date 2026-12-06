@@ -74,7 +74,7 @@
   const featured = [
     {
       title: "青果物の産地リレー研究",
-      href: `${VITE_ROOT_PATH}/featured/fresh-produce-relay`,
+      href: `${VITE_ROOT_PATH}/featured/fresh_produce_relay`,
     },
   ];
 </script>

@@ -1,8 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import LoadState from "#lib/LoadState.svelte";
-  import { VITE_ROOT_PATH } from "#lib/paths.js";
-  import { fetchFreshProduceLongitudinal, fetchFreshProducePhase8 } from "../longitudinalData.js";
+  import { fetchFreshProduceLongitudinal, fetchFreshProducePhase8 } from "./longitudinalData.js";
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceLongitudinal>>} LongitudinalData */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProducePhase8>>} Phase8Data */
 
@@ -164,16 +163,9 @@
   });
 </script>
 
-<svelte:head>
-  <title>青果物の産地リレー・年度比較 | Open Data Viz</title>
-  <meta name="description" content="野菜6品目について2021年と2022〜2024年を分け、産地構成、供給減少イベント、補完・維持・回復を表示します。" />
-</svelte:head>
-
-<main class="page" lang="ja">
-  <a class="back" href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay`}>← 2024年の産地リレーへ</a>
+<section id="annual-comparison" class="comparison" aria-labelledby="annual-comparison-title">
   <header>
-    <p class="eyebrow">青果物産地リレー研究 · Phase 5–8</p>
-    <h1>供給構造と年度変化</h1>
+    <h2 id="annual-comparison-title">供給構造と年度変化</h2>
     <p class="intro">品目・消費地域・月を選び、月次の産地構成、年度間の違い、産地の供給減少に対する他産地の変化と地域全体の維持・回復を確認します。2021年は調査対象が異なるため独立した区間として表示し、季節基準とレジリエンス比較には2022〜2024年を使います。</p>
   </header>
 
@@ -190,7 +182,7 @@
     </section>
 
     <section class="panel" aria-labelledby="summary-title">
-      <div class="section-title"><div><p class="eyebrow">{selectedItem?.label} · {selectedRegion?.label} · {year}年{month}月</p><h2 id="summary-title">月次の供給構造</h2></div><span class={['regime', { separate: year === 2021 }]}>{year === 2021 ? "2021年・別区間" : "2022〜2024年・比較区間"}</span></div>
+      <div class="section-title"><div><p class="eyebrow">{selectedItem?.label} · {selectedRegion?.label} · {year}年{month}月</p><h3 id="summary-title">月次の供給構造</h3></div><span class={['regime', { separate: year === 2021 }]}>{year === 2021 ? "2021年・別区間" : "2022〜2024年・比較区間"}</span></div>
       <div class="metrics">
         <div><span>公表数量</span><strong>{number(current?.published_quantity_t)} t</strong></div>
         <div><span>産地表示数量合計</span><strong>{number(current?.origin_quantity_sum_t)} t</strong></div>
@@ -208,7 +200,7 @@
     </section>
 
     <section class="panel" aria-labelledby="compare-title">
-      <p class="eyebrow">同じ品目・地域・暦月</p><h2 id="compare-title">年度を並べる</h2>
+      <p class="eyebrow">同じ品目・地域・暦月</p><h3 id="compare-title">年度を並べる</h3>
       <div class="table-wrap"><table><caption>{selectedItem?.label}・{selectedRegion?.label}・{month}月の年度比較</caption><thead><tr><th scope="col">年・区間</th><th scope="col">公表数量 (t)</th><th scope="col">数量カバー率</th><th scope="col">同月基準からの数量差</th><th scope="col">HHI</th><th scope="col">最大産地</th><th scope="col">シェア</th><th scope="col">産地数量 (t)</th><th scope="col">同地方区分シェア</th><th scope="col">公表価格 (円/kg)</th><th scope="col">同月基準からの価格差</th><th scope="col">産地加重平均 (円/kg)</th><th scope="col">価格対象数量比</th></tr></thead><tbody>
         {#each yearMonth as row (row.year)}{@const seasonalCompare = data.phase6SameMonth.find((value) => value.year === row.year && value.item_code === itemCode && value.region_code === regionCode && value.month === month)}<tr class={{ 'separate-row': row.year === 2021 }}><th scope="row">{row.year}{row.year === 2021 ? " · 別区間" : ""}</th><td>{number(row.published_quantity_t)}</td><td>{number(row.coverage_percent, 2)}%</td><td>{row.year === 2021 ? "別区間" : `${number(seasonalCompare?.quantity_deviation_t)} t (${number(seasonalCompare?.quantity_deviation_percent)}%; n=${number(seasonalCompare?.quantity_reference_observations, 0)})`}</td><td>{number(row.hhi, 4)}</td><td>{row.top_origin_label ?? "—"}</td><td>{percent(row.top_origin_share)}</td><td>{number(row.top_origin_quantity_t)}</td><td>{percent(row.same_consumer_area_origin_share)}</td><td>{number(row.published_price_yen_per_kg)}</td><td>{row.year === 2021 ? "別区間" : `${number(seasonalCompare?.price_deviation_yen_per_kg)} 円/kg (${number(seasonalCompare?.price_deviation_percent)}%; n=${number(seasonalCompare?.price_reference_observations, 0)})`}</td><td>{row.weighted_price_eligible ? number(row.weighted_origin_price_yen_per_kg) : "適格外"}</td><td>{number(row.weighted_price_coverage_percent, 2)}%</td></tr>{/each}
       </tbody></table></div>
@@ -216,7 +208,7 @@
     </section>
 
     <section class="panel" aria-labelledby="annual-title">
-      <p class="eyebrow">産地構成の多様性</p><h2 id="annual-title">年間HHIと月間HHIの平均</h2>
+      <p class="eyebrow">産地構成の多様性</p><h3 id="annual-title">年間HHIと月間HHIの平均</h3>
       <div class="table-wrap"><table><caption>{selectedItem?.label}・{selectedRegion?.label}の年間集中度</caption><thead><tr><th scope="col">年・区間</th><th scope="col">有効月</th><th scope="col">年間産地数量 (t)</th><th scope="col">年間HHI</th><th scope="col">月間HHI平均</th><th scope="col">差</th></tr></thead><tbody>
         {#each annualRows as row (row.year)}<tr class={{ 'separate-row': row.year === 2021 }}><th scope="row">{row.year}{row.year === 2021 ? " · 別区間" : ""}</th><td>{row.months_eligible}/12</td><td>{number(row.annual_quantity_t)}</td><td>{number(row.annual_hhi, 4)}</td><td>{number(row.mean_monthly_hhi, 4)}</td><td>{number(row.difference_annual_minus_monthly_mean, 4)}</td></tr>{/each}
       </tbody></table></div>
@@ -224,7 +216,7 @@
     </section>
 
     <section class="panel" aria-labelledby="months-title">
-      <p class="eyebrow">{year}年 · {selectedItem?.label} · {selectedRegion?.label}</p><h2 id="months-title">月ごとの産地交替</h2>
+      <p class="eyebrow">{year}年 · {selectedItem?.label} · {selectedRegion?.label}</p><h3 id="months-title">月ごとの産地交替</h3>
       <figure class="chart">
         <svg viewBox="0 0 720 250" role="img" aria-labelledby="hhi-chart-title hhi-chart-desc">
           <title id="hhi-chart-title">{selectedItem?.label}・{selectedRegion?.label}の月別HHI年度比較</title>
@@ -246,13 +238,13 @@
 
     <section class="panel" aria-labelledby="stability-title">
       <p class="eyebrow">Phase 6 · {year}年 · {selectedItem?.label} · {selectedRegion?.label}</p>
-      <h2 id="stability-title">月次の価格・数量変化</h2>
+      <h3 id="stability-title">月次の価格・数量変化</h3>
       <div class="trend-grid">
-        <figure class="trend"><h3>公表価格 · 円/kg</h3><svg viewBox="0 0 720 250" role="img" aria-label={`${year}年${selectedItem?.label}・${selectedRegion?.label}の月別公表価格`}>
+        <figure class="trend"><h4>公表価格 · 円/kg</h4><svg viewBox="0 0 720 250" role="img" aria-label={`${year}年${selectedItem?.label}・${selectedRegion?.label}の月別公表価格`}>
           {#each Array.from({ length: 12 }, (_, i) => i + 1) as tick (tick)}<text x={42 + (tick - 1) * (640 / 11)} y="232" text-anchor="middle" class="axis-label">{tick}</text>{/each}<path d={pricePlot.path} class="trend-line price-line" />
           {#each phase6PlotRows as row (row.month)}{#if row.published_price_yen_per_kg != null}<circle cx={42 + (row.month - 1) * (640 / 11)} cy={pricePlot.max === pricePlot.min ? 128 : 208 - (((row.published_price_yen_per_kg ?? pricePlot.min) - pricePlot.min) / (pricePlot.max - pricePlot.min)) * 160} r="3.5" class="price-point"><title>{row.month}月: {number(row.published_price_yen_per_kg)}円/kg</title></circle>{/if}{/each}
         </svg><figcaption>表示範囲 {number(pricePlot.min)}〜{number(pricePlot.max)} 円/kg</figcaption></figure>
-        <figure class="trend"><h3>公表数量 · t</h3><svg viewBox="0 0 720 250" role="img" aria-label={`${year}年${selectedItem?.label}・${selectedRegion?.label}の月別公表数量`}>
+        <figure class="trend"><h4>公表数量 · t</h4><svg viewBox="0 0 720 250" role="img" aria-label={`${year}年${selectedItem?.label}・${selectedRegion?.label}の月別公表数量`}>
           {#each Array.from({ length: 12 }, (_, i) => i + 1) as tick (tick)}<text x={42 + (tick - 1) * (640 / 11)} y="232" text-anchor="middle" class="axis-label">{tick}</text>{/each}<path d={quantityPlot.path} class="trend-line quantity-line" />
           {#each phase6PlotRows as row (row.month)}{#if row.published_quantity_t != null}<circle cx={42 + (row.month - 1) * (640 / 11)} cy={quantityPlot.max === quantityPlot.min ? 128 : 208 - (((row.published_quantity_t ?? quantityPlot.min) - quantityPlot.min) / (quantityPlot.max - quantityPlot.min)) * 160} r="3.5" class="quantity-point"><title>{row.month}月: {number(row.published_quantity_t)}t</title></circle>{/if}{/each}
         </svg><figcaption>表示範囲 {number(quantityPlot.min)}〜{number(quantityPlot.max)} t</figcaption></figure>
@@ -264,12 +256,12 @@
     </section>
 
     <section class="panel" aria-labelledby="switch-title">
-      <p class="eyebrow">主分析 · 2022〜2024年 · 数量カバー率95%以上</p><h2 id="switch-title">主要産地の切替月と非切替月</h2>
+      <p class="eyebrow">主分析 · 2022〜2024年 · 数量カバー率95%以上</p><h3 id="switch-title">主要産地の切替月と非切替月</h3>
       <div class="table-wrap"><table><caption>切替有無別の価格・数量変化率絶対値（中央値・四分位範囲）</caption><thead><tr><th scope="col">切替</th><th scope="col">遷移数</th><th scope="col">価格変化率中央値</th><th scope="col">価格Q1–Q3</th><th scope="col">価格 n</th><th scope="col">数量変化率中央値</th><th scope="col">数量Q1–Q3</th><th scope="col">数量 n</th></tr></thead><tbody>
         {#each phase6SwitchRows as row (String(row.switch_status))}<tr><th scope="row">{row.switch_status ? "あり" : "なし"}</th><td>{number(row.transition_count, 0)}</td><td>{number(row.price_absolute_percent_change.median)}%</td><td>{number(row.price_absolute_percent_change.q1)}–{number(row.price_absolute_percent_change.q3)}%</td><td>{number(row.price_absolute_percent_change.n, 0)}</td><td>{number(row.quantity_absolute_percent_change.median)}%</td><td>{number(row.quantity_absolute_percent_change.q1)}–{number(row.quantity_absolute_percent_change.q3)}%</td><td>{number(row.quantity_absolute_percent_change.n, 0)}</td></tr>{/each}
       </tbody></table></div>
       <p class="caption">切替月は当該年の産地構成指標が適格で、前月から最大産地が変わった月です。品目・地域・暦月の構成差を調整していない記述比較なので、切替の因果効果とは解釈しません。価格変化率絶対値と構成変化指数の相関は Pearson {number(phase6PriceRelation?.pearson, 3)}（n={number(phase6PriceRelation?.n, 0)}）、Spearman {number(phase6PriceRelation?.spearman, 3)}。数量との相関は Pearson {number(phase6QuantityRelation?.pearson, 3)}、Spearman {number(phase6QuantityRelation?.spearman, 3)}です。</p>
-      <h3>固定効果を含む探索的パネル推定</h3>
+      <h4>固定効果を含む探索的パネル推定</h4>
       <div class="table-wrap"><table><caption>2022〜2024年・54品目地域系列・品目地域／対象月／年固定効果</caption><thead><tr><th scope="col">目的変数</th><th scope="col">説明変数</th><th scope="col">係数</th><th scope="col">95%区間</th><th scope="col">n</th><th scope="col">系列数</th></tr></thead><tbody>
         {#each phase6PanelModels as model, modelIndex (`${model.outcome}-${modelIndex}`)}{#each model.coefficients.filter((coefficient) => coefficient.term !== "intercept") as coefficient (coefficient.term)}<tr><th scope="row">{model.outcome === "absolute_public_price_change_percent" ? "価格変化率絶対値" : "数量変化率絶対値"}</th><td>{coefficient.term === "switch" ? "主要産地切替" : "構成変化指数（1単位）"}</td><td>{number(coefficient.coefficient, 2)} pt</td><td>{number(coefficient.ci95_low, 2)}〜{number(coefficient.ci95_high, 2)}</td><td>{number(model.n, 0)}</td><td>{number(model.item_region_clusters, 0)}</td></tr>{/each}{/each}
       </tbody></table></div>
@@ -278,7 +270,7 @@
 
     {#if month > 1}
       <section class="panel" aria-labelledby="decomposition-title">
-        <p class="eyebrow">共通産地 · 数量カバー率95%以上</p><h2 id="decomposition-title">{month - 1}月から{month}月の価格変化分解</h2>
+        <p class="eyebrow">共通産地 · 数量カバー率95%以上</p><h3 id="decomposition-title">{month - 1}月から{month}月の価格変化分解</h3>
         {#if phase6Decomposition?.decomposition_eligible}
           <div class="metrics">
             <div><span>公表価格の変化</span><strong>{number(phase6Decomposition.public_price_change_yen_per_kg)} 円/kg</strong></div>
@@ -292,7 +284,7 @@
         {:else}
           <p class="notice">価格分解は95%条件を満たしません。{phase6Decomposition?.unavailable_reason ?? "比較対象の月がありません"}</p>
         {/if}
-        <h3>共通産地数量カバー率の感度</h3>
+        <h4>共通産地数量カバー率の感度</h4>
         <div class="table-wrap"><table><caption>全対象の価格分解適格数と平均効果（円/kg）</caption><thead><tr><th scope="col">基準</th><th scope="col">適格数</th><th scope="col">産地内価格効果・平均</th><th scope="col">構成変化効果・平均</th><th scope="col">産地内・絶対値中央値</th><th scope="col">構成・絶対値中央値</th></tr></thead><tbody>
           {#each data.phase6Manifest.decomposition_coverage_sensitivity as row (row.coverage_threshold_percent)}<tr><th scope="row">{number(row.coverage_threshold_percent, 0)}%</th><td>{number(row.eligible_decomposition_count, 0)}</td><td>{number(row.mean_within_origin_price_effect_yen_per_kg, 2)}</td><td>{number(row.mean_composition_effect_yen_per_kg, 2)}</td><td>{number(row.median_absolute_within_origin_price_effect_yen_per_kg, 2)}</td><td>{number(row.median_absolute_composition_effect_yen_per_kg, 2)}</td></tr>{/each}
         </tbody></table></div>
@@ -300,20 +292,20 @@
     {/if}
 
     {#if month > 1}
-      <section class="panel" aria-labelledby="seasonal-title"><p class="eyebrow">同月複数年の季節基準</p><h2 id="seasonal-title">{month - 1}月から{month}月への変化</h2>
+      <section class="panel" aria-labelledby="seasonal-title"><p class="eyebrow">同月複数年の季節基準</p><h3 id="seasonal-title">{month - 1}月から{month}月への変化</h3>
         <div class="table-wrap"><table><caption>季節基準と{year}年の構成変化</caption><thead><tr><th scope="col">比較年</th><th scope="col">基準年</th><th scope="col">基準の構成変化</th><th scope="col">当年の構成変化</th><th scope="col">基準との差</th></tr></thead><tbody>{#each seasonalRows as row (row.target_year)}<tr class={{ 'separate-row': row.target_year === 2021 }}><th scope="row">{row.target_year}</th><td>{row.leave_one_out_reference_years.join("・") || "—"}</td><td>{number(row.leave_one_out_baseline_change_index, 3)}</td><td>{number(row.target_year_change_index, 3)}</td><td>{number(row.year_specific_deviation, 3)}</td></tr>{/each}</tbody></table></div>
         <p class="caption">変化指数は隣接月の産地シェア差の絶対値合計を2で割った値です。0は同じ構成、1は完全交替を表します。</p>
       </section>
     {/if}
 
-    <section class="panel" aria-labelledby="network-title"><p class="eyebrow">供給ネットワーク · {year}年</p><h2 id="network-title">複数地域に共通する主要産地</h2>
+    <section class="panel" aria-labelledby="network-title"><p class="eyebrow">供給ネットワーク · {year}年</p><h3 id="network-title">複数地域に共通する主要産地</h3>
       <div class="table-wrap"><table><caption>{selectedItem?.label}の主要供給元上位8</caption><thead><tr><th scope="col">産地</th><th scope="col">9地域の数量 (t)</th><th scope="col">数量シェア</th><th scope="col">数量を持つ地域</th><th scope="col">主要産地となった地域</th></tr></thead><tbody>{#each networkRows as row (row.origin_code)}<tr><th scope="row">{row.origin_label}</th><td>{number(row.quantity_t_all_primary_regions)}</td><td>{percent(row.share_of_primary_region_quantity)}</td><td>{row.consumer_region_count}/9</td><td>{row.top_origin_region_count}/9</td></tr>{/each}</tbody></table></div>
       <p class="caption">数量は9つの重複しない主要消費地域について、月次数量を合算しています。地域内訳の重複集計を避けるため、親地域の値を使います。</p>
     </section>
 
     {#if data.phase7Manifest}
     <section class="panel" aria-labelledby="phase7-market-title">
-      <div class="section-title"><div><p class="eyebrow">Phase 7 · 市場間比較</p><h2 id="phase7-market-title">卸売市場の月次価格</h2></div><label class="year-picker">市場比較年<select bind:value={marketYear}>{#each [2022, 2023, 2024] as value (value)}<option value={value}>{value}年</option>{/each}</select></label></div>
+      <div class="section-title"><div><p class="eyebrow">Phase 7 · 市場間比較</p><h3 id="phase7-market-title">卸売市場の月次価格</h3></div><label class="year-picker">市場比較年<select bind:value={marketYear}>{#each [2022, 2023, 2024] as value (value)}<option value={value}>{value}年</option>{/each}</select></label></div>
       <figure class="chart">
         <svg viewBox="0 0 720 250" role="img" aria-labelledby="market-chart-title market-chart-desc">
           <title id="market-chart-title">札幌・大田市場の{marketYear}年だいこん価格</title>
@@ -343,7 +335,7 @@
     </section>
 
     <section class="panel" aria-labelledby="phase7-overlap-title">
-      <p class="eyebrow">Phase 7 · {year}年{month}月 · {selectedItem?.label}</p><h2 id="phase7-overlap-title">消費地域ペアの共通産地と価格差</h2>
+      <p class="eyebrow">Phase 7 · {year}年{month}月 · {selectedItem?.label}</p><h3 id="phase7-overlap-title">消費地域ペアの共通産地と価格差</h3>
       {#if year === 2021}
         <p class="notice">産地調査の対象範囲が異なるため、地域ペアの主分析は2022〜2024年です。2021年はこの比較から除外しています。</p>
       {:else}
@@ -365,11 +357,11 @@
       {/if}
     </section>
     {:else}
-    <section class="panel notes" aria-labelledby="phase7-pending-title"><p class="eyebrow">Phase 7 · 公開データ待ち</p><h2 id="phase7-pending-title">市場・地域ペア比較</h2><p>Phase 5・6の比較ページは表示しています。Phase 7の分析JSONがまだ読み込めないため、新しい比較図表を表示できません。</p><p class="caption">{data.phase7Error || "Phase 7 JSONをlongitudinalの公開先へ追加してください。"} Phase 7結果記録と再生成・公開コマンドはリポジトリのdata_preparation/inspections/fresh_produce_paper/phase7_results.mdに記録しています。</p></section>
+    <section class="panel notes" aria-labelledby="phase7-pending-title"><p class="eyebrow">Phase 7 · 公開データ待ち</p><h3 id="phase7-pending-title">市場・地域ペア比較</h3><p>Phase 5・6の比較ページは表示しています。Phase 7の分析JSONがまだ読み込めないため、新しい比較図表を表示できません。</p><p class="caption">{data.phase7Error || "Phase 7 JSONをlongitudinalの公開先へ追加してください。"} Phase 7結果記録と再生成・公開コマンドはリポジトリのdata_preparation/inspections/fresh_produce_paper/phase7_results.mdに記録しています。</p></section>
     {/if}
 
     <section class="panel resilience" aria-labelledby="phase8-title">
-      <p class="eyebrow">Phase 8 · 供給レジリエンス</p><h2 id="phase8-title">産地の供給減少と地域全体の維持・回復</h2>
+      <p class="eyebrow">Phase 8 · 供給レジリエンス</p><h3 id="phase8-title">産地の供給減少と地域全体の維持・回復</h3>
       {#if year === 2021}
         <p class="notice">同月基準は調査対象が同じ2022〜2024年で作成します。2021年は別区間のため、イベント比較から除外しています。</p>
       {:else if phase8Loading}
@@ -404,7 +396,7 @@
             <div><span>Phase 5数量カバー率</span><strong>{number(phase8Current.target_coverage_percent, 2)}%</strong></div>
           </div>
           {#if phase8CurrentEvent}
-            <h3>対象産地の減少と他産地の変化</h3>
+            <h4>対象産地の減少と他産地の変化</h4>
             <div class="metrics phase8-metrics">
               <div><span>対象産地の減少量</span><strong>{number(phase8CurrentEvent.target_origin_decline_t, 1)} t</strong></div>
               <div><span>総補完率</span><strong>{percent(phase8CurrentEvent.gross_complement_rate)}</strong></div>
@@ -423,16 +415,16 @@
             <p class="notice">比較から除外した産地: {phase8Current.excluded_origins.map((origin) => `${origin.origin_label}（${origin.reason}）`).join("、")}</p>
           {/if}
           {#if phase8RecoveryEpisode}
-            <h3>{month}月開始の地域供給不足 · 回復と打切り</h3>
+            <h4>{month}月開始の地域供給不足 · 回復と打切り</h4>
             <div class="table-wrap"><table><caption>基準比の回復閾値 · 年内で追跡</caption><thead><tr><th scope="col">回復水準</th><th scope="col">判定</th><th scope="col">回復月</th><th scope="col">回復まで</th><th scope="col">翌月も水準以上</th><th scope="col">打切り理由</th></tr></thead><tbody>{#each phase8RecoveryRows as row (row.threshold)}<tr><th scope="row">{row.threshold}%</th><td>{row.status === "recovered" ? "回復" : row.status === "censored" ? "打切り" : row.status}</td><td>{row.month == null ? "—" : `${row.month}月`}</td><td>{row.months_to_recovery == null ? "—" : `${row.months_to_recovery}か月`}</td><td>{row.sustained_next_month == null ? "確認不可" : row.sustained_next_month ? "はい" : "いいえ"}</td><td>{phase8CensorLabels[row.censor_reason] ?? row.censor_reason ?? "—"}</td></tr>{/each}</tbody></table></div>
             <p class="caption">開始時の公表数量は基準 {number(phase8RecoveryEpisode.start_baseline_quantity_t, 0)}t に対し {number(phase8RecoveryEpisode.start_public_quantity_t, 0)}t。95%回復または打切りまでの累積不足量は {number(phase8RecoveryEpisode.cumulative_shortage_t_until_95_recovery_or_censor, 1)}tです。</p>
           {/if}
-          <h3>イベント閾値の感度分析</h3>
+          <h4>イベント閾値の感度分析</h4>
           <div class="table-wrap"><table><caption>対象期間全体 · 各行の閾値を変更</caption><thead><tr><th scope="col">産地減少閾値</th><th scope="col">最低基準シェア</th><th scope="col">イベント月</th><th scope="col">地域維持率95%以上</th><th scope="col">総補完率中央値</th><th scope="col">純補完率中央値</th></tr></thead><tbody>{#each phase8SensitivityRows as row (`${row.decline_threshold_percent}-${row.minimum_baseline_share_percent}`)}<tr><th scope="row">{number(row.decline_threshold_percent, 0)}%</th><td>{number(row.minimum_baseline_share_percent, 0)}%</td><td>{number(row.event_months, 0)}</td><td>{number(row.region_quantity_maintained_95_event_months, 0)}</td><td>{percent(row.median_gross_complement_rate)}</td><td>{percent(row.median_net_complement_rate)}</td></tr>{/each}</tbody></table></div>
-          <h3>共通産地重複度と同時供給減少</h3>
+          <h4>共通産地重複度と同時供給減少</h4>
           <div class="table-wrap"><table><caption>{selectedItem?.label}・{year}年{month}月 · 高重複2組・低重複1組</caption><thead><tr><th scope="col">地域ペア</th><th scope="col">Phase 7平均重複度</th><th scope="col">対象月の基準重複度</th><th scope="col">地域数量維持率 A/B</th><th scope="col">両地域95%未満</th><th scope="col">両地域で20%以上減った共通産地数</th><th scope="col">主な共通産地</th></tr></thead><tbody>{#each phase8PairRows as row (`${row.region_a_code}-${row.region_b_code}`)}<tr><th scope="row">{row.region_a_label}–{row.region_b_label}</th><td>{number(row.mean_phase7_overlap, 3)} ({row.pair_type})</td><td>{number(row.baseline_overlap_coefficient, 3)}</td><td>{percent(row.public_quantity_ratio_a)} / {percent(row.public_quantity_ratio_b)}</td><td>{row.public_both_below_95_percent == null ? "比較不可" : row.public_both_below_95_percent ? "はい" : "いいえ"}</td><td>{row.common_origins_declined_20_percent_in_both_regions}</td><td>{row.common_origins.slice(0, 3).map((origin) => origin.origin_label).join("・") || "—"}</td></tr>{/each}</tbody></table></div>
           <p class="caption">全品目・年月を通じた比較: {#each phase8Manifest.region_pair_summary as summary (`${summary.region_a_label}-${summary.region_b_label}`)}{summary.region_a_label}–{summary.region_b_label}は同時に95%未満が{summary.simultaneous_below_95_rows}/{summary.comparable_rows}、両地域で20%以上減った共通産地の産地・観測数が{summary.common_origins_jointly_declined_20_percent}。 {/each}観測上の同時性であり、共通ショックや補完の因果を示しません。</p>
-          <h3>指定産地の仮想的な数量減少</h3>
+          <h4>指定産地の仮想的な数量減少</h4>
           <div class="table-wrap"><table><caption>2024年2月だいこん · 東海・近畿で基準シェアの大きい共通産地を選択</caption><thead><tr><th scope="col">消費地域</th><th scope="col">産地</th><th scope="col">基準シェア</th><th scope="col">仮定した産地減少</th><th scope="col">直接的な地域数量減少割合</th></tr></thead><tbody>{#each phase8ScenarioRows as row (`${row.region_code}-${row.assumed_origin_quantity_reduction_percent}`)}<tr><th scope="row">{row.region_label}</th><td>{row.origin_label}</td><td>{percent(row.origin_baseline_share)}</td><td>{number(row.assumed_origin_quantity_reduction_percent, 0)}%</td><td>{number(row.direct_region_quantity_reduction_percent, 2)}%</td></tr>{/each}</tbody></table></div>
           <p class="caption">シナリオは対象産地以外の供給・需要・価格・流通経路を固定し、代替供給を置かない静的感応度です。実測の補完や将来予測とは別に扱います。対象年除外の基準は2年だけの短期参照水準で、原因や意図的調達の変更はデータから判定できません。</p>
         {:else}
@@ -441,13 +433,13 @@
       {/if}
     </section>
 
-    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。Phase 8では `0` と `-` を表示数量集計で0とし、`…` と欠測を比較集合から外します。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6〜8の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
+    <section class="panel notes"><h3>データと比較条件</h3><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。Phase 8では `0` と `-` を表示数量集計で0とし、`…` と欠測を比較集合から外します。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6〜8の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul></section>
   {/if}
-</main>
+</section>
 
 <style>
-  .page{max-width:1120px;margin:0 auto;padding:2rem 1.25rem 5rem;color:#17241f}.back{display:inline-block;color:#17684a;font-weight:700;margin-bottom:2rem}header{max-width:800px;margin-bottom:2rem}.eyebrow{margin:0 0 .45rem;color:#28785a;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:.3rem 0 1rem}.intro{font-size:1.08rem;line-height:1.7;color:#40534a}.panel{background:#fff;border:1px solid #dce5de;border-radius:18px;padding:1.25rem;margin:1rem 0;box-shadow:0 8px 28px #173b2610}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.controls label{display:grid;gap:.45rem;font-weight:700}.controls select{width:100%;border:1px solid #b8c8bd;border-radius:9px;padding:.7rem;background:#fff;color:#17241f;font:inherit}.section-title{display:flex;justify-content:space-between;gap:1rem;align-items:center}.panel h2{margin:.2rem 0 1rem;font-size:1.4rem}.regime{white-space:nowrap;border-radius:999px;background:#e8f4ec;color:#226344;padding:.45rem .75rem;font-size:.8rem;font-weight:700}.regime.separate{background:#fff1dc;color:#875315}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.metrics div{display:grid;gap:.35rem;background:#f4f8f4;border-radius:12px;padding:1rem}.metrics span{font-size:.83rem;color:#55685e}.metrics strong{font-size:1.2rem}.caption{font-size:.86rem;line-height:1.6;color:#586a60;margin:.9rem 0 0}.notice{padding:.75rem;background:#fff1dc;border-radius:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}caption{text-align:left;color:#607169;padding:0 0 .55rem}th,td{padding:.65rem .55rem;border-bottom:1px solid #e2e9e3;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:.78rem;color:#52665a;background:#f5f8f5}tbody th{font-weight:700}.separate-row{background:#fffaf1}.chart{margin:1rem 0 1.5rem}.chart svg{width:100%;height:auto;max-height:270px;overflow:visible}.grid-line{stroke:#dce5de;stroke-width:1}.axis-label{fill:#52665a;font-size:12px}.series-line{fill:none;stroke-width:2.5}.series-point{stroke:#fff;stroke-width:1}.year-2021{stroke:#bd782e;color:#bd782e}.year-2022{stroke:#2c7a5a;color:#2c7a5a}.year-2023{stroke:#3b77a3;color:#3b77a3}.year-2024{stroke:#8758a8;color:#8758a8}.series-point.year-2021{fill:#bd782e}.series-point.year-2022{fill:#2c7a5a}.series-point.year-2023{fill:#3b77a3}.series-point.year-2024{fill:#8758a8}.separate-line{stroke-dasharray:7 5}.chart figcaption{font-size:.85rem;color:#586a60}.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.6rem}.legend span{display:flex;align-items:center;gap:.4rem;font-size:.82rem}.legend i{width:18px;border-top:3px solid currentColor}.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.trend{margin:0 0 1rem;background:#f8faf8;padding:.8rem;border-radius:12px}.trend h3{margin:.2rem 0;font-size:1rem}.trend svg{width:100%;height:auto}.trend-line{fill:none;stroke-width:3}.price-line{stroke:#ad6234}.quantity-line{stroke:#2c7a5a}.price-point{fill:#ad6234}.quantity-point{fill:#2c7a5a}.trend figcaption{font-size:.8rem;color:#586a60}.notes li{line-height:1.7;margin:.45rem 0}.notes a{color:#17684a;font-weight:700}@media(max-width:700px){.page{padding:1.25rem .85rem 3rem}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.panel{padding:1rem;border-radius:14px}table{font-size:.82rem}}
+  .comparison{margin-top:3rem;scroll-margin-top:1rem;color:#17241f}header{max-width:800px;margin-bottom:2rem}.eyebrow{margin:0 0 .45rem;color:#28785a;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}header h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1;margin:.3rem 0 1rem}.intro{font-size:1.08rem;line-height:1.7;color:#40534a}.panel{background:#fff;border:1px solid #dce5de;border-radius:18px;padding:1.25rem;margin:1rem 0;box-shadow:0 8px 28px #173b2610}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.controls label{display:grid;gap:.45rem;font-weight:700}.controls select{width:100%;border:1px solid #b8c8bd;border-radius:9px;padding:.7rem;background:#fff;color:#17241f;font:inherit}.section-title{display:flex;justify-content:space-between;gap:1rem;align-items:center}.panel h3{margin:.2rem 0 1rem;font-size:1.4rem}.regime{white-space:nowrap;border-radius:999px;background:#e8f4ec;color:#226344;padding:.45rem .75rem;font-size:.8rem;font-weight:700}.regime.separate{background:#fff1dc;color:#875315}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.metrics div{display:grid;gap:.35rem;background:#f4f8f4;border-radius:12px;padding:1rem}.metrics span{font-size:.83rem;color:#55685e}.metrics strong{font-size:1.2rem}.caption{font-size:.86rem;line-height:1.6;color:#586a60;margin:.9rem 0 0}.notice{padding:.75rem;background:#fff1dc;border-radius:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}caption{text-align:left;color:#607169;padding:0 0 .55rem}th,td{padding:.65rem .55rem;border-bottom:1px solid #e2e9e3;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:.78rem;color:#52665a;background:#f5f8f5}tbody th{font-weight:700}.separate-row{background:#fffaf1}.chart{margin:1rem 0 1.5rem}.chart svg{width:100%;height:auto;max-height:270px;overflow:visible}.grid-line{stroke:#dce5de;stroke-width:1}.axis-label{fill:#52665a;font-size:12px}.series-line{fill:none;stroke-width:2.5}.series-point{stroke:#fff;stroke-width:1}.year-2021{stroke:#bd782e;color:#bd782e}.year-2022{stroke:#2c7a5a;color:#2c7a5a}.year-2023{stroke:#3b77a3;color:#3b77a3}.year-2024{stroke:#8758a8;color:#8758a8}.series-point.year-2021{fill:#bd782e}.series-point.year-2022{fill:#2c7a5a}.series-point.year-2023{fill:#3b77a3}.series-point.year-2024{fill:#8758a8}.separate-line{stroke-dasharray:7 5}.chart figcaption{font-size:.85rem;color:#586a60}.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.6rem}.legend span{display:flex;align-items:center;gap:.4rem;font-size:.82rem}.legend i{width:18px;border-top:3px solid currentColor}.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.trend{margin:0 0 1rem;background:#f8faf8;padding:.8rem;border-radius:12px}.trend h4{margin:.2rem 0;font-size:1rem}.trend svg{width:100%;height:auto}.trend-line{fill:none;stroke-width:3}.price-line{stroke:#ad6234}.quantity-line{stroke:#2c7a5a}.price-point{fill:#ad6234}.quantity-point{fill:#2c7a5a}.trend figcaption{font-size:.8rem;color:#586a60}.notes li{line-height:1.7;margin:.45rem 0}@media(max-width:700px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.panel{padding:1rem;border-radius:14px}table{font-size:.82rem}}
   .market-line{stroke:#a45d36}.market-point{fill:#a45d36}.overlap-point{fill:#246e9a;stroke:#fff;stroke-width:1.5}
   .ota-line{stroke:#287596;stroke-dasharray:7 4}.ota-point{fill:#287596}.market-legend{color:#a45d36}.ota-legend{color:#287596}.market-legend:before,.ota-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.year-picker{display:grid;gap:.35rem;font-size:.9rem;font-weight:700}.year-picker select{border:1px solid #b8c8bd;border-radius:9px;padding:.55rem;background:#fff;color:#17241f;font:inherit}
-  .resilience-actual{stroke:#a45d36}.resilience-point{fill:#a45d36}.resilience-baseline{stroke:#287596;stroke-dasharray:7 4}.resilience-actual-legend{color:#a45d36}.resilience-baseline-legend{color:#287596}.resilience-actual-legend:before,.resilience-baseline-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.phase8-metrics{margin:.8rem 0 1rem}.resilience h3{margin:1.4rem 0 .6rem;font-size:1.05rem}.exclusions{max-height:18rem;overflow:auto;margin:.8rem 0;padding:.7rem;background:#f7f9f7;border-radius:8px}.exclusions summary{font-weight:700;cursor:pointer}.exclusions li{font-size:.85rem;line-height:1.5;margin:.3rem 0}
+  .resilience-actual{stroke:#a45d36}.resilience-point{fill:#a45d36}.resilience-baseline{stroke:#287596;stroke-dasharray:7 4}.resilience-actual-legend{color:#a45d36}.resilience-baseline-legend{color:#287596}.resilience-actual-legend:before,.resilience-baseline-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.phase8-metrics{margin:.8rem 0 1rem}.resilience h4{margin:1.4rem 0 .6rem;font-size:1.05rem}.exclusions{max-height:18rem;overflow:auto;margin:.8rem 0;padding:.7rem;background:#f7f9f7;border-radius:8px}.exclusions summary{font-weight:700;cursor:pointer}.exclusions li{font-size:.85rem;line-height:1.5;margin:.3rem 0}
 </style>

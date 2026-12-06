@@ -1,5 +1,6 @@
-import { error } from "@sveltejs/kit";
-import { chapters } from "../../chapters.js";
+import { resolve } from "$app/paths";
+import { error, redirect } from "@sveltejs/kit";
+import { chapters } from "../../../fresh_produce_relay/chapters.js";
 
 export function entries() {
   return chapters.map(({ id }) => ({ chapter: id }));
@@ -7,12 +8,8 @@ export function entries() {
 
 /** @type {import("./$types").PageLoad} */
 export function load({ params }) {
-  const index = chapters.findIndex(({ id }) => id === params.chapter);
-  if (index === -1) error(404, "指定された章が見つかりません。");
+  const chapter = chapters.find(({ id }) => id === params.chapter);
+  if (!chapter) error(404, "指定された章が見つかりません。");
 
-  return {
-    chapter: chapters[index],
-    previous: chapters[index - 1],
-    next: chapters[index + 1],
-  };
+  redirect(308, resolve("/featured/fresh_produce_relay/chapters/[chapter]", { chapter: chapter.id }));
 }

@@ -42,5 +42,5 @@
 - だいこん、にんじん、はくさい、キャベツ、ブロッコリー、レタスの2021〜2023年API captureを固定入力として圧縮保存し、2024年Phase 2観測表と合わせて無通信で再生成する `phase5_longitudinal.py` を追加した。対応記録にある13期間（年計・12か月）の各1,152セル公式Excel完全一致、表ID、metadata SHA-256、capture件数、bundle hashを検証する。再生成出力は `data_preparation/output/fresh_produce_paper/2024/longitudinal/`。
 - 2022〜2024年を比較区間に採用し、2021年を調査対象変更前の別区間に分けた。非重複の9親消費地域を対象に、月次シェア・HHI・主要産地・前月変化、年間HHIと月間平均、同月年度比較、対象年を除く季節基準、価格・数量加重平均、供給元の地域横断集計、同一地方区分の産地シェア、95%/90%/99%カバー率感度を生成する。
 - Phase 5結果と年×品目の表IDを[調査記録](../../../data_preparation/inspections/fresh_produce_paper/phase5_results.md)へ記録し、Phase 6用に月次数量・価格・産地構成と主要産地切替判定を渡す。
-- `/featured/fresh-produce-relay/longitudinal` に年度選択・同月比較表・年間集中度表・月次HHI比較図・季節変化・供給元表を実装し、2024年ページからリンクした。2021年を破線で示し別区間と表示する。
+- `/featured/fresh_produce_relay#annual-comparison` に年度選択・同月比較表・年間集中度表・月次HHI比較図・季節変化・供給元表を実装し、2024年ページからリンクした。2021年を破線で示し別区間と表示する。
 - `npm run check` と `npm run build`、青果物データ公開スクリプトのdry-run（17ファイル、Phase 4/5両方）を実行した。Svelte autofixerと型・アクセシビリティ検査も通過。GCSへの公開はしていない。ローカルpreviewの起動は実行環境のlocalhost port制限で拒否されたため、ブラウザ上の操作確認と本番接続は未実施。
