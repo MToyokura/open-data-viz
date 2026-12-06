@@ -1,0 +1,54 @@
+{
+  "capturedAtUtc": "2026-12-06T00:50:56Z",
+  "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
+  "getMetaInfo": {
+    "endpoint": "https://api.e-stat.go.jp/rest/3.0/app/json/getMetaInfo",
+    "params": {
+      "explanationGetFlg": "Y",
+      "lang": "J",
+      "statsDataId": "0004036991"
+    },
+    "saved": "meta_info.json",
+    "sha256": "05be437179e46e798b7aa71f502978ade6803d0205bbf4c754b0cf74012f9aab"
+  },
+  "getStatsData": {
+    "countRequest": {
+      "params": {
+        "cntGetFlg": "Y",
+        "metaGetFlg": "N",
+        "statsDataId": "0004036991"
+      },
+      "saved": "stats_data_count.json",
+      "sha256": "ba8e74fdf6ccfd54a546eb15d312f77a0433fd4e2687b3573a3ba2fda0f76409"
+    },
+    "endpoint": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData",
+    "fullComparisonRequest": {
+      "params": {
+        "limit": 2000,
+        "metaGetFlg": "N",
+        "startPosition": 1,
+        "statsDataId": "0004036991"
+      },
+      "recordCount": 1647,
+      "retained": "not saved; compared in memory to official Excel"
+    },
+    "sampleRequest": {
+      "params": {
+        "limit": 20,
+        "metaGetFlg": "N",
+        "startPosition": 1,
+        "statsDataId": "0004036991"
+      },
+      "saved": "stats_data_start_1_limit_20.json",
+      "sha256": "b6cc5f522192246ff6a199cad1acfc31cb53d6880db962e08c98c6ee431e2032"
+    }
+  },
+  "officialFile": {
+    "comparison": "excel_comparison.json",
+    "saved": "official.xlsx",
+    "statInfId": "000040317588",
+    "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=0&statInfId=000040317588"
+  },
+  "sourceUrl": "https://www.e-stat.go.jp/dbview?sid=0004036991",
+  "tableId": "0004036991"
+}

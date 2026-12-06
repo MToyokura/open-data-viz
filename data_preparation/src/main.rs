@@ -14,6 +14,9 @@ fn main() {
     if modules::projects::vegetable_production_relay::cli::run(&args) {
         return;
     }
+    if modules::projects::fresh_produce_paper::inspection::run_inspection(&args) {
+        return;
+    }
     if modules::projects::workers_by_age_employment_type_education_sex::run(&args) {
         return;
     }
@@ -96,4 +99,5 @@ fn print_usage() {
     println!("CPI data: consumer-price-index [--transform-only].");
     println!("Workers API inspection: workers-by-age-inspect [--limit N] [--scan-all-values].");
     println!("Social security API inspection: social-security-budget-flow-inspect.");
+    println!("Fresh produce API inspection: fresh-produce-market-inspect-2024-sapporo.");
 }

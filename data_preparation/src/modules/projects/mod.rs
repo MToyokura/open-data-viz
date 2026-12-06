@@ -5,4 +5,5 @@ pub mod consumer_price_index;
 pub mod social_security_budget_flow;
 pub mod marine_fishery_catch;
 pub mod vegetable_production_relay;
+pub mod fresh_produce_paper;
 pub mod workers_by_age_employment_type_education_sex;

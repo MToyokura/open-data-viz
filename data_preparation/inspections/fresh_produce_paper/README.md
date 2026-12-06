@@ -12,9 +12,12 @@
 
 ## Phase 1 の現時点の成果物
 
-- [`catalog_2024.md`](catalog_2024.md): 産地別パイロット6品目と市場別代表表のカタログ。市場別はAPI応答未取得と明記。
+- [`catalog_2024.md`](catalog_2024.md): 産地別パイロット6品目、市場別代表表、果実の表候補を記録。
 - [`data_dictionary.md`](data_dictionary.md): 産地別の単位・分類・集計階層・特殊値と調査制度の初期メモ。
+- [`continuity.md`](continuity.md): 公開範囲・制度変更・分析期間候補と未完の年度照合。
 - [`phase2_handoff.md`](phase2_handoff.md): 採用・保留・除外判断およびPhase 2の取得・検証案。
+
+市場別API確認コマンド: `./scripts/prepare.sh run -- fresh-produce-market-inspect-2024-sapporo`（`data_preparation/` から実行。`ESTAT_APP_ID` 必須）。20件のAPI標本、metadata、公式Excel、全1,647セルの比較レポートを `runs/market-2024-sapporo-*/` に保存する。API全応答は保存せず、全件はメモリ内で照合する。
 
 2024年産地別の全50品目API/公式Excel照合は [`../vegetable_production_relay/README.md`](../vegetable_production_relay/README.md) と同ディレクトリの `product_inventory_2024_candidates.json` に既存の検証記録があるため、重複captureはせずそれらを参照する。
 
