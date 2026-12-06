@@ -1,0 +1,51 @@
+{
+  "capturedAtUtc": "2026-12-06T00:57:22Z",
+  "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
+  "officialWorkbookComparison": "not performed",
+  "survey": "青果物卸売市場調査",
+  "surveyYear": 2024,
+  "tables": [
+    {
+      "getMetaInfo": {
+        "saved": "origin_mikan/meta_info.json",
+        "sha256": "3002423590a87f995dce0e801dae2a13ad453c7afc2191eb45fe241a7aa8aba7"
+      },
+      "getStatsDataCount": {
+        "saved": "origin_mikan/stats_data_count.json",
+        "sha256": "04402bf19265313ea5cfd541d7dc4a1e859f89a4e137a9d543a349b89f596d94",
+        "totalNumber": 1300
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "origin_mikan/stats_data_start_1_limit_20.json",
+        "sha256": "930f3032e0ce995672a2c545e8970ea91165e3c096513c3d2fbd3d5538578b52"
+      },
+      "statsDataId": "0004044456"
+    },
+    {
+      "getMetaInfo": {
+        "saved": "market_yodobashi/meta_info.json",
+        "sha256": "86a497c4e5823962e301c023fc0843bc49f252e10775faaeeccd039f5b91c0c9"
+      },
+      "getStatsDataCount": {
+        "saved": "market_yodobashi/stats_data_count.json",
+        "sha256": "58d493aba91b834030d24b31b68670b35e54c3a44abf1e7d25e85ad0814e79cb",
+        "totalNumber": 1404
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "market_yodobashi/stats_data_start_1_limit_20.json",
+        "sha256": "fd10eabf29bcc018137ffaf3ba5bd4a7b51160650a83b4cabcc7d6613796bcc2"
+      },
+      "statsDataId": "0004037062"
+    }
+  ]
+}

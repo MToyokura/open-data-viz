@@ -1,0 +1,445 @@
+{
+  "GET_META_INFO": {
+    "METADATA_INF": {
+      "CLASS_INF": {
+        "CLASS_OBJ": [
+          {
+            "@id": "cat01",
+            "@name": "(G001-06-2-002)対象月",
+            "CLASS": [
+              {
+                "@code": "1001",
+                "@level": "1",
+                "@name": "計"
+              },
+              {
+                "@code": "1002",
+                "@level": "1",
+                "@name": "1"
+              },
+              {
+                "@code": "1003",
+                "@level": "1",
+                "@name": "2"
+              },
+              {
+                "@code": "1004",
+                "@level": "1",
+                "@name": "3"
+              },
+              {
+                "@code": "1005",
+                "@level": "1",
+                "@name": "4"
+              },
+              {
+                "@code": "1006",
+                "@level": "1",
+                "@name": "5"
+              },
+              {
+                "@code": "1007",
+                "@level": "1",
+                "@name": "6"
+              },
+              {
+                "@code": "1008",
+                "@level": "1",
+                "@name": "7"
+              },
+              {
+                "@code": "1009",
+                "@level": "1",
+                "@name": "8"
+              },
+              {
+                "@code": "1010",
+                "@level": "1",
+                "@name": "9"
+              },
+              {
+                "@code": "1011",
+                "@level": "1",
+                "@name": "10"
+              },
+              {
+                "@code": "1012",
+                "@level": "1",
+                "@name": "11"
+              },
+              {
+                "@code": "1013",
+                "@level": "1",
+                "@name": "12"
+              }
+            ]
+          },
+          {
+            "@id": "cat02",
+            "@name": "(G001-06-1-000)数量・価格",
+            "CLASS": [
+              {
+                "@code": "1001",
+                "@level": "1",
+                "@name": "数量",
+                "@unit": "t"
+              },
+              {
+                "@code": "1002",
+                "@level": "1",
+                "@name": "価格",
+                "@unit": "円/kg"
+              }
+            ]
+          },
+          {
+            "@id": "cat03",
+            "@name": "(G001-06-1-002)消費地域・産地",
+            "CLASS": [
+              {
+                "@code": "1001",
+                "@level": "1",
+                "@name": "札幌市_産地計"
+              },
+              {
+                "@code": "1002",
+                "@level": "2",
+                "@name": "札幌市_産地計_和歌山",
+                "@parentCode": "1001"
+              },
+              {
+                "@code": "1003",
+                "@level": "2",
+                "@name": "札幌市_産地計_佐賀",
+                "@parentCode": "1001"
+              },
+              {
+                "@code": "1004",
+                "@level": "2",
+                "@name": "札幌市_産地計_愛媛",
+                "@parentCode": "1001"
+              },
+              {
+                "@code": "1005",
+                "@level": "1",
+                "@name": "仙台市_産地計"
+              },
+              {
+                "@code": "1006",
+                "@level": "2",
+                "@name": "仙台市_産地計_長崎",
+                "@parentCode": "1005"
+              },
+              {
+                "@code": "1007",
+                "@level": "2",
+                "@name": "仙台市_産地計_熊本",
+                "@parentCode": "1005"
+              },
+              {
+                "@code": "1008",
+                "@level": "2",
+                "@name": "仙台市_産地計_静岡",
+                "@parentCode": "1005"
+              },
+              {
+                "@code": "1009",
+                "@level": "1",
+                "@name": "東京都_産地計"
+              },
+              {
+                "@code": "1010",
+                "@level": "2",
+                "@name": "東京都_産地計_愛媛",
+                "@parentCode": "1009"
+              },
+              {
+                "@code": "1011",
+                "@level": "2",
+                "@name": "東京都_産地計_静岡",
+                "@parentCode": "1009"
+              },
+              {
+                "@code": "1012",
+                "@level": "2",
+                "@name": "東京都_産地計_和歌山",
+                "@parentCode": "1009"
+              },
+              {
+                "@code": "1013",
+                "@level": "2",
+                "@name": "東京都_産地計_熊本",
+                "@parentCode": "1009"
+              },
+              {
+                "@code": "1014",
+                "@level": "2",
+                "@name": "東京都_産地計_長崎",
+                "@parentCode": "1009"
+              },
+              {
+                "@code": "1015",
+                "@level": "1",
+                "@name": "横浜市_産地計"
+              },
+              {
+                "@code": "1016",
+                "@level": "2",
+                "@name": "横浜市_産地計_静岡",
+                "@parentCode": "1015"
+              },
+              {
+                "@code": "1017",
+                "@level": "2",
+                "@name": "横浜市_産地計_愛媛",
+                "@parentCode": "1015"
+              },
+              {
+                "@code": "1018",
+                "@level": "2",
+                "@name": "横浜市_産地計_和歌山",
+                "@parentCode": "1015"
+              },
+              {
+                "@code": "1019",
+                "@level": "1",
+                "@name": "金沢市_産地計"
+              },
+              {
+                "@code": "1020",
+                "@level": "2",
+                "@name": "金沢市_産地計_長崎",
+                "@parentCode": "1019"
+              },
+              {
+                "@code": "1021",
+                "@level": "2",
+                "@name": "金沢市_産地計_福岡",
+                "@parentCode": "1019"
+              },
+              {
+                "@code": "1022",
+                "@level": "2",
+                "@name": "金沢市_産地計_佐賀",
+                "@parentCode": "1019"
+              },
+              {
+                "@code": "1023",
+                "@level": "1",
+                "@name": "名古屋市_産地計"
+              },
+              {
+                "@code": "1024",
+                "@level": "2",
+                "@name": "名古屋市_産地計_静岡",
+                "@parentCode": "1023"
+              },
+              {
+                "@code": "1025",
+                "@level": "2",
+                "@name": "名古屋市_産地計_和歌山",
+                "@parentCode": "1023"
+              },
+              {
+                "@code": "1026",
+                "@level": "2",
+                "@name": "名古屋市_産地計_愛知",
+                "@parentCode": "1023"
+              },
+              {
+                "@code": "1027",
+                "@level": "2",
+                "@name": "名古屋市_産地計_三重",
+                "@parentCode": "1023"
+              },
+              {
+                "@code": "1028",
+                "@level": "1",
+                "@name": "京都市_産地計"
+              },
+              {
+                "@code": "1029",
+                "@level": "2",
+                "@name": "京都市_産地計_和歌山",
+                "@parentCode": "1028"
+              },
+              {
+                "@code": "1030",
+                "@level": "1",
+                "@name": "大阪府_産地計"
+              },
+              {
+                "@code": "1031",
+                "@level": "2",
+                "@name": "大阪府_産地計_和歌山",
+                "@parentCode": "1030"
+              },
+              {
+                "@code": "1032",
+                "@level": "2",
+                "@name": "大阪府_産地計_佐賀",
+                "@parentCode": "1030"
+              },
+              {
+                "@code": "1033",
+                "@level": "2",
+                "@name": "大阪府_産地計_熊本",
+                "@parentCode": "1030"
+              },
+              {
+                "@code": "1034",
+                "@level": "1",
+                "@name": "神戸市_産地計"
+              },
+              {
+                "@code": "1035",
+                "@level": "2",
+                "@name": "神戸市_産地計_和歌山",
+                "@parentCode": "1034"
+              },
+              {
+                "@code": "1036",
+                "@level": "2",
+                "@name": "神戸市_産地計_熊本",
+                "@parentCode": "1034"
+              },
+              {
+                "@code": "1037",
+                "@level": "2",
+                "@name": "神戸市_産地計_愛媛",
+                "@parentCode": "1034"
+              },
+              {
+                "@code": "1038",
+                "@level": "1",
+                "@name": "広島市_産地計"
+              },
+              {
+                "@code": "1039",
+                "@level": "2",
+                "@name": "広島市_産地計_広島",
+                "@parentCode": "1038"
+              },
+              {
+                "@code": "1040",
+                "@level": "2",
+                "@name": "広島市_産地計_佐賀",
+                "@parentCode": "1038"
+              },
+              {
+                "@code": "1041",
+                "@level": "2",
+                "@name": "広島市_産地計_和歌山",
+                "@parentCode": "1038"
+              },
+              {
+                "@code": "1042",
+                "@level": "2",
+                "@name": "広島市_産地計_徳島",
+                "@parentCode": "1038"
+              },
+              {
+                "@code": "1043",
+                "@level": "1",
+                "@name": "北九州市_産地計"
+              },
+              {
+                "@code": "1044",
+                "@level": "2",
+                "@name": "北九州市_産地計_熊本",
+                "@parentCode": "1043"
+              },
+              {
+                "@code": "1045",
+                "@level": "2",
+                "@name": "北九州市_産地計_愛媛",
+                "@parentCode": "1043"
+              },
+              {
+                "@code": "1046",
+                "@level": "2",
+                "@name": "北九州市_産地計_福岡",
+                "@parentCode": "1043"
+              },
+              {
+                "@code": "1047",
+                "@level": "1",
+                "@name": "福岡市_産地計"
+              },
+              {
+                "@code": "1048",
+                "@level": "2",
+                "@name": "福岡市_産地計_佐賀",
+                "@parentCode": "1047"
+              },
+              {
+                "@code": "1049",
+                "@level": "2",
+                "@name": "福岡市_産地計_福岡",
+                "@parentCode": "1047"
+              },
+              {
+                "@code": "1050",
+                "@level": "2",
+                "@name": "福岡市_産地計_熊本",
+                "@parentCode": "1047"
+              }
+            ]
+          }
+        ]
+      },
+      "TABLE_INF": {
+        "@id": "0004044456",
+        "COLLECT_AREA": "該当なし",
+        "CYCLE": "年次",
+        "DESCRIPTION": "",
+        "GOV_ORG": {
+          "$": "農林水産省",
+          "@code": "00500"
+        },
+        "MAIN_CATEGORY": {
+          "$": "農林水産業",
+          "@code": "04"
+        },
+        "OPEN_DATE": "2026-03-31",
+        "OVERALL_TOTAL_NUMBER": 1300,
+        "SMALL_AREA": 0,
+        "STATISTICS_NAME": "青果物卸売市場調査 確報 令和６年青果物卸売市場調査（産地別）",
+        "STATISTICS_NAME_SPEC": {
+          "TABULATION_CATEGORY": "青果物卸売市場調査",
+          "TABULATION_SUB_CATEGORY1": "確報",
+          "TABULATION_SUB_CATEGORY2": "令和６年青果物卸売市場調査（産地別）"
+        },
+        "STAT_NAME": {
+          "$": "青果物卸売市場調査",
+          "@code": "00500226"
+        },
+        "SUB_CATEGORY": {
+          "$": "農業",
+          "@code": "01"
+        },
+        "SURVEY_DATE": "202401-202412",
+        "TITLE": {
+          "$": "果実の主要消費地域別・産地別の卸売数量及び卸売価格 みかん",
+          "@no": "2-1"
+        },
+        "TITLE_SPEC": {
+          "TABLE_CATEGORY": "果実の主要消費地域別・産地別の卸売数量及び卸売価格",
+          "TABLE_NAME": "みかん"
+        },
+        "UPDATED_DATE": "2026-04-16"
+      }
+    },
+    "PARAMETER": {
+      "DATA_FORMAT": "J",
+      "EXPLANATION_GET_FLG": "Y",
+      "LANG": "J",
+      "STATS_DATA_ID": "0004044456"
+    },
+    "RESULT": {
+      "DATE": "2026-12-06T09:57:21.968+09:00",
+      "ERROR_MSG": "正常に終了しました。",
+      "STATUS": 0
+    }
+  }
+}

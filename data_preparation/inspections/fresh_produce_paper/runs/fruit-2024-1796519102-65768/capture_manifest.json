@@ -1,0 +1,59 @@
+{
+  "capturedAtUtc": "2026-12-06T01:05:03Z",
+  "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
+  "officialWorkbookComparison": "performed for market_yodobashi; not performed for origin_mikan",
+  "survey": "青果物卸売市場調査",
+  "surveyYear": 2024,
+  "tables": [
+    {
+      "getMetaInfo": {
+        "saved": "origin_mikan/meta_info.json",
+        "sha256": "1d1972a1a6bb90a71ce9bd9a0d57a515da5f01ced21de957b6b3cdd6e00b79dd"
+      },
+      "getStatsDataCount": {
+        "saved": "origin_mikan/stats_data_count.json",
+        "sha256": "eafc0927f5a0213a45e7ba514962147592b89719f84b0a1601e3078c261ce084",
+        "totalNumber": 1300
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "origin_mikan/stats_data_start_1_limit_20.json",
+        "sha256": "f30450a52eb8e8e72d527811e367ed4697cc2651b760387ce07f101c16c1e6b3"
+      },
+      "officialWorkbookComparison": null,
+      "statsDataId": "0004044456"
+    },
+    {
+      "getMetaInfo": {
+        "saved": "market_yodobashi/meta_info.json",
+        "sha256": "8432eff2b35564046b48172095aa9a659fb5bf17ecd9684fd9813a2a936a901d"
+      },
+      "getStatsDataCount": {
+        "saved": "market_yodobashi/stats_data_count.json",
+        "sha256": "efcf66eaf8426135b4bc18f7c3b017b519aaa426d338202ab7b250138ea938ea",
+        "totalNumber": 1404
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "market_yodobashi/stats_data_start_1_limit_20.json",
+        "sha256": "3537d657bb24d405888ba357420b23c7aa3b0c5b98800610cada425f2529d66e"
+      },
+      "officialWorkbookComparison": {
+        "comparedCells": 1404,
+        "mismatchCount": 0,
+        "officialFileId": "000040317699",
+        "saved": "market_yodobashi/excel_comparison.json",
+        "status": "exact_match"
+      },
+      "statsDataId": "0004037062"
+    }
+  ]
+}

@@ -17,7 +17,7 @@
 - [`continuity.md`](continuity.md): 公開範囲・制度変更・分析期間候補と未完の年度照合。
 - [`phase2_handoff.md`](phase2_handoff.md): 採用・保留・除外判断およびPhase 2の取得・検証案。
 
-市場別API確認コマンド: `./scripts/prepare.sh run -- fresh-produce-market-inspect-2024-sapporo`（`data_preparation/` から実行。`ESTAT_APP_ID` 必須）。20件のAPI標本、metadata、公式Excel、全1,647セルの比較レポートを `runs/market-2024-sapporo-*/` に保存する。API全応答は保存せず、全件はメモリ内で照合する。
+市場別API確認コマンド: `./scripts/prepare.sh run -- fresh-produce-market-inspect-2024-sapporo`（`data_preparation/` から実行。`ESTAT_APP_ID` 必須）。20件のAPI標本、metadata、公式Excel、全1,647セルの比較レポートを `runs/market-2024-sapporo-*/` に保存する。果実代表表2件のmetadata、count、先頭20件のAPI標本は `./scripts/prepare.sh run -- fresh-produce-fruit-inspect-2024` で取得し、`runs/fruit-2024-*/` に保存する。淀橋市場果実表は全1,404セルを公式Excelと照合し不一致0。みかん産地別表の全件照合は未実施。API全応答は保存せず、全件はメモリ内で照合する。
 
 2024年産地別の全50品目API/公式Excel照合は [`../vegetable_production_relay/README.md`](../vegetable_production_relay/README.md) と同ディレクトリの `product_inventory_2024_candidates.json` に既存の検証記録があるため、重複captureはせずそれらを参照する。
 

@@ -99,5 +99,7 @@ fn print_usage() {
     println!("CPI data: consumer-price-index [--transform-only].");
     println!("Workers API inspection: workers-by-age-inspect [--limit N] [--scan-all-values].");
     println!("Social security API inspection: social-security-budget-flow-inspect.");
-    println!("Fresh produce API inspection: fresh-produce-market-inspect-2024-sapporo.");
+    println!(
+        "Fresh produce API inspections: fresh-produce-market-inspect-2024-sapporo, fresh-produce-fruit-inspect-2024."
+    );
 }

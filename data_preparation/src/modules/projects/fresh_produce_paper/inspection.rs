@@ -2,7 +2,7 @@
 
 use crate::modules::projects::vegetable_production_relay::xlsx;
 use reqwest::blocking::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -69,6 +69,13 @@ fn compare_official_workbook(
     metadata: &Value,
     observations: &Value,
     workbook_bytes: &[u8],
+    table_id: &str,
+    stat_inf_id: &str,
+    expected_item_count: usize,
+    expected_measure_count: usize,
+    expected_record_count: usize,
+    ordinal_column: &str,
+    first_measure_column: usize,
 ) -> Result<Value, Box<dyn Error>> {
     let observation_bytes = serde_json::to_vec(observations)?;
     let observation_sha256 = format!("{:x}", Sha256::digest(&observation_bytes));
@@ -95,7 +102,10 @@ fn compare_official_workbook(
     let ordinal_rows: BTreeMap<usize, usize> = cells
         .iter()
         .filter_map(|(address, value)| {
-            let row = address.strip_prefix('D')?.parse::<usize>().ok()?;
+            let row = address
+                .strip_prefix(ordinal_column)?
+                .parse::<usize>()
+                .ok()?;
             let ordinal = value.parse::<usize>().ok()?;
             Some((ordinal, row))
         })
@@ -114,7 +124,7 @@ fn compare_official_workbook(
         .map(|(index, item)| {
             (
                 item["@code"].as_str().unwrap_or_default().to_owned(),
-                index + 5,
+                index + first_measure_column,
             )
         })
         .collect();
@@ -187,19 +197,25 @@ fn compare_official_workbook(
             }
         }
     }
-    if item_classes.len() != 61 || measure_classes.len() != 27 || compared_cells != 1_647 {
+    if item_classes.len() != expected_item_count
+        || measure_classes.len() != expected_measure_count
+        || compared_cells != expected_record_count
+    {
         return Err(format!(
-            "unexpected API/workbook dimensions: items {}, measures {}, compared {}",
+            "unexpected API/workbook dimensions: items {} (expected {}), measures {} (expected {}), compared {} (expected {})",
             item_classes.len(),
+            expected_item_count,
             measure_classes.len(),
-            compared_cells
+            expected_measure_count,
+            compared_cells,
+            expected_record_count,
         )
         .into());
     }
     Ok(json!({
         "status": if mismatch_count == 0 { "exact_match" } else { "mismatch" },
-        "statsDataId": TABLE,
-        "statInfId": STAT_INF_ID,
+        "statsDataId": table_id,
+        "statInfId": stat_inf_id,
         "worksheetCount": sheet_count,
         "itemCategoryCount": item_classes.len(),
         "measureCategoryCount": measure_classes.len(),
@@ -272,7 +288,19 @@ pub fn run(app_id: &str) -> Result<(), Box<dyn Error>> {
         .send()?
         .error_for_status()?;
     let workbook_bytes = workbook_response.bytes()?;
-    let comparison = compare_official_workbook(&run_dir, &metadata, &full_data, &workbook_bytes)?;
+    let comparison = compare_official_workbook(
+        &run_dir,
+        &metadata,
+        &full_data,
+        &workbook_bytes,
+        TABLE,
+        STAT_INF_ID,
+        61,
+        27,
+        1_647,
+        "D",
+        5,
+    )?;
     fs::write(
         run_dir.join("excel_comparison.json"),
         serde_json::to_vec_pretty(&comparison)?,
@@ -312,7 +340,10 @@ pub fn run(app_id: &str) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn run_inspection(args: &[String]) -> bool {
-    if args.first().map(String::as_str) != Some("fresh-produce-market-inspect-2024-sapporo") {
+    let command = args.first().map(String::as_str);
+    if command != Some("fresh-produce-market-inspect-2024-sapporo")
+        && command != Some("fresh-produce-fruit-inspect-2024")
+    {
         return false;
     }
     let app_id = match crate::modules::estat_api::app_id::retrieve_estat_app_id() {
@@ -322,10 +353,170 @@ pub fn run_inspection(args: &[String]) -> bool {
             std::process::exit(1);
         }
     };
-    if let Err(error) = run(&app_id) {
+    let result = match command {
+        Some("fresh-produce-market-inspect-2024-sapporo") => run(&app_id),
+        Some("fresh-produce-fruit-inspect-2024") => run_fruit(&app_id),
+        _ => unreachable!(),
+    };
+    if let Err(error) = result {
         let detail = error.to_string().replace(&app_id, "[REDACTED]");
-        eprintln!("Fresh produce market inspection failed: {detail}");
+        eprintln!("Fresh produce API inspection failed: {detail}");
         std::process::exit(1);
     }
     true
+}
+
+fn capture_fruit_table(
+    client: &Client,
+    app_id: &str,
+    run_dir: &Path,
+    key: &str,
+    table_id: &str,
+    stat_inf_id: Option<&str>,
+) -> Result<Value, Box<dyn Error>> {
+    let table_dir = run_dir.join(key);
+    fs::create_dir_all(&table_dir)?;
+    let metadata = fetch(
+        client,
+        "getMetaInfo",
+        &[
+            ("statsDataId", table_id),
+            ("lang", "J"),
+            ("explanationGetFlg", "Y"),
+        ],
+        app_id,
+    )?;
+    let metadata_sha256 = save_json(&table_dir.join("meta_info.json"), metadata.clone())?;
+    let count = fetch(
+        client,
+        "getStatsData",
+        &[
+            ("statsDataId", table_id),
+            ("cntGetFlg", "Y"),
+            ("metaGetFlg", "N"),
+        ],
+        app_id,
+    )?;
+    let count_sha256 = save_json(&table_dir.join("stats_data_count.json"), count.clone())?;
+    let sample = fetch(
+        client,
+        "getStatsData",
+        &[
+            ("statsDataId", table_id),
+            ("startPosition", "1"),
+            ("limit", "20"),
+            ("metaGetFlg", "N"),
+        ],
+        app_id,
+    )?;
+    let sample_sha256 = save_json(&table_dir.join("stats_data_start_1_limit_20.json"), sample)?;
+    let total = count["GET_STATS_DATA"]["STATISTICAL_DATA"]["RESULT_INF"]["TOTAL_NUMBER"]
+        .as_u64()
+        .unwrap_or_default();
+    let comparison = if let Some(stat_inf_id) = stat_inf_id {
+        let (item_count, measure_count, expected_count) = match key {
+            "market_yodobashi" => (52, 27, 1_404),
+            _ => {
+                return Err(
+                    format!("no workbook comparison dimensions configured for {key}").into(),
+                );
+            }
+        };
+        let full_data = fetch(
+            client,
+            "getStatsData",
+            &[
+                ("statsDataId", table_id),
+                ("startPosition", "1"),
+                ("limit", "2000"),
+                ("metaGetFlg", "N"),
+            ],
+            app_id,
+        )?;
+        let workbook_response = client
+            .get("https://www.e-stat.go.jp/stat-search/file-download")
+            .query(&[("fileKind", "0"), ("statInfId", stat_inf_id)])
+            .send()?
+            .error_for_status()?;
+        let workbook_bytes = workbook_response.bytes()?;
+        let comparison = compare_official_workbook(
+            &table_dir,
+            &metadata,
+            &full_data,
+            &workbook_bytes,
+            table_id,
+            stat_inf_id,
+            item_count,
+            measure_count,
+            expected_count,
+            "F",
+            7,
+        )?;
+        fs::write(
+            table_dir.join("excel_comparison.json"),
+            serde_json::to_vec_pretty(&comparison)?,
+        )?;
+        if comparison["mismatchCount"].as_u64() != Some(0) {
+            return Err(format!("{key} API values do not exactly match the official Excel").into());
+        }
+        Some(comparison)
+    } else {
+        None
+    };
+    Ok(json!({
+        "statsDataId": table_id,
+        "getMetaInfo": {"saved": format!("{key}/meta_info.json"), "sha256": metadata_sha256},
+        "getStatsDataCount": {"saved": format!("{key}/stats_data_count.json"), "sha256": count_sha256, "totalNumber": total},
+        "getStatsDataSample": {"params": {"startPosition": 1, "limit": 20, "metaGetFlg": "N"}, "saved": format!("{key}/stats_data_start_1_limit_20.json"), "sha256": sample_sha256},
+        "officialWorkbookComparison": comparison.map(|value| json!({"saved": format!("{key}/excel_comparison.json"), "status": value["status"], "comparedCells": value["comparedCells"], "mismatchCount": value["mismatchCount"], "officialFileId": stat_inf_id}))
+    }))
+}
+
+fn run_fruit(app_id: &str) -> Result<(), Box<dyn Error>> {
+    if app_id.is_empty() {
+        return Err("application ID is required".into());
+    }
+    let captured_at = SystemTime::now().duration_since(UNIX_EPOCH)?;
+    let run_dir = Path::new(ROOT).join(format!(
+        "runs/fruit-2024-{}-{}",
+        captured_at.as_secs(),
+        std::process::id()
+    ));
+    fs::create_dir_all(&run_dir)?;
+    let client = Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(60))
+        .build()?;
+    let tables = [
+        ("origin_mikan", "0004044456", None),
+        ("market_yodobashi", "0004037062", Some("000040317699")),
+    ];
+    let mut results = Vec::new();
+    for (key, table_id, stat_inf_id) in tables {
+        results.push(capture_fruit_table(
+            &client,
+            app_id,
+            &run_dir,
+            key,
+            table_id,
+            stat_inf_id,
+        )?);
+    }
+    let manifest = json!({
+        "capturedAtUtc": std::process::Command::new("date").args(["-u", "+%Y-%m-%dT%H:%M:%SZ"]).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned()),
+        "survey": "青果物卸売市場調査",
+        "surveyYear": 2024,
+        "tables": results,
+        "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
+        "officialWorkbookComparison": "performed for market_yodobashi; not performed for origin_mikan"
+    });
+    fs::write(
+        run_dir.join("capture_manifest.json"),
+        serde_json::to_vec_pretty(&manifest)?,
+    )?;
+    println!(
+        "Saved fruit metadata and API samples to {}",
+        run_dir.display()
+    );
+    Ok(())
 }
