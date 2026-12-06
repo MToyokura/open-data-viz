@@ -8,6 +8,9 @@
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceBase>>} BaseData */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceOriginShares>>} OriginShares */
 
+  /** @type {{ itemRegionResults: { item: string, cells: [string, string, string, number, string][] }[] }} */
+  let { itemRegionResults } = $props();
+
   let data = $state.raw(/** @type {BaseData | null} */ (null));
   let origins = $state.raw(/** @type {OriginShares} */ ([]));
   let failed = $state(false);
@@ -21,6 +24,11 @@
       .sort((a, b) => a.month - b.month) ?? [],
   );
   const current = $derived(months.find((row) => row.month === month));
+  const annualSummary = $derived(
+    itemRegionResults
+      .find(({ item: label }) => label === current?.item_label)
+      ?.cells.find(([label]) => label === current?.region_label),
+  );
   const previous = $derived(months.find((row) => row.month === month - 1));
   const transition = $derived(
     data?.transitions.find(
@@ -109,6 +117,32 @@
       </label>
     </div>
 
+    {#if annualSummary}
+      <div class="details" aria-live="polite">
+        <h3>
+          {current?.item_label}・{current?.region_label}の年間集計（2024年）
+        </h3>
+        <dl>
+          <div>
+            <dt>月間HHIの平均</dt>
+            <dd>{annualSummary[1]}</dd>
+          </div>
+          <div>
+            <dt>年間HHI</dt>
+            <dd>{annualSummary[2]}</dd>
+          </div>
+          <div>
+            <dt>主要産地の切替</dt>
+            <dd>{annualSummary[3]}回</dd>
+          </div>
+          <div>
+            <dt>切替時の構成重複度（中央値）</dt>
+            <dd>{annualSummary[4]}</dd>
+          </div>
+        </dl>
+      </div>
+    {/if}
+
     <p class="chart-label" id="relay-month-chart">
       月別HHI（0〜1）。月を選ぶと産地別シェアが更新されます。
     </p>
@@ -131,6 +165,10 @@
     <div class="details" aria-live="polite">
       <h3>{current?.item_label}・{current?.region_label}の{month}月</h3>
       <dl>
+        <div>
+          <dt>当月のHHI</dt>
+          <dd>{current?.hhi?.toFixed(3) ?? "—"}</dd>
+        </div>
         <div>
           <dt>公表卸売数量</dt>
           <dd>

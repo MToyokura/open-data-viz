@@ -67,6 +67,7 @@
     ["ブロッコリー", 9, "5,219", 2, "9,996", "1.92"],
     ["レタス", 12, "16,750", 8, "29,207", "1.74"],
   ];
+  /** @type {{ item: string, cells: [string, string, string, number, string][] }[]} */
   const itemRegionResults = [
     {
       item: "だいこん",
@@ -382,7 +383,7 @@
   <p>
     首位が同じまま大きく組み替わる例も見られた。九州のはくさいの6月から7月は長野が首位を維持したが、シェアは40.2%から98.2%に上がり、構成重複度は0.408だった。公表数量は5,114トンから5,234トンと小幅な増加だった。首位の切替、構成全体の変化、総量の増減はそれぞれ別の側面を測る。
   </p>
-  <RelayExplorer />
+  <RelayExplorer {itemRegionResults} />
 </section>
 
 <section aria-labelledby="relay-seasonality">
