@@ -1,4 +1,6 @@
 <script>
+  import { resolve } from "$app/paths";
+  import { chapters } from "./chapters.js";
   import { onMount } from "svelte";
   import LoadState from "#lib/LoadState.svelte";
   import OriginMap from "./OriginMap.svelte";
@@ -187,6 +189,19 @@
     </p>
     <p class="scope-note"><a href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay/longitudinal`}>2021〜2024年の年度比較を見る →</a></p>
   </header>
+
+  <nav id="paper-toc" class="panel paper-toc" aria-labelledby="paper-toc-title">
+    <h2 id="paper-toc-title">論文の目次</h2>
+    <ol>
+      {#each chapters as chapter (chapter.id)}
+        <li>
+          <a href={resolve("/featured/fresh-produce-relay/chapters/[chapter]", { chapter: chapter.id })}>
+            {chapter.title}
+          </a>
+        </li>
+      {/each}
+    </ol>
+  </nav>
 
   {#if baseLoading}
     <LoadState
@@ -725,6 +740,18 @@
 </main>
 
 <style>
+  .paper-toc {
+    margin-bottom: 1.5rem;
+  }
+
+  .paper-toc h2 {
+    margin: 0;
+  }
+
+  .paper-toc li + li {
+    margin-top: 0.375rem;
+  }
+
   .paper {
     --ink: #24352d;
     --muted: #5b6b61;
