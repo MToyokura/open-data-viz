@@ -88,3 +88,19 @@ mise exec -- uv run --locked python phase6_stability.py
 - 市場規模と価格安定性は複数市場の同一定義・複数年データがまだ揃っていないため未推定です。必要な市場ID対応・同一品目の市場別系列はPhase 7へ引き継ぎます。
 
 Phase 6の結果と解釈上の制約は[Phase 6結果記録](../../inspections/fresh_produce_paper/phase6_results.md)を参照してください。
+
+## Phase 7 市場間比較・地域ペア産地重複
+
+Phase 5の地域別産地シェア・公表価格と、札幌・大田市場のだいこん月次価格・数量から市場比較出力を作ります。市場の保存済みAPI入力は `data_preparation/inspections/fresh_produce_paper/phase7_inputs/` にあり、分析コードはe-Statへ再接続せずに実行できます。
+
+```sh
+mise exec -- uv run --locked python phase5_longitudinal.py
+mise exec -- uv run --locked python phase6_stability.py
+mise exec -- uv run --locked python phase7_spatial_markets.py
+```
+
+API入力を更新する場合だけ、`ESTAT_APP_ID` を環境に設定し、`capture_phase7_market_inputs.py` を実行します。アプリケーションIDは保存しません。2022〜2024年の札幌・大田市場について、表ID、品目定義、月項目、単位、取得件数を検証してからJSONを保存します。
+
+出力は同じ `output/fresh_produce_paper/2024/longitudinal/` に追加します。`phase7_manifest.json` は入力と出力のSHA-256、表ID、分類、適格・除外件数、計算式、相関の標本数、保留理由を記録します。主なファイルは `phase7_market_monthly.json`（36 market-month行）、`phase7_market_comparisons.json`（36共通月）、`phase7_origin_overlap.json`（7,776品目・年月・地域ペア）です。研究ページ `/featured/longitudinal` は選択年・月と連動してこれらを表示します。
+
+3年・36価格は市場統合推定には短いため、単位根・共和分・誤差修正・先行遅行は推定しません。市場価格の相関や市場規模との比較は探索的な記述値として扱います。結果・台帳・Phase 8引継ぎは[Phase 7結果記録](../../inspections/fresh_produce_paper/phase7_results.md)を参照してください。

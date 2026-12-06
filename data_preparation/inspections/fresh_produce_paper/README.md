@@ -27,6 +27,7 @@
 - [`phase3_results.md`](phase3_results.md): 6品目の指標適格行数、計算例、価格分解の検証結果。
 - [`phase5_results.md`](phase5_results.md): 2021〜2024年6品目の期間判定、年度比較・季節基準、代表例と感度分析。
 - [`phase6_results.md`](phase6_results.md): 価格・数量変化、切替比較、価格分解、探索的パネル推定とPhase 7へのデータ引継ぎ。
+- [`phase7_results.md`](phase7_results.md): 札幌・大田市場の2022〜2024年比較、地域別産地重複度、Phase 8への引継ぎ。
 - [`phase3_handoff.md`](phase3_handoff.md): Phase 2の観測仕様とPhase 3の指標利用条件。
 - 分析コードは `data_preparation/analysis/fresh_produce_paper/` に置く。生成手順とPhase 4用JSON仕様は同ディレクトリのREADMEを参照する。
 

@@ -72,11 +72,14 @@ mise exec -- uv sync --locked
 mise exec -- uv run --locked python phase3_indicators.py
 mise exec -- uv run --locked python phase5_longitudinal.py
 mise exec -- uv run --locked python phase6_stability.py
+mise exec -- uv run --locked python phase7_spatial_markets.py
 cd ../../..
 ./data_preparation/scripts/publish.sh --only fresh_produce_paper --dry-run
 ```
 
-dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json` とPhase 5・6の `phase6_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
+API入力を更新する場合は、`ESTAT_APP_ID` を環境変数に設定した上で `mise exec -- uv run --locked python capture_phase7_market_inputs.py` を分析ディレクトリから先に実行します。保存済み入力からの再生成だけならAPIアクセスは不要です。
+
+dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json`、Phase 6の `phase6_*.json` とPhase 7の `phase7_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
 
 ```sh
 ./data_preparation/scripts/publish.sh --only fresh_produce_paper

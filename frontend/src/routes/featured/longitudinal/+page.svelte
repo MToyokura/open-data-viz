@@ -25,6 +25,7 @@
   let regionCode = $state("1001");
   let year = $state(2024);
   let month = $state(2);
+  let marketYear = $state(2024);
 
   const selectedItem = $derived(items.find((row) => row.code === itemCode));
   const selectedRegion = $derived(regions.find((row) => row.code === regionCode));
@@ -63,6 +64,26 @@
     const path = valid.map((row, index) => `${index ? "L" : "M"} ${42 + (row.month - 1) * (640 / 11)},${max === min ? 128 : 208 - (((row.published_quantity_t ?? min) - min) / (max - min)) * 160}`).join(" ");
     return { path, min, max };
   });
+  const phase7MarketRows = $derived((data?.phase7MarketMonthly ?? []).filter((row) => row.year === marketYear && row.item_code === "veg-01").sort((a, b) => a.month - b.month));
+  const phase7OriginPairs = $derived((data?.phase7OriginOverlap ?? []).filter((row) => row.year === year && row.month === month && row.item_code === itemCode).sort((a, b) => (b.overlap_coefficient ?? -1) - (a.overlap_coefficient ?? -1)));
+  const phase7Scatter = $derived.by(() => {
+    const valid = phase7OriginPairs.filter((row) => row.eligible && row.absolute_log_price_difference != null);
+    const max = Math.max(0, ...valid.map((row) => row.absolute_log_price_difference ?? 0));
+    return { max, points: valid.map((row) => ({ ...row, x: 42 + Math.min(1, Math.max(0, row.overlap_coefficient ?? 0)) * 640, y: max === 0 ? 128 : 208 - ((row.absolute_log_price_difference ?? 0) / max) * 160 })) };
+  });
+  const phase7MarketPriceRange = $derived.by(() => {
+    const values = phase7MarketRows.flatMap((row) => [row.price_yen_per_kg, row.ota_price_yen_per_kg].filter((value) => value != null));
+    return { min: values.length ? Math.min(...values) : 0, max: values.length ? Math.max(...values) : 0 };
+  });
+  /** @param {"price_yen_per_kg"|"ota_price_yen_per_kg"} field */
+  const marketPath = (field) => phase7MarketRows.filter((row) => row[field] != null).map((row, index) => {
+    const price = row[field] ?? 0;
+    const { min, max } = phase7MarketPriceRange;
+    const y = max === min ? 128 : 208 - ((price - min) / (max - min)) * 160;
+    return `${index ? "L" : "M"} ${42 + (row.month - 1) * (640 / 11)},${y}`;
+  }).join(" ");
+  const phase7SapporoPath = $derived(marketPath("price_yen_per_kg"));
+  const phase7OtaPath = $derived(marketPath("ota_price_yen_per_kg"));
 
   /** @param {number|null|undefined} value @param {number} [digits] */
   const number = (value, digits = 1) => value == null || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP", { maximumFractionDigits: digits });
@@ -97,7 +118,7 @@
 <main class="page" lang="ja">
   <a class="back" href={`${VITE_ROOT_PATH}/featured`}>← 2024年の産地リレーへ</a>
   <header>
-    <p class="eyebrow">青果物産地リレー研究 · Phase 5–6</p>
+    <p class="eyebrow">青果物産地リレー研究 · Phase 5–7</p>
     <h1>供給構造と年度変化</h1>
     <p class="intro">品目・消費地域・月を選び、月次の産地構成と年度間の違いを確認します。2021年は調査対象が異なるため独立した区間として表示し、季節基準と年度比較には2022〜2024年を使います。</p>
   </header>
@@ -236,10 +257,69 @@
       <p class="caption">数量は9つの重複しない主要消費地域について、月次数量を合算しています。地域内訳の重複集計を避けるため、親地域の値を使います。</p>
     </section>
 
-    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。特殊値は補完せず、正の数値数量だけを分母に使います。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6の件数・計算定義・入力／出力ハッシュはPhase 6 manifestに記録しています。結果は短期の記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
+    {#if data.phase7Manifest}
+    <section class="panel" aria-labelledby="phase7-market-title">
+      <div class="section-title"><div><p class="eyebrow">Phase 7 · 市場間比較</p><h2 id="phase7-market-title">卸売市場の月次価格</h2></div><label class="year-picker">市場比較年<select bind:value={marketYear}>{#each [2022, 2023, 2024] as value (value)}<option value={value}>{value}年</option>{/each}</select></label></div>
+      <figure class="chart">
+        <svg viewBox="0 0 720 250" role="img" aria-labelledby="market-chart-title market-chart-desc">
+          <title id="market-chart-title">札幌・大田市場の{marketYear}年だいこん価格</title>
+          <desc id="market-chart-desc">月別の公表卸売価格を同じ軸に示します。</desc>
+          {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}<line x1="42" x2="682" y1={208 - tick * 160} y2={208 - tick * 160} class="grid-line" /><text x="34" y={212 - tick * 160} text-anchor="end" class="axis-label">{number(phase7MarketPriceRange.min + (phase7MarketPriceRange.max - phase7MarketPriceRange.min) * tick, 0)}</text>{/each}
+          {#each Array.from({ length: 12 }, (_, i) => i + 1) as tick (tick)}<text x={42 + (tick - 1) * (640 / 11)} y="232" text-anchor="middle" class="axis-label">{tick}</text>{/each}
+          <path d={phase7SapporoPath} class="trend-line market-line" /><path d={phase7OtaPath} class="trend-line ota-line" />
+          {#each phase7MarketRows as row (row.month)}
+            {#if row.price_yen_per_kg != null}<circle cx={42 + (row.month - 1) * (640 / 11)} cy={phase7MarketPriceRange.max === phase7MarketPriceRange.min ? 128 : 208 - (((row.price_yen_per_kg - phase7MarketPriceRange.min) / (phase7MarketPriceRange.max - phase7MarketPriceRange.min)) * 160)} r="3.5" class="market-point"><title>札幌 {row.month}月: {number(row.price_yen_per_kg)}円/kg</title></circle>{/if}
+            {#if row.ota_price_yen_per_kg != null}<circle cx={42 + (row.month - 1) * (640 / 11)} cy={phase7MarketPriceRange.max === phase7MarketPriceRange.min ? 128 : 208 - (((row.ota_price_yen_per_kg - phase7MarketPriceRange.min) / (phase7MarketPriceRange.max - phase7MarketPriceRange.min)) * 160)} r="3.5" class="ota-point"><title>大田 {row.month}月: {number(row.ota_price_yen_per_kg)}円/kg</title></circle>{/if}
+          {/each}
+        </svg>
+        <div class="legend"><span class="market-legend">札幌市中央卸売市場</span><span class="ota-legend">東京都中央卸売市場 大田市場</span></div>
+        <figcaption>だいこん · {marketYear}年 · 共通軸 {number(phase7MarketPriceRange.min)}〜{number(phase7MarketPriceRange.max)} 円/kg</figcaption>
+      </figure>
+      <div class="metrics phase7-metrics">
+        <div><span>価格水準相関 · n=36</span><strong>{number(data.phase7Manifest.market_pair_methods.price_level_correlation, 3)}</strong></div>
+        <div><span>連続月ログ変化率相関 · n=35</span><strong>{number(data.phase7Manifest.market_pair_methods.log_return_correlation, 3)}</strong></div>
+        <div><span>前年同月ログ変化相関 · n=24</span><strong>{number(data.phase7Manifest.market_pair_methods.same_month_year_over_year_log_change_correlation, 3)}</strong></div>
+        <div><span>月平均除去後の対数価格相関 · n=36</span><strong>{number(data.phase7Manifest.market_pair_methods.month_demeaned_log_price_correlation, 3)}</strong></div>
+      </div>
+      <div class="table-wrap"><table><caption>{marketYear}年の札幌−大田市場の同月比較。表ID <a href={`https://www.e-stat.go.jp/dbview?sid=${phase7MarketRows[0]?.table_id}`} target="_blank" rel="noreferrer">{phase7MarketRows[0]?.table_id}</a> / <a href={`https://www.e-stat.go.jp/dbview?sid=${phase7MarketRows[0]?.ota_table_id}`} target="_blank" rel="noreferrer">{phase7MarketRows[0]?.ota_table_id}</a></caption><thead><tr><th scope="col">月</th><th scope="col">札幌価格</th><th scope="col">大田価格</th><th scope="col">価格差</th><th scope="col">絶対対数差</th><th scope="col">数量 札幌／大田 (t)</th></tr></thead><tbody>{#each phase7MarketRows as row (row.month)}<tr><th scope="row">{row.month}月</th><td>{number(row.price_yen_per_kg, 0)}円/kg</td><td>{number(row.ota_price_yen_per_kg, 0)}円/kg</td><td>{number(row.price_difference_a_minus_b_yen_per_kg, 0)}円/kg</td><td>{number(row.absolute_log_price_difference, 3)}</td><td>{number(row.quantity_t, 0)} / {number(row.ota_quantity_t, 0)}</td></tr>{/each}</tbody></table></div>
+      <p class="notice">両市場の年次表は共通月12か月、数量t・価格円/kg、だいこんコード1002がそろいます。2022年は品目階層名が「根菜類_だいこん」、2023〜2024年は「野菜計_根菜類_だいこん」と表記されるため、品目コードと名称で対応付けました。札幌2024以外のAPI表は公式Excelとの全セル照合をしていません。</p>
+      <p class="caption">探索的相関は記述値です。2022〜2024年の3年・36価格では季節調整や構造変化を十分に検証できず、単位根・和分次数、先行遅行、共和分・誤差修正の推定は行っていません。価格相関は共通季節性や共通供給ショックを含み得ます。</p>
+      <p class="caption">市場規模（各年の月次数量合計）: 札幌 {Object.entries(data.phase7Manifest.market_size_stability.results.sapporo_quantity_by_year_t).map(([y, value]) => `${y}年 ${number(value, 0)}t`).join(" · ")}。大田 {Object.entries(data.phase7Manifest.market_size_stability.results.ota_quantity_by_year_t).map(([y, value]) => `${y}年 ${number(value, 0)}t`).join(" · ")}。平均絶対月次ログ変化率は札幌 {number(data.phase7Manifest.market_size_stability.results.sapporo_mean_absolute_monthly_log_return, 3)}、大田 {number(data.phase7Manifest.market_size_stability.results.ota_mean_absolute_monthly_log_return, 3)}。2市場の事例比較として示し、市場規模と価格安定性の一般関係とは解釈しません。</p>
+      <p class="caption">市場別系列と消費地域別の産地・価格は集計範囲の対応が確認できないため、地域の散布図には市場別価格を結び付けていません。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="phase7-overlap-title">
+      <p class="eyebrow">Phase 7 · {year}年{month}月 · {selectedItem?.label}</p><h2 id="phase7-overlap-title">消費地域ペアの共通産地と価格差</h2>
+      {#if year === 2021}
+        <p class="notice">産地調査の対象範囲が異なるため、地域ペアの主分析は2022〜2024年です。2021年はこの比較から除外しています。</p>
+      {:else}
+      <p class="caption">重複度は各産地について2地域のシェアの小さい方を合計します。価格差は表のA地域−B地域（円/kg）、散布図は絶対対数価格差です。</p>
+      <figure class="chart overlap-chart">
+        <svg viewBox="0 0 720 250" role="img" aria-labelledby="overlap-chart-title overlap-chart-desc">
+          <title id="overlap-chart-title">産地重複度と絶対対数価格差</title>
+          <desc id="overlap-chart-desc">各点は選択した品目・年月の消費地域ペアを表します。横軸は産地シェア重複度、縦軸は公表価格の絶対対数差です。</desc>
+          {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}<line x1="42" x2="682" y1={208 - tick * 160} y2={208 - tick * 160} class="grid-line" /><text x="34" y={212 - tick * 160} text-anchor="end" class="axis-label">{number(phase7Scatter.max * tick, 3)}</text><text x={42 + tick * 640} y="232" text-anchor="middle" class="axis-label">{number(tick, 2)}</text>{/each}
+          {#each phase7Scatter.points as row (`${row.region_a_code}-${row.region_b_code}`)}<circle cx={row.x} cy={row.y} r="4" class="overlap-point"><title>{row.region_a_label}–{row.region_b_label}: 重複度 {number(row.overlap_coefficient, 3)}、絶対対数価格差 {number(row.absolute_log_price_difference, 3)}</title></circle>{/each}
+        </svg>
+        <figcaption>対象36地域ペア · 重複度と価格差の両方を計算できるペア {phase7Scatter.points.length}</figcaption>
+      </figure>
+      <div class="table-wrap"><table><caption>{year}年{month}月の地域別比較（産地重複度の高い順）</caption><thead><tr><th scope="col">地域A</th><th scope="col">地域B</th><th scope="col">産地重複度</th><th scope="col">カバー率 A/B</th><th scope="col">価格 A/B (円/kg)</th><th scope="col">価格差 A−B</th><th scope="col">主な共通産地</th></tr></thead><tbody>
+        {#each phase7OriginPairs as row (`${row.region_a_code}-${row.region_b_code}`)}<tr><th scope="row">{row.region_a_label}</th><td>{row.region_b_label}</td><td>{number(row.overlap_coefficient, 3)}</td><td>{number(row.coverage_a_percent, 1)}% / {number(row.coverage_b_percent, 1)}%</td><td>{number(row.price_a_yen_per_kg, 0)} / {number(row.price_b_yen_per_kg, 0)}</td><td>{number(row.price_difference_a_minus_b_yen_per_kg, 0)}</td><td>{row.common_origins.slice(0, 3).map((origin) => origin.origin_label).join("・") || "—"}</td></tr>{/each}
+      </tbody></table></div>
+      <p class="caption">対象はPhase 5の2022〜2024年比較区間。産地シェアは正の数値として表示された都道府県数量の合計に対する比率です。公表数量はカバー率の計算に使い、両地域のカバー率が95%以上の行だけを重複度に採用します。地域別公表価格との並置は記述比較で、因果関係や市場間流通を示しません。</p>
+      <p class="caption">統合・先行遅行の推定は保留: {data.phase7Manifest.integration_assessment.needed}</p>
+      {/if}
+    </section>
+    {:else}
+    <section class="panel notes" aria-labelledby="phase7-pending-title"><p class="eyebrow">Phase 7 · 公開データ待ち</p><h2 id="phase7-pending-title">市場・地域ペア比較</h2><p>Phase 5・6の比較ページは表示しています。Phase 7の分析JSONがまだ読み込めないため、新しい比較図表を表示できません。</p><p class="caption">{data.phase7Error || "Phase 7 JSONをlongitudinalの公開先へ追加してください。"} Phase 7結果記録と再生成・公開コマンドはリポジトリのdata_preparation/inspections/fresh_produce_paper/phase7_results.mdに記録しています。</p></section>
+    {/if}
+
+    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。特殊値は補完せず、正の数値数量だけを分母に使います。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6・7の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
   {/if}
 </main>
 
 <style>
   .page{max-width:1120px;margin:0 auto;padding:2rem 1.25rem 5rem;color:#17241f}.back{display:inline-block;color:#17684a;font-weight:700;margin-bottom:2rem}header{max-width:800px;margin-bottom:2rem}.eyebrow{margin:0 0 .45rem;color:#28785a;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:.3rem 0 1rem}.intro{font-size:1.08rem;line-height:1.7;color:#40534a}.panel{background:#fff;border:1px solid #dce5de;border-radius:18px;padding:1.25rem;margin:1rem 0;box-shadow:0 8px 28px #173b2610}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.controls label{display:grid;gap:.45rem;font-weight:700}.controls select{width:100%;border:1px solid #b8c8bd;border-radius:9px;padding:.7rem;background:#fff;color:#17241f;font:inherit}.section-title{display:flex;justify-content:space-between;gap:1rem;align-items:center}.panel h2{margin:.2rem 0 1rem;font-size:1.4rem}.regime{white-space:nowrap;border-radius:999px;background:#e8f4ec;color:#226344;padding:.45rem .75rem;font-size:.8rem;font-weight:700}.regime.separate{background:#fff1dc;color:#875315}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.metrics div{display:grid;gap:.35rem;background:#f4f8f4;border-radius:12px;padding:1rem}.metrics span{font-size:.83rem;color:#55685e}.metrics strong{font-size:1.2rem}.caption{font-size:.86rem;line-height:1.6;color:#586a60;margin:.9rem 0 0}.notice{padding:.75rem;background:#fff1dc;border-radius:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}caption{text-align:left;color:#607169;padding:0 0 .55rem}th,td{padding:.65rem .55rem;border-bottom:1px solid #e2e9e3;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:.78rem;color:#52665a;background:#f5f8f5}tbody th{font-weight:700}.separate-row{background:#fffaf1}.chart{margin:1rem 0 1.5rem}.chart svg{width:100%;height:auto;max-height:270px;overflow:visible}.grid-line{stroke:#dce5de;stroke-width:1}.axis-label{fill:#52665a;font-size:12px}.series-line{fill:none;stroke-width:2.5}.series-point{stroke:#fff;stroke-width:1}.year-2021{stroke:#bd782e;color:#bd782e}.year-2022{stroke:#2c7a5a;color:#2c7a5a}.year-2023{stroke:#3b77a3;color:#3b77a3}.year-2024{stroke:#8758a8;color:#8758a8}.series-point.year-2021{fill:#bd782e}.series-point.year-2022{fill:#2c7a5a}.series-point.year-2023{fill:#3b77a3}.series-point.year-2024{fill:#8758a8}.separate-line{stroke-dasharray:7 5}.chart figcaption{font-size:.85rem;color:#586a60}.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.6rem}.legend span{display:flex;align-items:center;gap:.4rem;font-size:.82rem}.legend i{width:18px;border-top:3px solid currentColor}.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.trend{margin:0 0 1rem;background:#f8faf8;padding:.8rem;border-radius:12px}.trend h3{margin:.2rem 0;font-size:1rem}.trend svg{width:100%;height:auto}.trend-line{fill:none;stroke-width:3}.price-line{stroke:#ad6234}.quantity-line{stroke:#2c7a5a}.price-point{fill:#ad6234}.quantity-point{fill:#2c7a5a}.trend figcaption{font-size:.8rem;color:#586a60}.notes li{line-height:1.7;margin:.45rem 0}.notes a{color:#17684a;font-weight:700}@media(max-width:700px){.page{padding:1.25rem .85rem 3rem}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.panel{padding:1rem;border-radius:14px}table{font-size:.82rem}}
+  .market-line{stroke:#a45d36}.market-point{fill:#a45d36}.overlap-point{fill:#246e9a;stroke:#fff;stroke-width:1.5}
+  .ota-line{stroke:#287596;stroke-dasharray:7 4}.ota-point{fill:#287596}.market-legend{color:#a45d36}.ota-legend{color:#287596}.market-legend:before,.ota-legend:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor}.year-picker{display:grid;gap:.35rem;font-size:.9rem;font-weight:700}.year-picker select{border:1px solid #b8c8bd;border-radius:9px;padding:.55rem;background:#fff;color:#17241f;font:inherit}
 </style>

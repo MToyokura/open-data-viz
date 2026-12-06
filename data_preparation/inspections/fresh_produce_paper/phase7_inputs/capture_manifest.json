@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-06",
+  "source": "e-Stat REST API v3 JSON",
+  "endpoint_base": "https://api.e-stat.go.jp/rest/3.0/app/json/",
+  "request_parameters": "getMetaInfo: statsDataId, lang=J, explanationGetFlg=Y; getStatsData: statsDataId, startPosition=1, limit=50000, metaGetFlg=N, cntGetFlg=N, annotationGetFlg=Y",
+  "application_id_saved": false,
+  "tables": [
+    {
+      "market_year_key": "sapporo_2022",
+      "table_id": "0002121892",
+      "observation_count": 1647,
+      "metadata_sha256": "ea64073c5fa5941e00d89089788911ac4c4df4311ff43891882fc596982d4592",
+      "observations_sha256": "55e2a88f5642dd87b477e2e812e5ce40e88b8bfba59fba6adba9eb771d9fdf81"
+    },
+    {
+      "market_year_key": "ota_2022",
+      "table_id": "0002121901",
+      "observation_count": 1647,
+      "metadata_sha256": "4a669bbeb3c69900916559da918313f63b09b5b959a8d75bf541339ca9bf027e",
+      "observations_sha256": "63b69a83c048fce725a119812472b30ab90bf0e1581afdcf808743dd83f0c703"
+    },
+    {
+      "market_year_key": "sapporo_2023",
+      "table_id": "0002112446",
+      "observation_count": 1647,
+      "metadata_sha256": "a32378faf81645d06a5b727279e10cd5b40d07fc481e9e0b5abcec8e5b9ddcc9",
+      "observations_sha256": "76ad5e801114ab9f57dcc33a07b5797fc690876efaf1d30794f066e1766fa8c2"
+    },
+    {
+      "market_year_key": "ota_2023",
+      "table_id": "0002112455",
+      "observation_count": 1647,
+      "metadata_sha256": "62f6a49687ab1cefd577cfc98edb9e9cbc7dc895af058a0c8ea98afebd2772f5",
+      "observations_sha256": "2730676f1f8e6a6688cfb2d5bff77742a7f98cb1587e51c6bcc4aa9a87b44576"
+    },
+    {
+      "market_year_key": "ota_2024",
+      "table_id": "0004037000",
+      "observation_count": 1647,
+      "metadata_sha256": "e90d5042c41722191a3be3a690b9cdeb6aa1b9c255ec74be5f73f71b0f73eac3",
+      "observations_sha256": "8b68ca1886689f9c1eb6d0cd8785550d813e4b4cb88213e92ec744889b44101b"
+    }
+  ]
+}
