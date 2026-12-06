@@ -4,10 +4,10 @@
   import {
     createOkinawaInsetGeojson,
     prefectureKey,
-  } from "../vegetable_production_relay/utils/relayMap.js";
+  } from "../../vegetable_production_relay/utils/relayMap.js";
 
   /** @typedef {{origin_label: string, share: number}} OriginShare */
-  /** @typedef {import("../vegetable_production_relay/constants/types.js").GeoCollection} GeoCollection */
+  /** @typedef {import("../../vegetable_production_relay/constants/types.js").GeoCollection} GeoCollection */
 
   /** @type {{shares: OriginShare[]}} */
   let { shares } = $props();

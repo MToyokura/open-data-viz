@@ -72,4 +72,4 @@ mise exec -- uv run --locked python phase7_spatial_markets.py
 
 ## 研究ページ・公開状態
 
-`/featured/longitudinal` に3年の市場価格推移と月次価格・数量差、年・月選択可能な36地域ペアの産地重複度・地域価格差を追加した。公開JSONの件数はPhase 7 manifestとローダーで照合する。`./data_preparation/scripts/publish.sh --only fresh_produce_paper --dry-run` は27ファイルを収集し、Phase 7 JSON 4種類を含むことを確認した。GCSへのアップロードと本番URLでの操作確認は未実施。
+`/featured/fresh-produce-relay/longitudinal` に3年の市場価格推移と月次価格・数量差、年・月選択可能な36地域ペアの産地重複度・地域価格差を追加した。公開JSONの件数はPhase 7 manifestとローダーで照合する。`./data_preparation/scripts/publish.sh --only fresh_produce_paper --dry-run` は27ファイルを収集し、Phase 7 JSON 4種類を含むことを確認した。GCSへのアップロードと本番URLでの操作確認は未実施。

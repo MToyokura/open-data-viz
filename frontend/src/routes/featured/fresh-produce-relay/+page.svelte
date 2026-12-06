@@ -185,7 +185,7 @@
     <p class="scope-note">
       対象は青果物卸売市場調査の産地別データから整えた野菜6品目、2024年、12の消費地域です。ここで示すのは卸売流通の記述で、生産量や小売購入量を表すものではありません。
     </p>
-    <p class="scope-note"><a href={`${VITE_ROOT_PATH}/featured/longitudinal`}>2021〜2024年の年度比較を見る →</a></p>
+    <p class="scope-note"><a href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay/longitudinal`}>2021〜2024年の年度比較を見る →</a></p>
   </header>
 
   {#if baseLoading}

@@ -170,7 +170,7 @@
 </svelte:head>
 
 <main class="page" lang="ja">
-  <a class="back" href={`${VITE_ROOT_PATH}/featured`}>← 2024年の産地リレーへ</a>
+  <a class="back" href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay`}>← 2024年の産地リレーへ</a>
   <header>
     <p class="eyebrow">青果物産地リレー研究 · Phase 5–8</p>
     <h1>供給構造と年度変化</h1>
@@ -441,7 +441,7 @@
       {/if}
     </section>
 
-    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。Phase 8では `0` と `-` を表示数量集計で0とし、`…` と欠測を比較集合から外します。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6〜8の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
+    <section class="panel notes"><h2>データと比較条件</h2><ul><li>対象は野菜6品目。表示する消費地域は重複しない9つの主要地域です。</li><li>2021年の産地別調査対象は2022年に変更されました。2021年は単年記述にとどめ、2022〜2024年の主分析から除外します。</li><li>産地・数量・価格は卸売流通の表示値です。生産量や小売購入量を表しません。Phase 8では `0` と `-` を表示数量集計で0とし、`…` と欠測を比較集合から外します。</li><li>表示条件: 数量カバー率95%以上。{#each data.manifest.threshold_sensitivity.filter((row) => row.year === year) as row (row.coverage_threshold_percent)}{row.coverage_threshold_percent}%で{row.eligible_monthly_rows}/{row.total_monthly_rows}行適格。 {/each}</li><li>Phase 6〜8の計算定義、入力／出力ハッシュ、採用件数・保留理由は各manifestに記録しています。結果は記述比較で、因果効果を推定するものではありません。</li></ul><p><a href={`${VITE_ROOT_PATH}/featured/fresh-produce-relay`}>2024年単年の産地構成・価格分解に戻る</a></p></section>
   {/if}
 </main>
 

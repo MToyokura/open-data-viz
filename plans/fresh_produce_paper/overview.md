@@ -2246,7 +2246,7 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
 │   ├── 主要研究成果
 │   └── 代表的なインタラクティブ図表
 │
-├── 研究論文（`frontend/src/routes/featured/` に独立した専用ページ群を新設）
+├── 研究論文（`frontend/src/routes/featured/fresh-produce-relay/` に独立した専用ページ群を新設）
 │   ├── 第1章　序論
 │   ├── 第2章　先行研究と理論的枠組み
 │   ├── 第3章　データおよび分析方法
@@ -2362,14 +2362,14 @@ open_data_viz/
 │   └── output/                      # 加工・分析用データ（JSON等、生成物）
 │       └── ...
 ├── frontend/
-│   ├── src/routes/featured/         # 独立した研究論文本文の専用ページ群（新設）
+│   ├── src/routes/featured/fresh-produce-relay/         # 独立した研究論文本文の専用ページ群（新設）
 │   ├── src/lib/                     # 既存の共通部品・チャート等
 │   └── static/                      # 静的アセット
 ├── .github/workflows/deploy-sveltekit.yml
 └── plans/fresh_produce_paper.md
 ```
 
-ここに示す構成には新設予定の `frontend/src/routes/featured/` を含む。研究論文本体はこの独立したルートに配置する。既存のデータ取得・前処理は `data_preparation/` の Rust 実装を利用する。Python分析は計画上の予定だが、配置先は未定とする。
+ここに示す構成には新設予定の `frontend/src/routes/featured/fresh-produce-relay/` を含む。研究論文本体はこの独立したルートに配置する。既存のデータ取得・前処理は `data_preparation/` の Rust 実装を利用する。Python分析は計画上の予定だが、配置先は未定とする。
 
 研究データ、分析コード、分析結果、公開ウェブサイトを明確に分ける。分析Notebookは探索および研究記録に利用し、主要な指標計算・分析処理は再実行可能なコードとして実装する。分析コードの配置先や環境定義の方法は、実装段階で決定する。
 
@@ -2815,7 +2815,7 @@ O=1-R
 
 研究成果は学術誌への投稿を前提とせず、独立した在野研究としてウェブサイト上に公開する。
 
-データ取得・前処理には既存のRust実装を利用する。統計分析・計量経済学的分析にはPythonを使う計画だが、分析コードの配置先は未定であり、現状のinspection（調査記録・サンプル・実験）とは区別する。研究成果の公開には既存のSvelteKit / Svelte 5アプリを利用し、サイト本体はGitHub Pagesで配信する。ブラウザー表示に必要な生成データはGoogle Cloud Storage等の外部ストレージへ別途公開し、フロントエンドから `VITE_STORAGE_BASE_URL` を通じて読み込む。サイトとデータの公開は別の手順とする。論文本体は `frontend/src/routes/featured/` に独立した専用ルートとして実装する。
+データ取得・前処理には既存のRust実装を利用する。統計分析・計量経済学的分析にはPythonを使う計画だが、分析コードの配置先は未定であり、現状のinspection（調査記録・サンプル・実験）とは区別する。研究成果の公開には既存のSvelteKit / Svelte 5アプリを利用し、サイト本体はGitHub Pagesで配信する。ブラウザー表示に必要な生成データはGoogle Cloud Storage等の外部ストレージへ別途公開し、フロントエンドから `VITE_STORAGE_BASE_URL` を通じて読み込む。サイトとデータの公開は別の手順とする。論文本体は `frontend/src/routes/featured/fresh-produce-relay/` に独立した専用ルートとして実装する。
 
 ウェブサイトには研究論文本文に加え、産地リレー・エクスプローラー、供給ネットワーク、価格分析、供給レジリエンス分析等のインタラクティブなデータ探索環境を設ける。
 
