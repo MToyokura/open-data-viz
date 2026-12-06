@@ -6,7 +6,7 @@
 
 - 完了フェーズ: 9 / 10（Phase 0–8。Phase 8は実装・再生成・静的チェック済み）
 - 作業対象: Phase 9（論文の統合と公開版の仕上げ）
-- 次の作業: Phase 9でPhase 0〜8の結果記録と図表を統合し、論文構成、出典・定義・制約を照合する
+- 次の作業: [Phase 9.1](phases/phase-09.md#91-論文の構成と採用結果を確定する)で章構成を決め、各章の主張・図表と既存の分析結果の対応表を作る
 - 未解決事項: 2021年は2022年の調査対象変更前の別区間。2022〜2024年は3年の短期比較で、長期傾向を結論しない。2025年市場APIデータの取得可能性は未確認。ブラウザ操作とGCS本番接続は未確認。全市場分析を選ぶ場合の市場台帳、2016年以前を含める場合の2015/2016比較は対象拡大時に実施。詳細は [Phase 7結果](../../data_preparation/inspections/fresh_produce_paper/phase7_results.md)、[Phase 5結果](../../data_preparation/inspections/fresh_produce_paper/phase5_results.md)。
 
 状態の根拠は各 Phase ファイルに記録し、この表と進捗欄はその要約として同期します。更新の手順は[フェーズ間の進め方](phases/workflow.md)を参照してください。
