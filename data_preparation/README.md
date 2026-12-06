@@ -138,13 +138,26 @@ clone 後、ネット接続と e-Stat のアプリケーション ID を用意�
 
 出力は `output/fresh_produce_paper/2024/vegetable_origin/`、追試manifestは `inspections/fresh_produce_paper/runs/phase2-2024-origin-*/` に保存します。各品目の検証表は月別×消費地域別で、公表数量と都道府県表示値の差・カバー率、数量と価格がそろう産地だけの加重平均価格・採用数量比、特殊値件数を示します。年計は原観測表に保持し、月次検証表には混ぜません。
 
-札幌市場の野菜表、みかんの産地別表、淀橋市場の果実表の全観測値をAPIから再取得し、Phase 1で保存した公式Excelと全セル再照合するには次を実行します。API応答、メタデータ、比較結果、出力のハッシュを inspections に、分類情報を保った観測表を output に保存します。e-Statへの接続と `.env` の `ESTAT_APP_ID` が必要です。
+札幌市場の野菜表、みかんの産地別表、淀橋市場の果実表の全観測値をAPIから新規取得するには次を実行します。API応答とメタデータを保存し、取得後に観測表と検証表を生成します。Excel照合は既定では行わず、必要な場合に `--compare-excel` を付けて実行します。e-Statへの接続と `.env` の `ESTAT_APP_ID` が必要です。
 
 ```sh
 ./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024
 ```
 
-この再照合では、Phase 1時点で全件取得がメモリ内比較のみで、全API応答を保存していなかったため、公式Excelをローカルで再利用します。みかんの産地別検証表では、消費地域・月ごとに掲載上位産地の数量を公表計と比べ、掲載範囲のカバー率を出します。産地区分は固定パネルではないため、全産地の集中度指標には直接用いません。
+保存済みAPI応答から、ネット接続・アプリケーションIDなしで観測表と検証表を再生成する場合は取得runを指定します。必要な場合だけ同時にExcel照合を指定できます。
+
+```sh
+./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024 --from-run inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587
+./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024 --from-run inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587 --compare-excel
+```
+
+取得時にExcel照合も行う場合は `--compare-excel` を使います。
+
+```sh
+./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024 --compare-excel
+```
+
+再生成では保存済みmanifestの入力ハッシュ、表ID、API応答ステータス、件数を検証します。みかんの産地別検証表では、消費地域・月ごとに掲載上位産地の数量を公表計と比べ、掲載範囲のカバー率を出します。産地区分は固定パネルではないため、全産地の集中度指標には直接用いません。みかん価格行の `…` は数量4t以下による価格非掲載の状態として保持します。
 
 取得済みの検証済みcaptureは再利用します。配信用データは実行ごとに原本とmappingから再生成されます。生成に失敗した場合は出力が不完全な状態になり得るため、原因を修正して再実行してください。
 

@@ -42,11 +42,19 @@ cd data_preparation
 
 ## 市場別・果実代表表とみかん
 
-次のAPI-first取得コマンドを実行した。APIの全件応答がPhase 1では保存されておらず、API値はメモリ内でのみ公式Excelと照合されていたため、Phase 1のローカル公式Excelを再利用し、新規取得した全件をセル単位で再照合した。Excelファイルを再ダウンロードしてはいない。
+当初、Phase 1時点で全件取得がメモリ内比較のみで、API全件応答を保存していなかったため、新規API取得時にPhase 1のローカル公式Excelを再利用して全件をセル単位で再照合した。Excelファイルを再ダウンロードしてはいない。この実績captureを保存し、以後はAPI応答を必須入力としてオフライン再生成できるようにした。Excel照合は必要に応じて明示指定する方式へ変更した。
 
 ```sh
 ./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024
 ```
+
+保存済みcaptureからのオフライン再生成:
+
+```sh
+./scripts/prepare.sh run -- fresh-produce-phase2-representative-tables-2024 --from-run inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587
+```
+
+上記を実行し、3表のAPI応答とmetadataのSHA-256、表ID、応答ステータス、件数を再検証して観測表とみかん検証表を再生成した。再生成記録は `runs/phase2-2024-replay-1796524345/phase2_manifest.json`。この入口はAPIやアプリケーションIDを使わない。公式Excelとの比較は必要時に `--from-run <capture-dir> --compare-excel` を指定して行う。新規取得時にも照合が必要な場合は取得コマンドに `--compare-excel` を付ける。
 
 | 系列 | 表ID | API件数 | Excel比較 | 主な出力 |
 |---|---|---:|---|---|
@@ -57,6 +65,8 @@ cd data_preparation
 全API応答、metadata、再利用Excel、比較レポートとSHA-256は `runs/phase2-2024-representatives-1796523587/` にある。各分析表は元分類コード・ラベル・親子コード・annotation・値表現・状態・単位・原順を保持する。市場別表は品目階層を含めた観測値とし、総計・国産/輸入計・内訳を二重計上しないようメタデータ階層を維持する。
 
 みかんの検証表は12消費地域×12か月で144行。公表産地計が正値の140組中、掲載された上位産地の数量合計が公表計と一致したのは5組。掲載産地のカバー率は0～100%（平均約67.23%）であった。0%の行も、合計値の記録や分類キーが欠けた意味ではなく、その月に公表された産地内訳に正値がなかった状態として残す。掲載数と産地構成は地域・月で変動し、固定県パネルではないため、全産地集中度の計算には採用しない。上位産地の掲載範囲・変化の記述に使う場合はカバー率を併記する。
+
+みかん産地別表の`…`は価格項目に限り、卸売数量4t以下による価格非掲載を意味する。正規化観測では元値`…`を残し、`value_state`を `price_omitted_quantity_le_4t` として一般的な不詳・調査なしと区別した。数量行など他の`…`は従来どおり `unknown_or_uncollected` とする。出力件数は前者88件、後者0件。
 
 ## 2021/2022の比較境界
 

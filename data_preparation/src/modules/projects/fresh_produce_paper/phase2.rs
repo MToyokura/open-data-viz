@@ -1,11 +1,11 @@
 //! Offline Phase 2 replay for the verified 2024 vegetable origin tables.
 
 use crate::modules::estat_api::{
-    EstatClient,
     get_meta_info::{GetMetaInfoParamsBuilder, MandatoryParams as MetaParams},
     get_stats_data::{GetStatsDataParams, StatsDataId, StatsDataOptions},
+    EstatClient,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -562,20 +562,45 @@ pub fn run_command(args: &[String]) -> bool {
             true
         }
         Some("fresh-produce-phase2-representative-tables-2024") => {
-            if args.len() != 1 {
-                eprintln!("Usage: fresh-produce-phase2-representative-tables-2024");
-                std::process::exit(2);
-            }
-            let app_id = match crate::modules::estat_api::app_id::retrieve_estat_app_id() {
-                Ok(app_id) => app_id,
-                Err(_) => {
-                    eprintln!("ESTAT_APP_ID not found");
-                    std::process::exit(1);
+            let result = match args.get(1).map(String::as_str) {
+                None => {
+                    let app_id = match crate::modules::estat_api::app_id::retrieve_estat_app_id() {
+                        Ok(app_id) => app_id,
+                        Err(_) => {
+                            eprintln!("ESTAT_APP_ID not found");
+                            std::process::exit(1);
+                        }
+                    };
+                    capture_representative_tables(&app_id, false)
+                        .map_err(|error| error.to_string().replace(&app_id, "[REDACTED]"))
+                }
+                Some("--compare-excel") if args.len() == 2 => {
+                    let app_id = match crate::modules::estat_api::app_id::retrieve_estat_app_id() {
+                        Ok(app_id) => app_id,
+                        Err(_) => {
+                            eprintln!("ESTAT_APP_ID not found");
+                            std::process::exit(1);
+                        }
+                    };
+                    capture_representative_tables(&app_id, true)
+                        .map_err(|error| error.to_string().replace(&app_id, "[REDACTED]"))
+                }
+                Some("--from-run") if args.len() == 3 || args.len() == 4 => {
+                    let compare_excel = args.get(3).map(String::as_str) == Some("--compare-excel");
+                    if args.len() == 4 && !compare_excel {
+                        eprintln!("Usage: fresh-produce-phase2-representative-tables-2024 --from-run <capture-dir> [--compare-excel]");
+                        std::process::exit(2);
+                    }
+                    replay_representative_tables(Path::new(&args[2]), compare_excel)
+                        .map_err(|error| error.to_string())
+                }
+                _ => {
+                    eprintln!("Usage: fresh-produce-phase2-representative-tables-2024 [--compare-excel | --from-run <capture-dir> [--compare-excel]]");
+                    std::process::exit(2);
                 }
             };
-            if let Err(error) = capture_representative_tables(&app_id) {
-                let message = error.to_string().replace(&app_id, "[REDACTED]");
-                eprintln!("Fresh produce representative-table acquisition failed: {message}");
+            if let Err(message) = result {
+                eprintln!("Fresh produce representative-table processing failed: {message}");
                 std::process::exit(1);
             }
             true
@@ -608,14 +633,13 @@ const REPRESENTATIVE_TABLES: [(&str, &str, &str, &str, usize); 3] = [
     ),
 ];
 
-fn capture_representative_tables(app_id: &str) -> Result<()> {
+fn capture_representative_tables(app_id: &str, compare_excel: bool) -> Result<()> {
     if app_id.is_empty() {
         return Err("ESTAT_APP_ID is required".into());
     }
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
     let run_dir = Path::new(REPRESENTATIVE_RUNS).join(format!("phase2-2024-representatives-{now}"));
     fs::create_dir_all(&run_dir)?;
-    fs::create_dir_all(REPRESENTATIVE_OUTPUT)?;
     let client = EstatClient::new()?;
     let mut table_records = Vec::new();
     for (key, table_id, stat_inf_id, label, expected_count) in REPRESENTATIVE_TABLES {
@@ -662,23 +686,109 @@ fn capture_representative_tables(app_id: &str) -> Result<()> {
             return Err(format!("{key}: e-Stat identity, page, or count validation failed").into());
         }
         atomic_write(&table_dir.join("stats_data_full.json"), &response_bytes)?;
-        let phase1_run = phase1_workbook_dir(key)?;
-        let workbook_bytes = fs::read(phase1_run.join("official.xlsx"))?;
-        let comparison = super::inspection::compare_phase2_workbook(
-            key,
-            &table_dir,
-            &metadata,
-            &response,
-            &workbook_bytes,
+        let comparison = if compare_excel {
+            let phase1_run = phase1_workbook_dir(key)?;
+            let workbook_bytes = fs::read(phase1_run.join("official.xlsx"))?;
+            Some(super::inspection::compare_phase2_workbook(
+                key,
+                &table_dir,
+                &metadata,
+                &response,
+                &workbook_bytes,
+            )?)
+        } else {
+            None
+        };
+        let record = json!({
+            "key": key,
+            "label": label,
+            "table_id": table_id,
+            "stat_inf_id": stat_inf_id,
+            "api_endpoint": "getMetaInfo + getStatsData",
+            "api_parameters": {"getMetaInfo": {"statsDataId": table_id, "lang": "J"}, "getStatsData": {"statsDataId": table_id, "startPosition": 1, "limit": 50000, "metaGetFlg": "N"}},
+            "captured_at_unix": now,
+            "api_response_date": response["GET_STATS_DATA"]["RESULT"]["DATE"],
+            "metadata_sha256": metadata_sha,
+            "api_response_sha256": response_sha,
+            "api_record_count": observations.len(),
+            "excel_comparison_performed": compare_excel,
+            "excel_comparison": comparison,
+            "inspection_capture_dir": table_dir.strip_prefix("inspections/").unwrap_or(&table_dir).to_string_lossy(),
+        });
+        atomic_write(
+            &table_dir.join("phase2_manifest.json"),
+            &serde_json::to_vec_pretty(&record)?,
         )?;
-        if comparison["status"].as_str() != Some("exact_match")
-            || comparison["mismatchCount"].as_u64() != Some(0)
-            || comparison["comparedCells"].as_u64() != Some(expected_count as u64)
+        table_records.push(record);
+    }
+    let run_manifest = json!({
+        "status": if compare_excel { "api_captured_excel_compared" } else { "api_captured" },
+        "captured_at_unix": now,
+        "credential_handling": "appId used from environment and omitted from saved request manifests",
+        "excel_policy": if compare_excel { "explicitly requested; Phase 1 official workbooks reused locally" } else { "not used; saved API captures can be replayed offline" },
+        "tables": table_records,
+    });
+    atomic_write(
+        &run_dir.join("phase2_manifest.json"),
+        &serde_json::to_vec_pretty(&run_manifest)?,
+    )?;
+    println!(
+        "Captured three 2024 representative tables: {}",
+        run_dir.display()
+    );
+    replay_representative_tables(&run_dir, false)?;
+    Ok(())
+}
+
+fn replay_representative_tables(capture_dir: &Path, compare_excel: bool) -> Result<()> {
+    let (_, capture_manifest) = read_json(&capture_dir.join("phase2_manifest.json"))?;
+    let manifest_tables = objects(&capture_manifest["tables"]);
+    if manifest_tables.len() != REPRESENTATIVE_TABLES.len() {
+        return Err("capture manifest does not contain all three representative tables".into());
+    }
+
+    fs::create_dir_all(REPRESENTATIVE_OUTPUT)?;
+    let mut processed = Vec::new();
+    for (key, table_id, stat_inf_id, label, expected_count) in REPRESENTATIVE_TABLES {
+        let table_dir = capture_dir.join(key);
+        let (metadata_bytes, metadata) = read_json(&table_dir.join("metadata.json"))?;
+        let (response_bytes, response) = read_json(&table_dir.join("stats_data_full.json"))?;
+        let (_, table_manifest) = read_json(&table_dir.join("phase2_manifest.json"))?;
+        let rows = objects(&response["GET_STATS_DATA"]["STATISTICAL_DATA"]["DATA_INF"]["VALUE"]);
+        if text(&table_manifest, "key")? != key
+            || text(&table_manifest, "table_id")? != table_id
+            || text(&table_manifest, "stat_inf_id")? != stat_inf_id
+            || text(&table_manifest, "metadata_sha256")? != sha256(&metadata_bytes)
+            || text(&table_manifest, "api_response_sha256")? != sha256(&response_bytes)
+            || text(
+                &metadata["GET_META_INFO"]["METADATA_INF"]["TABLE_INF"],
+                "@id",
+            )? != table_id
+            || response["GET_STATS_DATA"]["RESULT"]["STATUS"].as_u64() != Some(0)
+            || response["GET_STATS_DATA"]["STATISTICAL_DATA"]["RESULT_INF"]["TOTAL_NUMBER"].as_u64()
+                != Some(expected_count as u64)
+            || rows.len() != expected_count
+            || table_manifest["api_record_count"].as_u64() != Some(expected_count as u64)
         {
-            return Err(
-                format!("{key}: new API response differs from retained official Excel").into(),
-            );
+            return Err(format!(
+                "{key}: saved capture identity, hash, status, or count is invalid"
+            )
+            .into());
         }
+
+        let comparison = if compare_excel {
+            let phase1_run = phase1_workbook_dir(key)?;
+            let workbook_bytes = fs::read(phase1_run.join("official.xlsx"))?;
+            Some(super::inspection::compare_phase2_workbook(
+                key,
+                &table_dir,
+                &metadata,
+                &response,
+                &workbook_bytes,
+            )?)
+        } else {
+            None
+        };
         let normalized =
             normalize_generic(key, label, table_id, stat_inf_id, &metadata, &response)?;
         let file_path = Path::new(REPRESENTATIVE_OUTPUT).join(format!("{key}.observations.json"));
@@ -698,44 +808,42 @@ fn capture_representative_tables(app_id: &str) -> Result<()> {
         } else {
             None
         };
-        let record = json!({
+        processed.push(json!({
             "key": key,
-            "label": label,
             "table_id": table_id,
-            "stat_inf_id": stat_inf_id,
-            "api_endpoint": "getMetaInfo + getStatsData",
-            "api_parameters": {"getMetaInfo": {"statsDataId": table_id, "lang": "J"}, "getStatsData": {"statsDataId": table_id, "startPosition": 1, "limit": 50000, "metaGetFlg": "N"}},
-            "captured_at_unix": now,
-            "api_response_date": response["GET_STATS_DATA"]["RESULT"]["DATE"],
-            "metadata_sha256": metadata_sha,
-            "api_response_sha256": response_sha,
-            "api_record_count": observations.len(),
-            "excel_file_reused_from_phase1": phase1_run.join("official.xlsx").to_string_lossy(),
-            "excel_comparison": comparison,
+            "source_capture_dir": table_dir,
+            "metadata_sha256": sha256(&metadata_bytes),
+            "api_response_sha256": sha256(&response_bytes),
+            "observation_count": rows.len(),
+            "normalized_output": file_path,
             "normalized_sha256": sha256(&normalized_bytes),
+            "excel_comparison_performed": compare_excel,
+            "excel_comparison": comparison,
             "additional_validation": validation_record,
-            "inspection_capture_dir": table_dir.strip_prefix("inspections/").unwrap_or(&table_dir).to_string_lossy(),
-        });
-        atomic_write(
-            &table_dir.join("phase2_manifest.json"),
-            &serde_json::to_vec_pretty(&record)?,
-        )?;
-        table_records.push(record);
+        }));
     }
-    let run_manifest = json!({
-        "status": "api_captured_exact_excel_match",
-        "captured_at_unix": now,
-        "credential_handling": "appId used from environment and omitted from saved request manifests",
-        "excel_policy": "Phase 1 official workbooks reused locally because the earlier full API responses had not been retained; new full API captures were re-compared cell-by-cell",
-        "tables": table_records,
+
+    let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let replay_dir = Path::new(REPRESENTATIVE_RUNS).join(format!("phase2-2024-replay-{now}"));
+    fs::create_dir_all(&replay_dir)?;
+    let manifest = json!({
+        "status": "offline_replayed",
+        "generated_at_unix": now,
+        "input_capture_dir": capture_dir,
+        "input_mode": "saved e-Stat metadata and full API responses; no API request or app ID used",
+        "excel_comparison_performed": compare_excel,
+        "tables": processed,
+        "output_directory": REPRESENTATIVE_OUTPUT,
     });
     atomic_write(
-        &run_dir.join("phase2_manifest.json"),
-        &serde_json::to_vec_pretty(&run_manifest)?,
+        &replay_dir.join("phase2_manifest.json"),
+        &serde_json::to_vec_pretty(&manifest)?,
     )?;
     println!(
-        "Captured and compared three 2024 representative tables: {}",
-        run_dir.display()
+        "Replayed three representative tables from {} into {}; manifest: {}",
+        capture_dir.display(),
+        REPRESENTATIVE_OUTPUT,
+        replay_dir.join("phase2_manifest.json").display()
     );
     Ok(())
 }
@@ -828,6 +936,11 @@ fn normalize_generic(
         let value_state = match raw {
             "0" => "below_display_unit",
             "-" => "no_fact",
+            "…" if key == "fruit_origin_mikan"
+                && names.get("cat02").map(String::as_str) == Some("価格") =>
+            {
+                "price_omitted_quantity_le_4t"
+            }
             "…" => "unknown_or_uncollected",
             value if value.parse::<f64>().is_ok() => "reported",
             _ => return Err(format!("{key}: unknown value state {raw:?}").into()),

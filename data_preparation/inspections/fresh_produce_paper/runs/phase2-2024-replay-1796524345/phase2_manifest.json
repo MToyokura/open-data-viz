@@ -1,0 +1,53 @@
+{
+  "excel_comparison_performed": false,
+  "generated_at_unix": 1796524345,
+  "input_capture_dir": "inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587",
+  "input_mode": "saved e-Stat metadata and full API responses; no API request or app ID used",
+  "output_directory": "output/fresh_produce_paper/2024/representative_tables",
+  "status": "offline_replayed",
+  "tables": [
+    {
+      "additional_validation": null,
+      "api_response_sha256": "2965b1eeb2f7e388e221273f75ba77894ebaf117b27dde9cc9d91fd1e09b9c66",
+      "excel_comparison": null,
+      "excel_comparison_performed": false,
+      "key": "vegetable_market_sapporo",
+      "metadata_sha256": "8382756140e944a50f6fa06323083e1553a546ffdfa8c7a4f5e3a0f792aa8a92",
+      "normalized_output": "output/fresh_produce_paper/2024/representative_tables/vegetable_market_sapporo.observations.json",
+      "normalized_sha256": "7b856ddb3081a138cc11e72f312326cb6503d94b2259f611c1fdc17c8e1e6232",
+      "observation_count": 1647,
+      "source_capture_dir": "inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587/vegetable_market_sapporo",
+      "table_id": "0004036991"
+    },
+    {
+      "additional_validation": {
+        "path": "output/fresh_produce_paper/2024/representative_tables/fruit_origin_mikan.validation.json",
+        "row_count": 144,
+        "sha256": "56a64adafc5d09e9014f4292995572e23a52dc187deda5da92dd166010e6bcff"
+      },
+      "api_response_sha256": "cbc844b59a16aa8bc6a16a08f0206ee41383173df598bb36d7a6c9a93172858d",
+      "excel_comparison": null,
+      "excel_comparison_performed": false,
+      "key": "fruit_origin_mikan",
+      "metadata_sha256": "5e5865feafea644e639653d81ac0a91b89eb8f52939b7ff6e68ea2f105a5354d",
+      "normalized_output": "output/fresh_produce_paper/2024/representative_tables/fruit_origin_mikan.observations.json",
+      "normalized_sha256": "0b7ac3b070d74e926ceba25027023ece71d0b43e7773f51ba5e5efd43997ef3e",
+      "observation_count": 1300,
+      "source_capture_dir": "inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587/fruit_origin_mikan",
+      "table_id": "0004044456"
+    },
+    {
+      "additional_validation": null,
+      "api_response_sha256": "8c3cdcffe7614bb9671bfc19ce18342151c5d7e40c4c5ffcadaaf504043cefc6",
+      "excel_comparison": null,
+      "excel_comparison_performed": false,
+      "key": "fruit_market_yodobashi",
+      "metadata_sha256": "3e25139ab66efad925281227010ae023c0e4b1f2e1696c06ed169a257c1b55ad",
+      "normalized_output": "output/fresh_produce_paper/2024/representative_tables/fruit_market_yodobashi.observations.json",
+      "normalized_sha256": "0fa03d340caf5002d3daf44bd17ec33dad766e74efebb54267de0e7394cda281",
+      "observation_count": 1404,
+      "source_capture_dir": "inspections/fresh_produce_paper/runs/phase2-2024-representatives-1796523587/fruit_market_yodobashi",
+      "table_id": "0004037062"
+    }
+  ]
+}
