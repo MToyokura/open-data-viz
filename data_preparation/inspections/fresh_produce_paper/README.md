@@ -10,6 +10,14 @@
 - 集計方法の試行と、その結果の検討
 - 出典、採用・不採用の根拠、判断の記録
 
+## Phase 1 の現時点の成果物
+
+- [`catalog_2024.md`](catalog_2024.md): 産地別パイロット6品目と市場別代表表のカタログ。市場別はAPI応答未取得と明記。
+- [`data_dictionary.md`](data_dictionary.md): 産地別の単位・分類・集計階層・特殊値と調査制度の初期メモ。
+- [`phase2_handoff.md`](phase2_handoff.md): 採用・保留・除外判断およびPhase 2の取得・検証案。
+
+2024年産地別の全50品目API/公式Excel照合は [`../vegetable_production_relay/README.md`](../vegetable_production_relay/README.md) と同ディレクトリの `product_inventory_2024_candidates.json` に既存の検証記録があるため、重複captureはせずそれらを参照する。
+
 調査メモ、確認用の小さな標本、試行コードなどは、調査の内容と目的が分かる名前でこのディレクトリに配置します。必要に応じて、記録には調査日、参照先、再確認に必要な条件を記載してください。
 
 ## 生成処理との区別

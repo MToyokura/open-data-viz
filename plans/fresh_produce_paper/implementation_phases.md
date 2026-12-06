@@ -5,16 +5,16 @@
 ## 現在の進捗
 
 - 完了フェーズ: 1 / 11（Phase 0）
-- 作業対象: Phase 1（未着手）
-- 次の作業: e-Stat のデータ調査とデータカタログの作成
-- 未解決事項: なし
+- 作業対象: Phase 1（進行中）
+- 次の作業: 市場別代表表のREST API応答確認、全表IDと年度差の調査、果実候補の分類・継続性確認
+- 未解決事項: 市場別API・分類および過年度/果実の継続性。詳細は [Phase 1](phases/phase-01.md)。
 
 状態の根拠は各 Phase ファイルに記録し、この表と進捗欄はその要約として同期します。更新の手順は[フェーズ間の進め方](phases/workflow.md)を参照してください。
 
 | Phase | 内容 | 状態 | 詳細 |
 | --- | --- | --- | --- |
 | 0 | プロジェクトの土台と frontend placeholder | 完了 | [phase-00](phases/phase-00.md) |
-| 1 | e-Stat データ調査とデータカタログ | 未着手 | [phase-01](phases/phase-01.md) |
+| 1 | e-Stat データ調査とデータカタログ | 進行中 | [phase-01](phases/phase-01.md) |
 | 2 | Rust による取得・前処理 | 未着手 | [phase-02](phases/phase-02.md) |
 | 3 | 指標と分析基盤 | 未着手 | [phase-03](phases/phase-03.md) |
 | 4 | 基礎可視化と研究ページの拡張 | 未着手 | [phase-04](phases/phase-04.md) |
