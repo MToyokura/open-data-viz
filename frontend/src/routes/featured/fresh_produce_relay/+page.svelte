@@ -190,7 +190,8 @@
   </header>
 
   <nav id="paper-toc" class="panel paper-toc" aria-labelledby="paper-toc-title">
-    <h2 id="paper-toc-title">論文の目次</h2>
+    <h2 id="paper-toc-title">論文と関連分析の目次</h2>
+    <p>第1〜7章と第11・12章が論文本体です。第8〜10章は関連分析です。</p>
     <ol>
       {#each chapters as chapter (chapter.id)}
         <li>
