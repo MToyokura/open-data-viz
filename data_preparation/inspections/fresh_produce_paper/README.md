@@ -21,6 +21,13 @@
 - [`continuity.md`](continuity.md): 公開範囲・制度変更・分析期間候補と未完の年度照合。
 - [`phase2_handoff.md`](phase2_handoff.md): 採用・保留・除外判断およびPhase 2の取得・検証案。
 
+## Phase 2–3 の実装・分析記録
+
+- [`phase2_results.md`](phase2_results.md): 2024年野菜6品目と代表市場・果実表の再生成、照合、比較可能性の結果。
+- [`phase3_results.md`](phase3_results.md): 6品目の指標適格行数、計算例、価格分解の検証結果。
+- [`phase3_handoff.md`](phase3_handoff.md): Phase 2の観測仕様とPhase 3の指標利用条件。
+- 分析コードは `data_preparation/analysis/fresh_produce_paper/` に置く。生成手順とPhase 4用JSON仕様は同ディレクトリのREADMEを参照する。
+
 市場別API確認コマンド: `./scripts/prepare.sh run -- fresh-produce-market-inspect-2024-sapporo`（`data_preparation/` から実行。`ESTAT_APP_ID` 必須）。20件のAPI標本、metadata、公式Excel、全1,647セルの比較レポートを `runs/market-2024-sapporo-*/` に保存する。果実代表表2件のmetadata、count、先頭20件の標本、公式Excel比較レポートは `./scripts/prepare.sh run -- fresh-produce-fruit-inspect-2024` で取得し、`runs/fruit-2024-*/` に保存する。産地別みかん表は全1,300セル、淀橋市場果実表は全1,404セルを照合し、どちらも不一致0。API全応答は保存せず、全件はメモリ内で照合する。
 
 2024年産地別の全50品目API/公式Excel照合は [`../vegetable_production_relay/README.md`](../vegetable_production_relay/README.md) と同ディレクトリの `product_inventory_2024_candidates.json` に既存の検証記録があるため、重複captureはせずそれらを参照する。

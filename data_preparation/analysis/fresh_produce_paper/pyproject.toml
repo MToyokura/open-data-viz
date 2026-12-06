@@ -1,0 +1,9 @@
+[project]
+name = "fresh-produce-paper-analysis"
+version = "0.1.0"
+description = "Analysis scripts for the fresh produce paper"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.uv]
+package = false

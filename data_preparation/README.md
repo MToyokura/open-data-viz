@@ -66,6 +66,19 @@ e-Stat 表 `0004056120` の全メタデータ・ページ分割データを取�
 
 このデータは `VITE_STORAGE_BASE_URL` で指定する外部ストレージの `/asset_distribution/` 以下から配信します。GitHub Actions の現行 workflow はフロントエンドのみを GitHub Pages に公開し、外部データのアップロードやキャッシュ更新は行いません。
 
+## 青果物研究 Phase 3 指標
+
+Phase 2で生成した2024年野菜産地別6品目から、供給シェア、集中度、隣接月の構成変化、共通産地の価格分解を生成します。Python標準ライブラリだけを使います。
+
+```sh
+cd analysis/fresh_produce_paper
+mise install
+mise exec -- uv sync --locked
+mise exec -- uv run --locked python phase3_indicators.py
+```
+
+出力は `output/fresh_produce_paper/2024/indicators/` に保存されます。入力条件、出力形式、適格条件は[分析コードREADME](analysis/fresh_produce_paper/README.md)、実データの検証結果は[Phase 3結果記録](inspections/fresh_produce_paper/phase3_results.md)を参照してください。
+
 ## 家計純資産分布のe-Stat調査
 
 2024年全国家計構造調査の表7-82・7-64・4-21-1・4-21-2・4-21-3を取得し、純資産十分位・五分位から上位10％・20％・30％の保有割合を検討します。
