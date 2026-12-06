@@ -68,22 +68,6 @@
         row.to_month === selectedMonth,
     ),
   );
-  let maxHHI = $derived(
-    Math.max(0.01, ...monthRows.map((row) => row.hhi ?? 0)),
-  );
-  let maxTurnover = $derived(
-    Math.max(
-      0.01,
-      ...(base?.transitions ?? [])
-        .filter(
-          (row) =>
-            row.item_code === selectedItem &&
-            row.region_code === selectedRegion,
-        )
-        .map((row) => row.composition_change_index ?? 0),
-    ),
-  );
-
   /** @param {number|string|null|undefined} value @param {number} [digits] */
   const fmtNumber = (value, digits = 1) =>
     value === null ||
@@ -276,9 +260,10 @@
               <span class="calendar-quantity"
                 >{fmtNumber(row.published_quantity_t, 0)} t</span
               >
-              {#if transition?.primary_origin_switched}<span class="switch-mark"
+              {#if transition?.primary_origin_switched === true}<span class="switch-mark"
                   >切替</span
-                >{:else}<span class="switch-placeholder">切替なし</span>{/if}
+                >{:else if transition?.primary_origin_switched === false}<span class="switch-placeholder">切替なし</span>
+                {:else}<span class="switch-placeholder">比較対象なし</span>{/if}
             </button>
           {/each}
         </div>
@@ -464,10 +449,10 @@
                   <div class="chart-bars">
                     <span
                       class="hhi-bar"
-                      style={`height:${Math.max(0, ((row.hhi ?? 0) / maxHHI) * 100)}%`}
+                      style={`height:${Math.min(100, Math.max(0, (row.hhi ?? 0) * 100))}%`}
                     ></span><span
                       class="turnover-bar"
-                      style={`height:${Math.max(0, ((transition?.composition_change_index ?? 0) / maxTurnover) * 100)}%`}
+                      style={`height:${Math.min(100, Math.max(0, (transition?.composition_change_index ?? 0) * 100))}%`}
                     ></span>
                   </div>
                   <span>{row.month}月</span>
@@ -547,7 +532,14 @@
                       ><th scope="row">{row.month}月</th><td
                         >{fmtNumber(row.published_price_yen_per_kg, 1)} 円/kg</td
                       ><td
-                        >{fmtNumber(row.origin_weighted_price_yen_per_kg, 1)} 円/kg</td
+                        >{fmtNumber(row.origin_weighted_price_yen_per_kg, 1)} 円/kg
+                        {#if row.weighted_price_eligible !== true}
+                          <span class="table-value-note">
+                            参考値（適格外）: {reasonLabel(
+                              row.weighted_price_unavailable_reason,
+                            )}
+                          </span>
+                        {/if}</td
                       ></tr
                     >{/each}
                 </tbody>
@@ -1100,6 +1092,13 @@
   }
   .compact-table table {
     min-width: 20rem;
+  }
+  .table-value-note {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
   }
   .active-row th,
   .active-row td {
