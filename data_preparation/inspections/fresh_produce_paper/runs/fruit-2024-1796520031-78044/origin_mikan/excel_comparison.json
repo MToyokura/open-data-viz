@@ -1,0 +1,23 @@
+{
+  "apiRecordCount": 1300,
+  "comparedCells": 1300,
+  "measureCategoryCount": 2,
+  "mismatchCount": 0,
+  "mismatchExamples": [],
+  "numericValueCount": 1022,
+  "numericZeroCount": 32,
+  "officialWorkbookBytes": 80086,
+  "officialWorkbookSha256": "912b78b97f9925a926b3513d7ff8b62765c9ada7fb1569889c17dd07016e6636",
+  "periodCategoryCount": 13,
+  "priceMeasureCode": "1002",
+  "quantityMeasureCode": "1001",
+  "regionOriginCategoryCount": 50,
+  "specialValueCounts": {
+    "-": 190,
+    "…": 88
+  },
+  "statInfId": "000040317796",
+  "statsDataId": "0004044456",
+  "status": "exact_match",
+  "worksheetCount": 1
+}

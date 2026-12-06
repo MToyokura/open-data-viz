@@ -1,4 +1,4 @@
-//! Bounded API inspection for a representative wholesale-market table.
+//! Representative fresh-produce API inspections and official workbook comparisons.
 
 use crate::modules::projects::vegetable_production_relay::xlsx;
 use reqwest::blocking::Client;
@@ -232,6 +232,207 @@ fn compare_official_workbook(
     }))
 }
 
+fn compare_mikan_origin_workbook(
+    run_dir: &Path,
+    metadata: &Value,
+    observations: &Value,
+    workbook_bytes: &[u8],
+) -> Result<Value, Box<dyn Error>> {
+    const TABLE_ID: &str = "0004044456";
+    const STAT_INF_ID: &str = "000040317796";
+    const BLOCK_START_ROWS: [usize; 12] = [7, 29, 50, 71, 92, 113, 134, 155, 176, 197, 218, 239];
+    let workbook_path = run_dir.join("official.xlsx");
+    fs::write(&workbook_path, workbook_bytes)?;
+    let sheet_count = xlsx::spreadsheet_sheet_count(&workbook_path)?;
+    if sheet_count != 1 {
+        return Err(
+            format!("official mikan workbook has {sheet_count} worksheets; expected 1").into(),
+        );
+    }
+    let cells = xlsx::spreadsheet_cells(&workbook_path)?;
+    let metadata_inf = &metadata["GET_META_INFO"]["METADATA_INF"];
+    let class_objs = array(&metadata_inf["CLASS_INF"]["CLASS_OBJ"]);
+    let classes = |axis: &str| -> Result<Vec<&Value>, Box<dyn Error>> {
+        let object = class_objs
+            .iter()
+            .find(|object| object["@id"] == axis)
+            .ok_or_else(|| format!("metadata axis {axis} missing"))?;
+        Ok(array(&object["CLASS"]))
+    };
+    let period_classes = classes("cat01")?;
+    let measure_classes = classes("cat02")?;
+    let region_origin_classes = classes("cat03")?;
+    if period_classes.len() != 13 || measure_classes.len() != 2 || region_origin_classes.len() != 50
+    {
+        return Err(format!(
+            "unexpected mikan metadata dimensions: periods {}, measures {}, region/origins {}",
+            period_classes.len(),
+            measure_classes.len(),
+            region_origin_classes.len()
+        )
+        .into());
+    }
+    let period_codes: BTreeMap<String, usize> = period_classes
+        .iter()
+        .enumerate()
+        .map(|(index, item)| (item["@code"].as_str().unwrap_or_default().to_owned(), index))
+        .collect();
+    let measure_codes: BTreeMap<String, usize> = measure_classes
+        .iter()
+        .enumerate()
+        .map(|(index, item)| (item["@code"].as_str().unwrap_or_default().to_owned(), index))
+        .collect();
+    let quantity_code = measure_classes
+        .iter()
+        .find(|item| item["@name"] == "数量")
+        .and_then(|item| item["@code"].as_str())
+        .ok_or("mikan quantity measure missing")?;
+    let price_code = measure_classes
+        .iter()
+        .find(|item| item["@name"] == "価格")
+        .and_then(|item| item["@code"].as_str())
+        .ok_or("mikan price measure missing")?;
+
+    let mut parents = Vec::new();
+    let mut children_by_parent = BTreeMap::<String, Vec<&Value>>::new();
+    for item in &region_origin_classes {
+        let code = item["@code"].as_str().unwrap_or_default().to_owned();
+        if let Some(parent) = item["@parentCode"].as_str() {
+            children_by_parent
+                .entry(parent.to_owned())
+                .or_default()
+                .push(item);
+        } else {
+            parents.push((code, item["@name"].as_str().unwrap_or_default().to_owned()));
+        }
+    }
+    if parents.len() != 12 || children_by_parent.values().map(Vec::len).sum::<usize>() != 38 {
+        return Err("mikan region/origin parent-child structure is unexpected".into());
+    }
+
+    let mut region_layout = BTreeMap::<String, BTreeMap<String, usize>>::new();
+    for (block_index, (parent_code, parent_label)) in parents.iter().enumerate() {
+        let block_start = BLOCK_START_ROWS[block_index];
+        let visible_region = cells
+            .get(&format!("B{block_start}"))
+            .ok_or_else(|| format!("region label missing at B{block_start}"))?;
+        if !visible_region.contains(parent_label.split("_産地計").next().unwrap_or(parent_label))
+        {
+            return Err(
+                format!("region label mismatch at B{block_start}: {visible_region}").into(),
+            );
+        }
+        let mut columns = BTreeMap::new();
+        columns.insert(parent_code.clone(), 2usize);
+        for child in children_by_parent.get(parent_code).into_iter().flatten() {
+            let child_code = child["@code"].as_str().unwrap_or_default().to_owned();
+            let child_name = child["@name"].as_str().unwrap_or_default();
+            let origin_name = child_name
+                .strip_prefix(&format!("{parent_label}_"))
+                .ok_or_else(|| format!("cannot parse origin name from {child_name}"))?;
+            let header_row = block_start + 2;
+            let mut quantity_column = None;
+            for column_number in (4..=100).step_by(2) {
+                let column = xlsx::column_name(column_number);
+                if cells
+                    .get(&format!("{column}{header_row}"))
+                    .map(String::as_str)
+                    == Some(origin_name)
+                {
+                    quantity_column = Some(column_number);
+                    break;
+                }
+            }
+            let column = quantity_column.ok_or_else(|| {
+                format!("origin header {origin_name:?} missing in region {parent_label}")
+            })?;
+            if columns.insert(child_code, column).is_some() {
+                return Err(format!("duplicate origin code in {parent_label}").into());
+            }
+        }
+        region_layout.insert(parent_code.clone(), columns);
+    }
+
+    let values = array(&observations["GET_STATS_DATA"]["STATISTICAL_DATA"]["DATA_INF"]["VALUE"]);
+    if values.len() != 1_300 {
+        return Err(format!("API returned {} mikan records; expected 1300", values.len()).into());
+    }
+    let mut mismatches = Vec::new();
+    let mut mismatch_count = 0usize;
+    let mut numeric_count = 0usize;
+    let mut zero_count = 0usize;
+    let mut special_values = BTreeMap::<String, usize>::new();
+    for observation in &values {
+        let period_code = observation["@cat01"].as_str().ok_or("@cat01 missing")?;
+        let measure_code = observation["@cat02"].as_str().ok_or("@cat02 missing")?;
+        let region_origin_code = observation["@cat03"].as_str().ok_or("@cat03 missing")?;
+        let period_index = *period_codes.get(period_code).ok_or("unknown period code")?;
+        let measure_index = *measure_codes
+            .get(measure_code)
+            .ok_or("unknown measure code")?;
+        let (parent_code, columns) = region_layout
+            .iter()
+            .find(|(_, columns)| columns.contains_key(region_origin_code))
+            .ok_or_else(|| format!("unknown region/origin code {region_origin_code}"))?;
+        let base_column = columns[region_origin_code];
+        let column = xlsx::column_name(base_column + measure_index);
+        let parent_index = parents
+            .iter()
+            .position(|(code, _)| code == parent_code)
+            .ok_or_else(|| format!("unknown parent region code {parent_code}"))?;
+        let row = BLOCK_START_ROWS[parent_index] + 5 + period_index;
+        let address = format!("{column}{row}");
+        let api_value = observation["$"].as_str().unwrap_or_default();
+        if let Ok(number) = api_value.parse::<f64>() {
+            numeric_count += 1;
+            if number == 0.0 {
+                zero_count += 1;
+            }
+        } else {
+            *special_values.entry(api_value.to_owned()).or_default() += 1;
+        }
+        let excel_value = cells
+            .get(&address)
+            .ok_or_else(|| format!("official mikan Excel cell {address} is empty"))?;
+        if excel_value != api_value {
+            mismatch_count += 1;
+            if mismatches.len() < 30 {
+                mismatches.push(json!({
+                    "cell": address,
+                    "periodCode": period_code,
+                    "periodName": period_classes[period_index]["@name"],
+                    "measureCode": measure_code,
+                    "measureName": measure_classes[measure_index]["@name"],
+                    "regionOriginCode": region_origin_code,
+                    "regionOriginName": region_origin_classes.iter().find(|item| item["@code"] == region_origin_code).map(|item| &item["@name"]),
+                    "apiValue": api_value,
+                    "excelValue": excel_value,
+                }));
+            }
+        }
+    }
+    Ok(json!({
+        "status": if mismatch_count == 0 { "exact_match" } else { "mismatch" },
+        "statsDataId": TABLE_ID,
+        "statInfId": STAT_INF_ID,
+        "worksheetCount": sheet_count,
+        "periodCategoryCount": period_classes.len(),
+        "measureCategoryCount": measure_classes.len(),
+        "regionOriginCategoryCount": region_origin_classes.len(),
+        "apiRecordCount": values.len(),
+        "comparedCells": values.len(),
+        "mismatchCount": mismatch_count,
+        "mismatchExamples": mismatches,
+        "numericValueCount": numeric_count,
+        "numericZeroCount": zero_count,
+        "specialValueCounts": special_values,
+        "officialWorkbookBytes": workbook_bytes.len(),
+        "officialWorkbookSha256": format!("{:x}", Sha256::digest(workbook_bytes)),
+        "quantityMeasureCode": quantity_code,
+        "priceMeasureCode": price_code,
+    }))
+}
+
 pub fn run(app_id: &str) -> Result<(), Box<dyn Error>> {
     if app_id.is_empty() {
         return Err("application ID is required".into());
@@ -414,14 +615,6 @@ fn capture_fruit_table(
         .as_u64()
         .unwrap_or_default();
     let comparison = if let Some(stat_inf_id) = stat_inf_id {
-        let (item_count, measure_count, expected_count) = match key {
-            "market_yodobashi" => (52, 27, 1_404),
-            _ => {
-                return Err(
-                    format!("no workbook comparison dimensions configured for {key}").into(),
-                );
-            }
-        };
         let full_data = fetch(
             client,
             "getStatsData",
@@ -439,19 +632,25 @@ fn capture_fruit_table(
             .send()?
             .error_for_status()?;
         let workbook_bytes = workbook_response.bytes()?;
-        let comparison = compare_official_workbook(
-            &table_dir,
-            &metadata,
-            &full_data,
-            &workbook_bytes,
-            table_id,
-            stat_inf_id,
-            item_count,
-            measure_count,
-            expected_count,
-            "F",
-            7,
-        )?;
+        let comparison = match key {
+            "market_yodobashi" => compare_official_workbook(
+                &table_dir,
+                &metadata,
+                &full_data,
+                &workbook_bytes,
+                table_id,
+                stat_inf_id,
+                52,
+                27,
+                1_404,
+                "F",
+                7,
+            )?,
+            "origin_mikan" => {
+                compare_mikan_origin_workbook(&table_dir, &metadata, &full_data, &workbook_bytes)?
+            }
+            _ => return Err(format!("no workbook comparison configured for {key}").into()),
+        };
         fs::write(
             table_dir.join("excel_comparison.json"),
             serde_json::to_vec_pretty(&comparison)?,
@@ -488,7 +687,7 @@ fn run_fruit(app_id: &str) -> Result<(), Box<dyn Error>> {
         .timeout(Duration::from_secs(60))
         .build()?;
     let tables = [
-        ("origin_mikan", "0004044456", None),
+        ("origin_mikan", "0004044456", Some("000040317796")),
         ("market_yodobashi", "0004037062", Some("000040317699")),
     ];
     let mut results = Vec::new();
@@ -508,7 +707,7 @@ fn run_fruit(app_id: &str) -> Result<(), Box<dyn Error>> {
         "surveyYear": 2024,
         "tables": results,
         "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
-        "officialWorkbookComparison": "performed for market_yodobashi; not performed for origin_mikan"
+        "officialWorkbookComparison": "performed for both representative fruit tables"
     });
     fs::write(
         run_dir.join("capture_manifest.json"),

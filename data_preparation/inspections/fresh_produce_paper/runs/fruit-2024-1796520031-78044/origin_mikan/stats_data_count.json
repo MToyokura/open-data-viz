@@ -1,0 +1,65 @@
+{
+  "GET_STATS_DATA": {
+    "PARAMETER": {
+      "CNT_GET_FLG": "Y",
+      "DATA_FORMAT": "J",
+      "LANG": "J",
+      "METAGET_FLG": "N",
+      "START_POSITION": 1,
+      "STATS_DATA_ID": "0004044456"
+    },
+    "RESULT": {
+      "DATE": "2026-12-06T10:20:31.749+09:00",
+      "ERROR_MSG": "正常に終了しました。",
+      "STATUS": 0
+    },
+    "STATISTICAL_DATA": {
+      "DATA_INF": "",
+      "RESULT_INF": {
+        "TOTAL_NUMBER": 1300
+      },
+      "TABLE_INF": {
+        "@id": "0004044456",
+        "COLLECT_AREA": "該当なし",
+        "CYCLE": "年次",
+        "DESCRIPTION": "",
+        "GOV_ORG": {
+          "$": "農林水産省",
+          "@code": "00500"
+        },
+        "MAIN_CATEGORY": {
+          "$": "農林水産業",
+          "@code": "04"
+        },
+        "OPEN_DATE": "2026-03-31",
+        "OVERALL_TOTAL_NUMBER": 1300,
+        "SMALL_AREA": 0,
+        "STATISTICS_NAME": "青果物卸売市場調査 確報 令和６年青果物卸売市場調査（産地別）",
+        "STATISTICS_NAME_SPEC": {
+          "TABULATION_CATEGORY": "青果物卸売市場調査",
+          "TABULATION_SUB_CATEGORY1": "確報",
+          "TABULATION_SUB_CATEGORY2": "令和６年青果物卸売市場調査（産地別）"
+        },
+        "STAT_NAME": {
+          "$": "青果物卸売市場調査",
+          "@code": "00500226"
+        },
+        "SUB_CATEGORY": {
+          "$": "農業",
+          "@code": "01"
+        },
+        "SURVEY_DATE": "202401-202412",
+        "TITLE": {
+          "$": "果実の主要消費地域別・産地別の卸売数量及び卸売価格 みかん",
+          "@no": "2-1"
+        },
+        "TITLE_SPEC": {
+          "TABLE_CATEGORY": "果実の主要消費地域別・産地別の卸売数量及び卸売価格",
+          "TABLE_NAME": "みかん"
+        },
+        "UPDATED_DATE": "2026-04-16",
+        "releaseCount": 1
+      }
+    }
+  }
+}

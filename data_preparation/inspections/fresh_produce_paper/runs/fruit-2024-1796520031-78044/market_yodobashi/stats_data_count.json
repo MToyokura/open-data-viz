@@ -1,0 +1,66 @@
+{
+  "GET_STATS_DATA": {
+    "PARAMETER": {
+      "CNT_GET_FLG": "Y",
+      "DATA_FORMAT": "J",
+      "LANG": "J",
+      "METAGET_FLG": "N",
+      "START_POSITION": 1,
+      "STATS_DATA_ID": "0004037062"
+    },
+    "RESULT": {
+      "DATE": "2026-12-06T10:20:33.138+09:00",
+      "ERROR_MSG": "正常に終了しました。",
+      "STATUS": 0
+    },
+    "STATISTICAL_DATA": {
+      "DATA_INF": "",
+      "RESULT_INF": {
+        "TOTAL_NUMBER": 1404
+      },
+      "TABLE_INF": {
+        "@id": "0004037062",
+        "COLLECT_AREA": "該当なし",
+        "CYCLE": "年次",
+        "DESCRIPTION": "",
+        "GOV_ORG": {
+          "$": "農林水産省",
+          "@code": "00500"
+        },
+        "MAIN_CATEGORY": {
+          "$": "農林水産業",
+          "@code": "04"
+        },
+        "OPEN_DATE": "2026-03-31",
+        "OVERALL_TOTAL_NUMBER": 1404,
+        "SMALL_AREA": 0,
+        "STATISTICS_NAME": "青果物卸売市場調査 確報 令和６年青果物卸売市場調査",
+        "STATISTICS_NAME_SPEC": {
+          "TABULATION_CATEGORY": "青果物卸売市場調査",
+          "TABULATION_SUB_CATEGORY1": "確報",
+          "TABULATION_SUB_CATEGORY2": "令和６年青果物卸売市場調査"
+        },
+        "STAT_NAME": {
+          "$": "青果物卸売市場調査",
+          "@code": "00500226"
+        },
+        "SUB_CATEGORY": {
+          "$": "農業",
+          "@code": "01"
+        },
+        "SURVEY_DATE": "202401-202412",
+        "TITLE": {
+          "$": "果実の卸売数量・価額・価格 卸売市場別の果実の月別卸売数量・価額・価格 東京都中央卸売市場　淀橋市場",
+          "@no": "2-3"
+        },
+        "TITLE_SPEC": {
+          "TABLE_CATEGORY": "果実の卸売数量・価額・価格",
+          "TABLE_NAME": "卸売市場別の果実の月別卸売数量・価額・価格",
+          "TABLE_SUB_CATEGORY1": "東京都中央卸売市場　淀橋市場"
+        },
+        "UPDATED_DATE": "2026-04-16",
+        "releaseCount": 1
+      }
+    }
+  }
+}

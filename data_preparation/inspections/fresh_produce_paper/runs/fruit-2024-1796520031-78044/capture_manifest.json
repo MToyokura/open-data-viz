@@ -1,0 +1,65 @@
+{
+  "capturedAtUtc": "2026-12-06T01:20:34Z",
+  "credentialHandling": "ESTAT_APP_ID read from environment; appId keys in saved response bodies are redacted.",
+  "officialWorkbookComparison": "performed for both representative fruit tables",
+  "survey": "青果物卸売市場調査",
+  "surveyYear": 2024,
+  "tables": [
+    {
+      "getMetaInfo": {
+        "saved": "origin_mikan/meta_info.json",
+        "sha256": "2c0ee122dbda912be3989174341efd5e7622fb8f6f47f84d9a86654f6cdfea3f"
+      },
+      "getStatsDataCount": {
+        "saved": "origin_mikan/stats_data_count.json",
+        "sha256": "f99dc40e0b55621299060b71c157559d8edab9471c73123d1b523f27e92b36e4",
+        "totalNumber": 1300
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "origin_mikan/stats_data_start_1_limit_20.json",
+        "sha256": "da17bba596eb914a3f0721c74b114f1ed735dd6c24e104dee130393414f4815a"
+      },
+      "officialWorkbookComparison": {
+        "comparedCells": 1300,
+        "mismatchCount": 0,
+        "officialFileId": "000040317796",
+        "saved": "origin_mikan/excel_comparison.json",
+        "status": "exact_match"
+      },
+      "statsDataId": "0004044456"
+    },
+    {
+      "getMetaInfo": {
+        "saved": "market_yodobashi/meta_info.json",
+        "sha256": "9257b7958a15ba956386d35dfc55de807531f4bfb462144a0a8eea37b70ebb49"
+      },
+      "getStatsDataCount": {
+        "saved": "market_yodobashi/stats_data_count.json",
+        "sha256": "6c32d965cb20704ac2cc768d75355ec334db0af05496a863a022aecff05ef8a2",
+        "totalNumber": 1404
+      },
+      "getStatsDataSample": {
+        "params": {
+          "limit": 20,
+          "metaGetFlg": "N",
+          "startPosition": 1
+        },
+        "saved": "market_yodobashi/stats_data_start_1_limit_20.json",
+        "sha256": "6cae801eb735736ac0eca843c4dbaabd3cbde659c91d7490898db0acc27a6ea2"
+      },
+      "officialWorkbookComparison": {
+        "comparedCells": 1404,
+        "mismatchCount": 0,
+        "officialFileId": "000040317699",
+        "saved": "market_yodobashi/excel_comparison.json",
+        "status": "exact_match"
+      },
+      "statsDataId": "0004037062"
+    }
+  ]
+}

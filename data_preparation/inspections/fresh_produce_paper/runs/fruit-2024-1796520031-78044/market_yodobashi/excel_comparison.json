@@ -1,0 +1,20 @@
+{
+  "apiRecordCount": 1404,
+  "apiResponseSha256": "51e3899cdaec51d41c580fd7b337ffa48fe81259498bd3ef62180acd93fcfbc0",
+  "comparedCells": 1404,
+  "itemCategoryCount": 52,
+  "measureCategoryCount": 27,
+  "mismatchCount": 0,
+  "mismatchExamples": [],
+  "numericValueCount": 1058,
+  "numericZeroCount": 22,
+  "officialWorkbookBytes": 31534,
+  "officialWorkbookSha256": "d4e63adb189ce1cca980d47bf0f9a772c5bd2f4a0f7964f0aa179320ca4a67fa",
+  "specialValueCounts": {
+    "-": 346
+  },
+  "statInfId": "000040317699",
+  "statsDataId": "0004037062",
+  "status": "exact_match",
+  "worksheetCount": 1
+}
