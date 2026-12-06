@@ -70,6 +70,13 @@
       href: `${VITE_ROOT_PATH}/articles/commodity_prices`,
     },
   ];
+
+  const featured = [
+    {
+      title: "青果物の産地リレー研究",
+      href: `${VITE_ROOT_PATH}/featured`,
+    },
+  ];
 </script>
 
 {#snippet linkList(links: { title: string; href: string }[])}
@@ -132,6 +139,11 @@
       >
         <h2 id="reading-title">物価の関連記事</h2>
         {@render linkList(articles)}
+      </section>
+
+      <section class="link-section" id="featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">特集</h2>
+        {@render linkList(featured)}
       </section>
 
       <section class="link-section" aria-labelledby="source-title">
