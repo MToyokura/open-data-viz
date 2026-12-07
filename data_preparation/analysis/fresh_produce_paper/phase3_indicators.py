@@ -20,12 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUT_DIR = ROOT / "output/fresh_produce_paper/2024/vegetable_origin"
 OUTPUT_DIR = ROOT / "output/fresh_produce_paper/2024/indicators"
 ITEMS = [
-    ("veg-01", "だいこん"),
-    ("veg-03", "にんじん"),
-    ("veg-07", "はくさい"),
-    ("veg-12", "キャベツ"),
-    ("veg-23", "ブロッコリー"),
-    ("veg-24", "レタス"),
+    (product["key"], product["label"])
+    for product in json.loads((ROOT / "inspections/vegetable_production_relay/product_inventory_2024_candidates.json").read_text(encoding="utf-8"))["products"]
 ]
 MIN_COVERAGE_PERCENT = 95.0
 
@@ -234,6 +230,7 @@ def make_monthly_row(
     }
     return row, shares, {
         "eligible": eligible,
+        "unavailable_reason": eligible_reason,
         "shares": {s["origin_code"]: s["share"] for s in shares},
         "top_origin_code": top["origin_code"] if top else None,
         "top_origin_share": top["share"] if top else None,

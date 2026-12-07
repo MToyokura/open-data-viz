@@ -1,2 +1,4 @@
 # Keep tracked research captures. Ignore new runs unless explicitly selected.
 /runs/*
+/phase5_inputs/*
+/product_year_adoption.json

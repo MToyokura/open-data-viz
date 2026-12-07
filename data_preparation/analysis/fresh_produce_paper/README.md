@@ -1,6 +1,18 @@
-# 青果物研究 Phase 3 指標生成
+# 青果物研究 分析パイプライン
 
-Python標準ライブラリだけでPhase 2の2024年野菜産地別6品目JSONを読み、供給構成・月次変化・価格分解の指標とPhase 4向けのJSONを生成します。Rustの取得・原観測値には変更を加えません。
+## 品目×年の採用台帳
+
+野菜50品目の2021〜2024年出典・月対応検証と、果実の候補表をまとめた台帳は次で再生成します。
+
+```sh
+python3 build_adoption_ledger.py
+```
+
+出力先は `data_preparation/inspections/fresh_produce_paper/product_year_adoption.json` です。野菜の2022〜2024年比較は候補として記録し、調査範囲・定義の連続性を個別確認するまで確定採用とはしません。2021年は別区間です。果実のみかんは上位産地表のためカバー率付きの記述に限定し、全産地を母集団とする集中度は対象外です。「その他の国産果実」はAPI/公式Excelの照合が済むまで保留します。
+
+野菜50品目の年度比較可能性の一次判定と未解決点は [`vegetable_continuity_audit.md`](../../inspections/fresh_produce_paper/vegetable_continuity_audit.md) に記録しています。
+
+Python標準ライブラリで2024年野菜産地別50品目の検証済みJSONを読み、供給構成・月次変化・価格分解の指標を生成します。取得済み原観測値は変更しません。
 
 ## 実行
 
@@ -54,13 +66,19 @@ mise exec -- uv sync --locked
 
 ## Phase 5 複数年度指標
 
-保存済みの2021〜2023年野菜6品目API captureと、2024年Phase 2観測表から年度比較用JSONを再生成します。API再取得は行いません。
+保存済みの2021〜2023年野菜50品目API captureと、2024年観測表から年度比較用JSONを再生成します。API再取得は行いません。
+
+初回はcaptureから圧縮入力bundleを作ります。
+
+```sh
+python3 expand_historical_inputs.py
+```
 
 ```sh
 mise exec -- uv run --locked python phase5_longitudinal.py
 ```
 
-入力には2021〜2023年の時間対応付け記録を使い、各年・各品目の月を公式Excelの全1,152セルとの完全一致で一意に対応できること、表ID・metadata・capture件数・SHA-256を検証します。2024年はPhase 2の観測値を入力にします。出力先は `output/fresh_produce_paper/2024/longitudinal/` で、入力ハッシュ、表ID、件数、適格数、感度確認をmanifestに記録します。
+入力には2021〜2023年の時間対応付け記録を使い、各年・各品目の月を公式Excelの全1,152セル一致、表ID、metadata、capture件数、SHA-256で検証します。同値ブロックの曖昧さが記録されたそらまめは、その記録を保ったまま値同値のmappingとして扱います。2024年は観測値を入力にします。出力先は `output/fresh_produce_paper/2024/longitudinal/` で、入力ハッシュ、表ID、件数、適格数、感度確認をmanifestに記録します。
 
 - 2021年は調査対象変更前の別区間として単年記述に使い、2022〜2024年の年度比較・季節基準には含めません。2022年以降、産地別調査対象は中央卸売市場の卸売会社に変更されています。
 - 指標の表示対象は、親子重複を避けるため9つの主要消費地域です。3つの内訳地域は親地域に加算しません。

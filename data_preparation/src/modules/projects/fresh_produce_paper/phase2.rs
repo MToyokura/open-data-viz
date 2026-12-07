@@ -24,14 +24,6 @@ const OUTPUT: &str = "output/fresh_produce_paper/2024/vegetable_origin";
 const REPRESENTATIVE_OUTPUT: &str = "output/fresh_produce_paper/2024/representative_tables";
 const REPRESENTATIVE_RUNS: &str = "inspections/fresh_produce_paper/runs";
 const EXPECTED_CELLS: usize = 14_976;
-const EXPECTED_PRODUCTS: [(&str, &str); 6] = [
-    ("veg-01", "だいこん"),
-    ("veg-03", "にんじん"),
-    ("veg-07", "はくさい"),
-    ("veg-12", "キャベツ"),
-    ("veg-23", "ブロッコリー"),
-    ("veg-24", "レタス"),
-];
 
 fn sha256(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
@@ -495,13 +487,9 @@ pub fn run() -> Result<()> {
     let products = inventory["products"]
         .as_array()
         .ok_or("candidate inventory products missing")?;
-    let mut selected = Vec::new();
-    for (key, label) in EXPECTED_PRODUCTS {
-        let candidate = products
-            .iter()
-            .find(|item| item["key"].as_str() == Some(key) && item["label"].as_str() == Some(label))
-            .ok_or_else(|| format!("candidate inventory is missing {key} ({label})"))?;
-        selected.push(candidate);
+    let selected: Vec<&Value> = products.iter().collect();
+    if selected.len() != 50 {
+        return Err(format!("expected 50 vegetable candidates, found {}", selected.len()).into());
     }
     let mut built = Vec::new();
     for candidate in &selected {
@@ -509,9 +497,9 @@ pub fn run() -> Result<()> {
     }
     fs::create_dir_all(OUTPUT)?;
     let mut products_manifest = Vec::new();
-    for ((observations, validation, product_manifest), (key, _)) in
-        built.into_iter().zip(EXPECTED_PRODUCTS)
-    {
+    for (observations, validation, product_manifest) in built {
+        let key = observations["source"]["product_key"].as_str()
+            .ok_or("generated observations are missing product key")?;
         let data_path = Path::new(OUTPUT).join(format!("{key}.observations.json"));
         let validation_path = Path::new(OUTPUT).join(format!("{key}.validation.json"));
         let data_bytes = serde_json::to_vec_pretty(&observations)?;
@@ -540,7 +528,7 @@ pub fn run() -> Result<()> {
         &run.join("phase2_manifest.json"),
         &serde_json::to_vec_pretty(&run_manifest)?,
     )?;
-    println!("Generated six 2024 vegetable analysis tables and validation tables in {OUTPUT}");
+    println!("Generated 50 2024 vegetable analysis tables and validation tables in {OUTPUT}");
     println!(
         "Replay manifest: {}",
         run.join("phase2_manifest.json").display()

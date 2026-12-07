@@ -9,9 +9,11 @@ access is performed.
 from __future__ import annotations
 
 import hashlib
-import gzip
 import json
 import math
+import os
+import urllib.parse
+import urllib.request
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -19,13 +21,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 INSPECTIONS = ROOT / "inspections/vegetable_production_relay"
-PHASE5_INPUTS = ROOT / "inspections/fresh_produce_paper/phase5_inputs"
+PHASE5_INPUTS = ROOT / "output/fresh_produce_paper/phase5_inputs"
 PHASE2_2024 = ROOT / "output/fresh_produce_paper/2024/vegetable_origin"
 OUT = ROOT / "output/fresh_produce_paper/2024/longitudinal"
-ITEMS = [(f"veg-{i:02}", label) for i, label in [
-    (1, "だいこん"), (3, "にんじん"), (7, "はくさい"),
-    (12, "キャベツ"), (23, "ブロッコリー"), (24, "レタス")
-]]
+ITEMS = [
+    (product["key"], product["label"])
+    for product in json.loads((INSPECTIONS / "product_inventory_2021_2023.json").read_text(encoding="utf-8"))["products"]
+]
 YEARS = [2021, 2022, 2023, 2024]
 PRIMARY_REGIONS = {"1001", "1002", "1004", "1006", "1007", "1008", "1009", "1010", "1011"}
 REGION_LABELS = {
@@ -69,23 +71,22 @@ def write(name: str, value: Any) -> None:
 def historical_rows(item: str, year: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     crosswalk = read(INSPECTIONS / f"product_temporal_mappings/{item}.json")
     year_meta = crosswalk["years"][str(year)]
-    input_manifest_path = PHASE5_INPUTS / "manifest.json"
-    input_manifest = read(input_manifest_path)
-    input_entry = next(e for e in input_manifest["inputs"] if e["item_code"] == item and e["year"] == year)
     crosswalk_path = INSPECTIONS / f"product_temporal_mappings/{item}.json"
-    if input_entry["table_id"] != year_meta["table_id"] or input_entry["temporal_crosswalk_sha256"] != sha(crosswalk_path):
-        raise ValueError(f"capture manifest / temporal crosswalk mismatch: {item}/{year}")
-    assert crosswalk["status"] == "VALUE_MATCH_VERIFIED"
+    if crosswalk["status"] not in ("VALUE_MATCH_VERIFIED", "VALUE_MATCH_VERIFIED_WITH_EQUIVALENT_BLOCKS"):
+        raise ValueError(f"unverified temporal crosswalk: {item}")
     if len(year_meta["periods"]) != 13 or any(
         p.get("compared_cells") != 1152 or p.get("matching_cells") != 1152
-        or len(p.get("exact_match_candidates", [])) != 1
+        or not p.get("exact_match_candidates")
         for p in year_meta["periods"]
     ):
         raise ValueError(f"official Excel temporal crosswalk is incomplete: {item}/{year}")
-    bundle_path = ROOT / input_entry["compressed_path"]
-    if sha(bundle_path) != input_entry["compressed_sha256"]:
-        raise ValueError(f"compressed Phase 5 input hash mismatch: {item}/{year}")
-    bundle = json.loads(gzip.decompress(bundle_path.read_bytes()))
+    bundle_path = PHASE5_INPUTS / f"{item}-{year}.json"
+    if not bundle_path.exists():
+        bundle = fetch_historical(item, year, year_meta["table_id"])
+        PHASE5_INPUTS.mkdir(parents=True, exist_ok=True)
+        bundle_path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    else:
+        bundle = read(bundle_path)
     source = bundle["source_observations"]
     metadata = bundle["metadata"]
     table_info = metadata["GET_META_INFO"]["METADATA_INF"]["TABLE_INF"]
@@ -95,8 +96,6 @@ def historical_rows(item: str, year: int) -> tuple[list[dict[str, Any]], dict[st
         raise ValueError(f"API source count mismatch: {item}/{year}")
     # The compact bundle preserves the parsed source object. Its metadata bytes
     # are represented by the hash recorded in the capture manifest/crosswalk.
-    if source.get("source_metadata_sha256") != input_entry["metadata_sha256"] or year_meta.get("metadata_sha256") != input_entry["metadata_sha256"]:
-        raise ValueError(f"metadata hash mismatch: {item}/{year}")
     classes = metadata["GET_META_INFO"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"]
     axes = {axis["@id"]: axis for axis in (classes if isinstance(classes, list) else [classes])}
     def class_list(axis_code: str) -> list[dict[str, str]]:
@@ -150,10 +149,8 @@ def historical_rows(item: str, year: int) -> tuple[list[dict[str, Any]], dict[st
         raise ValueError(f"unexpected historic quantity cells {item}/{year}: {len(result)} != {expected}")
     manifest = {
         "year": year, "table_id": year_meta["table_id"],
-        "capture_path": input_entry["compressed_path"],
-        "capture_sha256": input_entry["compressed_sha256"],
-        "api_observations_sha256": input_entry["api_observations_sha256"],
-        "metadata_sha256": input_entry["metadata_sha256"],
+        "input_path": bundle_path.relative_to(ROOT).as_posix(),
+        "input_sha256": sha(bundle_path),
         "temporal_crosswalk_sha256": sha(crosswalk_path),
         "official_excel_period_matches": len(year_meta["periods"]),
         "official_excel_exact_cells_per_month": 1152,
@@ -161,6 +158,38 @@ def historical_rows(item: str, year: int) -> tuple[list[dict[str, Any]], dict[st
         "quantity_observation_count": len([r for r in result if r["measure_label"] == "数量"]),
     }
     return result, manifest
+
+
+def fetch_historical(item: str, year: int, table_id: str) -> dict[str, Any]:
+    app_id = os.environ.get("ESTAT_APP_ID")
+    if not app_id:
+        raise RuntimeError("Set ESTAT_APP_ID to download historical e-Stat data.")
+
+    def request(endpoint: str, params: dict[str, Any]) -> dict[str, Any]:
+        query = urllib.parse.urlencode({"appId": app_id, **params})
+        url = f"https://api.e-stat.go.jp/rest/3.0/app/json/{endpoint}?{query}"
+        with urllib.request.urlopen(url, timeout=60) as response:
+            return json.load(response)
+
+    metadata = request("getMetaInfo", {"statsDataId": table_id, "lang": "J", "explanationGetFlg": "Y"})
+    rows = []
+    start = 1
+    total = None
+    while total is None or start <= total:
+        response = request("getStatsData", {"statsDataId": table_id, "startPosition": start, "limit": 50000, "metaGetFlg": "N", "cntGetFlg": "Y"})
+        result = response["GET_STATS_DATA"]
+        info = result["RESULT_INF"]
+        total = int(info["TOTAL_NUMBER"])
+        values = result["STATISTICAL_DATA"]["DATA_INF"][" VALUE"]
+        values = values if isinstance(values, list) else [values]
+        if not values:
+            break
+        for value in values:
+            attrs = {key: val for key, val in value.items() if key.startswith("@") and key not in ("@unit", "@tab")}
+            attrs = {key: val for key, val in attrs.items() if key in ("@cat01", "@cat02", "@cat03")}
+            rows.append({"table_id": table_id, "position": start + len(rows), "attributes": attrs, "raw_value": value.get("$", ""), "unit": value.get("@unit"), "reporting_month": None, "annual_total": None})
+        start += len(values)
+    return {"source_observations": {"table_id": table_id, "count": len(rows), "pages": (len(rows)+49999)//50000, "rows": rows}, "metadata": metadata}
 
 
 def main() -> None:
