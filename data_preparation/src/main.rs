@@ -17,6 +17,9 @@ fn main() {
     if modules::projects::fresh_produce_paper::phase2::run_command(&args) {
         return;
     }
+    if modules::projects::fresh_produce_paper::analysis::run(&args) {
+        return;
+    }
     if modules::projects::fresh_produce_paper::inspection::run_inspection(&args) {
         return;
     }

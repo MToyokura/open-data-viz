@@ -1,2 +1,14 @@
+#[path = "01_data_inspection.rs"]
 pub mod inspection;
+#[path = "02_data_preparation.rs"]
 pub mod phase2;
+#[path = "07_analysis_commands.rs"]
+pub mod analysis;
+#[path = "03_relay_indicators.rs"]
+pub mod indicators_2024;
+#[path = "04_longitudinal_supply.rs"]
+pub mod longitudinal_supply;
+#[path = "05_stability_analysis.rs"]
+pub mod stability_analysis;
+#[path = "06_market_resilience.rs"]
+pub mod market_comparison_resilience;

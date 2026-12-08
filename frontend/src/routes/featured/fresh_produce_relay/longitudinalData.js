@@ -88,6 +88,9 @@ export async function fetchFreshProduceLongitudinal(signal) {
     const phase7Mismatches = [];
     if (phase7Manifest.schema_version !== 1 || phase7Manifest.phase !== 7) phase7Mismatches.push(`manifest schema/phase=${phase7Manifest.schema_version}/${phase7Manifest.phase}`);
     if (JSON.stringify(phase7Manifest.years) !== JSON.stringify([2022, 2023, 2024])) phase7Mismatches.push(`years=${JSON.stringify(phase7Manifest.years)}`);
+    if (typeof phase7Manifest.integration_assessment?.needed !== "string") {
+      phase7Mismatches.push("integration_assessment.needed がmanifestにありません");
+    }
     const phase7Counts = [
       ["phase7_market_monthly", phase7MarketMonthly.length, phase7Manifest.row_counts.market_monthly],
       ["phase7_market_comparisons", phase7MarketComparisons.length, phase7Manifest.row_counts.market_comparisons],

@@ -11,7 +11,7 @@
 | 主要データソース     | e-Stat「青果物卸売市場調査」                                 |
 | 研究領域             | 農業経済学・農産物流通論・経済地理学・空間経済学・計量経済学 |
 | データ取得・前処理   | Rust（既存の `data_preparation/`）                           |
-| 統計分析             | Python（`data_preparation/analysis/fresh_produce_paper/`）           |
+| 統計分析             | Rust（`data_preparation/`）。Pythonエコシステムが必要な分析に限りPythonを使う |
 | ウェブアプリ         | SvelteKit / Svelte 5                                         |
 | ウェブ公開           | サイト本体はGitHub Pages、生成データはGoogle Cloud Storage等の外部ストレージから配信 |
 | 研究方針             | 公的統計に基づく実証研究・オープンサイエンス                 |
@@ -101,7 +101,7 @@
 | 研究本文         | 研究背景・方法・結果・考察・結論 |
 | データ出典・一次データ | 公表元、統計表ID・表番号、取得条件・取得日 |
 | データ処理コード | Rustによるデータ取得・整形・検証処理 |
-| 分析コード       | Pythonによる指標計算・統計分析・計量分析（`data_preparation/analysis/fresh_produce_paper/`） |
+| 分析コード       | Rustによる指標計算・統計分析・計量分析。statsmodels等のPythonエコシステムが必要な分析に限りPythonを使う |
 | 可視化コード     | SvelteKit / Svelte 5上のJavaScriptによる図表・地図描画 |
 | 分析結果         | 推定結果・標準誤差・信頼区間等   |
 | 研究上の制約     | 観測可能な範囲と解釈上の限界     |
@@ -239,7 +239,7 @@
 | 国産・輸入別統計           | 国産・輸入別数量等                 | 輸入による供給補完   |
 | 調査メタデータ             | 分類・対象範囲・単位・調査制度     | データ整合性の確認   |
 
-Rustで2024年の野菜6品目の産地別統計と、代表3表（札幌の野菜市場別、みかんの産地別、淀橋の果実市場別）を整形済みである。代表市場表には月別数量・価格と年計数量・価額・価格がある。市場間比較では、保存済みAPI応答とPythonの取得・分析処理を使い、札幌・大田のだいこんについて2022〜2024年の月次価格・数量を比較した。消費地域別の産地統計と市場別統計は、集計単位を分けて扱う。対象市場の拡大と共和分・市場統合の判定は今後の課題である。 [取得・前処理結果](../../data_preparation/inspections/fresh_produce_paper/phase2_results.md) · [市場間比較結果](../../data_preparation/inspections/fresh_produce_paper/phase7_results.md)
+Rustで2024年の野菜6品目の産地別統計と、代表3表（札幌の野菜市場別、みかんの産地別、淀橋の果実市場別）を整形済みである。代表市場表には月別数量・価格と年計数量・価額・価格がある。市場間比較では、保存済みAPI応答を使い、札幌・大田のだいこんについて2022〜2024年の月次価格・数量を比較した。消費地域別の産地統計と市場別統計は、集計単位を分けて扱う。対象市場の拡大と共和分・市場統合の判定は今後の課題である。 [取得・前処理結果](../../data_preparation/inspections/fresh_produce_paper/phase2_results.md) · [市場間比較結果](../../data_preparation/inspections/fresh_produce_paper/phase7_results.md)
 
 ## 10.3 分析期間
 
@@ -1719,8 +1719,8 @@ Exposure_{i,r,t}
 | e-Stat等からのデータ取得・前処理 | Rust（`data_preparation/` の既存実装を利用・拡張） |
 | 調査・取得・検証記録 | `data_preparation/inspections/fresh_produce_paper/`、`data_preparation/inspections/vegetable_production_relay/` |
 | 分析用データ・分析結果 | JSON等のファイル（`data_preparation/output/`） |
-| 統計分析・指標計算・計量分析 | Python（`data_preparation/analysis/fresh_produce_paper/`） |
-| 分析環境 | 現行スクリプトはPython標準ライブラリを使用し、実行環境はmiseとuvで管理する |
+| 統計分析・指標計算・計量分析 | Rust（`data_preparation/`） |
+| Pythonの利用条件 | statsmodels等のPythonエコシステムが必要な分析に限る。標準ライブラリだけで実装できる既存分析はRustへ移す |
 | 分析結果の受け渡し | フロントエンドで利用できるJSON等の静的データ |
 | バージョン管理 | Git（repo 既存構成に従う） |
 
@@ -1753,13 +1753,13 @@ GitHub Pagesにはフロントエンドを配置し、画面表示に必要な�
 | e-Stat等からのデータ取得 | ◎ | △ | ― |
 | 既存データの前処理・配信用データ生成 | ◎ | △ | ― |
 | データ品質検証 | ◎ | ◎ | ― |
-| 指標算出・統計分析・計量分析 | ― | ◎ | ― |
-| 論文で報告する分析結果の確定 | ― | ◎ | ― |
-| 確定結果の公開用データ生成 | △ | ◎ | ― |
+| 指標算出・統計分析・計量分析 | ◎ | Pythonエコシステムが必要な分析のみ | ― |
+| 論文で報告する分析結果の確定 | ◎ | Pythonエコシステムが必要な分析のみ | ― |
+| 確定結果の公開用データ生成 | ◎ | Pythonエコシステムが必要な分析のみ | ― |
 | 論文本文・図表・画面の実装 | ― | ― | ◎ |
 | インタラクティブ表示・絞り込み | ― | ― | ◎ |
 
-Rustがパイロットの取得・前処理を担い、Pythonは指標計算・分析・公開用JSONの生成に加え、追加の市場別API入力の取得にも使う。論文に採用する実証結果は、再実行可能なコードと分析記録に基づいて確定する。 [分析の実行手順](../../data_preparation/analysis/fresh_produce_paper/README.md)
+Rustがデータ取得・前処理・指標計算・分析・公開用JSON生成を担う。Pythonはstatsmodels等のPythonエコシステムが必要な分析に限って使い、標準ライブラリだけで実装できる処理はRustに置く。論文に採用する実証結果は、再実行可能なコードと分析記録に基づいて確定する。 [分析の実行手順](../../data_preparation/analysis/fresh_produce_paper/README.md)
 
 SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作、比較および探索を担当する。
 
@@ -1782,7 +1782,7 @@ SvelteKit / Svelte 5は、主として確定した分析結果の表示、操作
                         │
          ┌──────────────┼──────────────┐
          │              │              │
-     Python：指標計算・統計分析・計量分析
+     Rust：指標計算・統計分析・計量分析
          │              │              │
          └──────────────┼──────────────┘
                         │
@@ -1936,7 +1936,7 @@ open_data_viz/
 ├── data_preparation/
 │   ├── src/                         # Rustによる取得・前処理
 │   ├── analysis/
-│   │   └── fresh_produce_paper/      # Python分析コード・実行環境・再生成手順
+│   │   └── fresh_produce_paper/      # 分析の再生成手順・補助資料
 │   ├── inspections/                 # 調査・取得・検証記録
 │   │   ├── fresh_produce_paper/      # カタログ・結果記録・保存済み入力
 │   │   └── vegetable_production_relay/ # 既存の調査記録・サンプル・実験
@@ -1950,7 +1950,7 @@ open_data_viz/
 └── plans/fresh_produce_paper/overview.md
 ```
 
-Rustの研究用取得・前処理は `data_preparation/src/modules/projects/fresh_produce_paper/` にある。Pythonの分析スクリプトと実行環境の定義は `data_preparation/analysis/fresh_produce_paper/` にある。
+Rustの研究用取得・前処理・分析は `data_preparation/src/modules/projects/fresh_produce_paper/` にある。`data_preparation/analysis/fresh_produce_paper/` は分析の再生成手順と補助資料を置く。
 
 調査記録と保存済みの再生成用入力は `inspections/`、加工・分析の生成物は `output/` に置く。
 
@@ -2364,7 +2364,7 @@ O=1-R
 |  12 | 分析結果の頑健性を検証する                         |
 |  13 | 先行研究との比較によって独自性を確定する           |
 |  14 | データから説明可能な範囲を超えた結論を導かない     |
-|  15 | Rustによる取得・前処理、Pythonによる分析、SvelteKitによる公開の実装範囲を明示する |
+|  15 | Rustによる取得・前処理・分析、Pythonエコシステムを要する分析、SvelteKitによる公開の実装範囲を明示する |
 |  16 | 可視化による探索と仮説検証を区別する               |
 |  17 | データ・コード・分析方法の透明性を確保する         |
 |  18 | 研究成果のバージョン管理を実施する                 |

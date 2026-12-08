@@ -5,32 +5,23 @@
 野菜50品目の2021〜2024年出典・月対応検証と、果実の候補表をまとめた台帳は次で再生成します。
 
 ```sh
-python3 build_adoption_ledger.py
+cd data_preparation
+cargo run --locked -- fresh-produce-paper-build-adoption-ledger
 ```
 
 出力先は `data_preparation/inspections/fresh_produce_paper/product_year_adoption.json` です。野菜の2022〜2024年比較は候補として記録し、調査範囲・定義の連続性を個別確認するまで確定採用とはしません。2021年は別区間です。果実のみかんは上位産地表のためカバー率付きの記述に限定し、全産地を母集団とする集中度は対象外です。「その他の国産果実」はAPI/公式Excelの照合が済むまで保留します。
 
 野菜50品目の年度比較可能性の一次判定と未解決点は [`vegetable_continuity_audit.md`](../../inspections/fresh_produce_paper/vegetable_continuity_audit.md) に記録しています。
 
-Python標準ライブラリで2024年野菜産地別50品目の検証済みJSONを読み、供給構成・月次変化・価格分解の指標を生成します。取得済み原観測値は変更しません。
+Rustで2024年野菜産地別50品目の検証済みJSONを読み、供給構成・月次変化・価格分解の指標を生成します。取得済み原観測値は変更しません。
 
 ## 実行
 
-Phase 2の入力がある状態で、このPython分析プロジェクトのディレクトリから実行します。`mise.toml` はPython 3.15とuv 0.13.13を指定し、`pyproject.toml` はコードが対応するPython 3.10以上を宣言します。パッケージ依存は現在ありません。
+Phase 2の入力がある状態で、リポジトリのルートから実行します。
 
 ```sh
-mise install
-mise exec -- uv sync --locked
-mise exec -- uv run --locked python phase3_indicators.py
+cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-paper-phase3-indicators
 ```
-
-依存・環境の同期は次で行います。
-
-```sh
-mise exec -- uv sync --locked
-```
-
-新しいPythonパッケージを追加する場合は `mise exec -- uv add <package>` で `pyproject.toml` と `uv.lock` を更新し、変更したlockfileをコミットします。
 
 入力がない場合は先にPhase 2のオフライン再生成を実行します。
 
