@@ -57,7 +57,7 @@ GCS_BUCKET=gs://YOUR_BUCKET
 
 ### 青果物研究 Phase 3・5〜8 データ
 
-保存済み入力から野菜産地別50品目と検証済み果実表（現行入力はみかん）のPhase 3指標を作成します。Phase 3の現行生成器はRustコマンド `fresh-produce-paper-phase3-indicators` で、旧Python生成器 `phase3_indicators.py` は現行のカタログ・品目別詳細JSONを作らないため使用しません。Phase 3は軽量 `catalog.json` と `items/<item_code>.json` を生成します。ブラウザーはカタログを先に読み、選択後に該当品目の詳細JSONだけを取得します。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
+保存済み入力から野菜産地別50品目と検証済み果実表（現行入力はみかん）のPhase 3指標・第4章EDAを作成します。生成器はRustコマンド `fresh-produce-paper-phase3-indicators` です。`catalog.json`、`chapter4_analysis.json`、`items/<item_code>.json` を生成し、品目・地域・月別適格性、90/95/99%感度、全品目比較、探索的な事例選定をmanifestに記録します。ブラウザーはカタログと第4章分析JSONを読み、品目選択後に該当する詳細JSONを取得します。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
 
 Phase 5の年度比較データは、同じPython環境から `phase5_longitudinal.py` を実行して生成します。2021〜2023年は保存済みcaptureと公式Excel対応付けを入力にし、2024年はPhase 2観測表を使います。GCSには `fresh_produce_paper/2024/longitudinal/` 以下へ公開され、フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/longitudinal/<filename>.json` です。公開する前に、dry-runで両ディレクトリのファイル名と圧縮サイズを確認します。
 

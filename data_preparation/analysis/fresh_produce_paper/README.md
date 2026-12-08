@@ -29,7 +29,7 @@ cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-
 ./data_preparation/scripts/prepare.sh run -- fresh-produce-phase2-vegetable-origin-2024
 ```
 
-既定の入力先は `data_preparation/output/fresh_produce_paper/2024/vegetable_origin/` と `representative_tables/`、出力先は `data_preparation/output/fresh_produce_paper/2024/indicators/` です。Phase 3コマンドに入出力先の引数はありません。入力ハッシュ・表ID・生成コードと出力ファイルのSHA-256をmanifestに記録します。
+既定の入力先は `data_preparation/output/fresh_produce_paper/2024/vegetable_origin/` と `representative_tables/`、出力先は `data_preparation/output/fresh_produce_paper/2024/indicators/` です。Phase 3コマンドに入出力先の引数はありません。入力ハッシュ・表ID・生成コードと出力ファイルのSHA-256をmanifestに記録します。Phase 3の後にRustで第4章EDAも再生成し、`chapter4_analysis.json` と `inspections/fresh_produce_paper/chapter4_eda.md` に適格性、90/95/99%感度、全品目の比較、探索的な品目選定を出力します。
 
 ## 定義と利用条件
 
@@ -51,9 +51,10 @@ cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-
 | `transitions.json` | 隣接月の構成変化、重複度、主要産地切替と判定理由 |
 | `price_decompositions.json` | 共通産地による価格分解、対象数量比、片月のみ数量・価格欠測・不明数量の除外記録 |
 | `seasonal_summaries.json` | 品目×地域の2024年隣接月平均変化。複数年季節標準が未定義である理由 |
+| `chapter4_analysis.json` | 品目・地域・月別適格性、閾値感度、全品目分布、散布図用遷移データ、個別品目選定 |
 | `manifest.json` | 入力・出力ハッシュ、数式例、利用条件、件数、適格行数 |
 
-第4章の可視化向けに、Phase 3は `catalog.json` と `items/{item_code}.json` も生成します。カタログには品目一覧・親消費地域・品目別の月次要約を収録し、個別JSONには選択品目の月次指標・遷移・産地シェアを収録します。果実は野菜と同じ全産地パネルがあるとは限らないため、確認済みの品目は `analysis_kind` と注意書きを付けて別枠で出力します。ブラウザーはカタログを先に取得し、読者が品目を選んだ後に当該詳細JSONを取得します。
+第4章の可視化向けに、Phase 3は `catalog.json`、`chapter4_analysis.json`、`items/{item_code}.json` も生成します。カタログには品目一覧・親消費地域・品目×地域×月の適格性と要約を収録し、分析JSONには閾値感度、全品目分布、遷移点、選定記録を収録します。個別JSONには選択品目の月次指標・遷移・産地シェアを収録します。果実は野菜と同じ全産地パネルがあるとは限らないため、確認済みの品目は `analysis_kind` と注意書きを付けて別枠で出力します。ブラウザーはカタログと第4章分析JSONを取得し、読者が品目を選んだ後に当該詳細JSONを取得します。
 
 ファイルはすべてJSON配列またはJSONオブジェクトです。Phase 4では品目・地域・月で絞り込み、各指標の適格フラグ・理由・分母・カバー率と一緒に表示してください。Phase 2の原出典、単位、特殊値の説明は[Phase 3引き継ぎ](../../inspections/fresh_produce_paper/phase3_handoff.md)を参照。
 

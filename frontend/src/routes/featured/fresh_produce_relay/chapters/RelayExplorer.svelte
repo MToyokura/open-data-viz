@@ -1,97 +1,150 @@
 <script>
   import { onMount } from "svelte";
   import {
+    fetchFreshProduceChapterAnalysis,
     fetchFreshProduceChapterCatalog,
     fetchFreshProduceChapterItem,
   } from "../freshProduceData.js";
 
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterCatalog>>} ChapterCatalog */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterItem>>} ChapterItemDetails */
+  /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterAnalysis>>} ChapterAnalysis */
 
   let catalog = $state.raw(/** @type {ChapterCatalog | null} */ (null));
+  let analysis = $state.raw(/** @type {ChapterAnalysis | null} */ (null));
   let detail = $state.raw(/** @type {ChapterItemDetails | null} */ (null));
   let selectedItem = $state("");
   let selectedRegion = $state("");
+  let overviewRegion = $state("");
   let selectedMonth = $state(1);
+  let threshold = $state(95);
   let loadingCatalog = $state(true);
   let loadingDetail = $state(false);
   let errorMessage = $state("");
+  /** @type {AbortController | undefined} */
   let requestController;
 
-  const vegetableSummaries = $derived.by(() => {
-    if (!catalog) return [];
-    return catalog.item_month_summaries
-      .map((item) => {
-        const values = item.months
-          .map((month) => month.median_hhi)
-          .filter((value) => value != null)
-          .sort((a, b) => a - b);
-        const middle = Math.floor(values.length / 2);
-        const median = values.length
-          ? values.length % 2
-            ? values[middle]
-            : (values[middle - 1] + values[middle]) / 2
-          : null;
-        return { ...item, median_hhi_across_months: median };
-      })
-      .sort(
-        (a, b) =>
-          (b.median_hhi_across_months ?? -1) -
-          (a.median_hhi_across_months ?? -1),
-      );
+  const vegetables = $derived(catalog?.items.filter((item) => item.group === "vegetable") ?? []);
+  const parentRegions = $derived(catalog?.regions.filter((region) => !region.is_subset) ?? []);
+  const overviewRows = $derived.by(() => {
+    const rows = catalog?.item_region_summaries?.filter(
+      (row) => row.region_code === overviewRegion && row.threshold === threshold,
+    ) ?? [];
+    const summary = catalog?.item_threshold_summaries ?? [];
+    return [...vegetables].map((item) => ({
+      ...item,
+      region: rows.find((row) => row.item_code === item.code),
+      threshold: summary.find((row) => row.item_code === item.code)?.thresholds?.[String(threshold)],
+      eligibility: catalog?.eligibility?.find(
+        (row) => row.item_code === item.code && row.region_code === overviewRegion,
+      ),
+    })).sort((a, b) => (a.region?.hhi?.median ?? -1) - (b.region?.hhi?.median ?? -1));
   });
-  const monthlyRows = $derived(
+  const monthlyOverview = $derived(
+    analysis?.monthly_cells?.filter((row) => row.region_code === overviewRegion) ?? [],
+  );
+  const transitionPoints = $derived(
+    analysis?.transition_points?.filter(
+      (row) => row.region_code === overviewRegion && row.threshold === threshold,
+    ) ?? [],
+  );
+  const selectedMonthly = $derived(
     detail?.monthly_indicators
       .filter((row) => row.region_code === selectedRegion)
       .sort((a, b) => a.month - b.month) ?? [],
   );
-  const current = $derived(
-    monthlyRows.find((row) => row.month === selectedMonth),
-  );
-  const previous = $derived(
-    detail?.item.group === "fruit"
-      ? undefined
-      : monthlyRows.find((row) => row.month === selectedMonth - 1),
-  );
-  const transition = $derived(
-    detail?.transitions.find(
-      (row) =>
-        row.region_code === selectedRegion && row.to_month === selectedMonth,
-    ),
-  );
+  const current = $derived(selectedMonthly.find((row) => row.month === selectedMonth));
+  const previous = $derived(selectedMonthly.find((row) => row.month === selectedMonth - 1));
+  const previousEligible = $derived(Boolean(previous &&
+    previous.published_quantity_t != null && previous.published_quantity_t > 0 &&
+    previous.origin_quantity_sum_t != null && previous.origin_quantity_sum_t > 0 &&
+    previous.origin_quantity_coverage_percent != null && previous.origin_quantity_coverage_percent >= threshold));
   const currentOrigins = $derived(
     detail?.origin_shares
-      .filter(
-        (row) =>
-          row.region_code === selectedRegion && row.month === selectedMonth,
-      )
+      .filter((row) => row.region_code === selectedRegion && row.month === selectedMonth)
       .sort((a, b) => b.quantity_t - a.quantity_t) ?? [],
   );
   const previousOrigins = $derived(
-    detail?.item.group === "fruit"
-      ? []
-      : detail?.origin_shares
-      .filter(
-        (row) =>
-          row.region_code === selectedRegion &&
-          row.month === selectedMonth - 1,
-      ) ?? [],
+    previousEligible ? detail?.origin_shares.filter(
+      (row) => row.region_code === selectedRegion && row.month === selectedMonth - 1,
+    ) ?? [] : [],
   );
   const originComparison = $derived.by(() => {
-    const oldByCode = new Map(
-      previousOrigins.map((row) => [row.origin_code, row]),
+    const oldMap = Object.fromEntries(previousOrigins.map((row) => [row.origin_code, row]));
+    const currentMap = Object.fromEntries(currentOrigins.map((row) => [row.origin_code, row]));
+    const all = [...previousOrigins, ...currentOrigins].reduce(
+      (result, row) => {
+        result[row.origin_code] = row;
+        return result;
+      },
+      /** @type {Record<string, {origin_label: string}>} */ ({}),
     );
-    const currentByCode = new Map(
-      currentOrigins.map((row) => [row.origin_code, row]),
-    );
-    const rows = new Map([...previousOrigins, ...currentOrigins].map((row) => [row.origin_code, row]));
-    return [...rows].map(([code, row]) => ({
+    return Object.entries(all).map(([code, origin]) => ({
       code,
-      label: row.origin_label,
-      oldShare: oldByCode.get(code)?.share ?? 0,
-      currentShare: currentByCode.get(code)?.share ?? 0,
-      currentQuantity: currentByCode.get(code)?.quantity_t ?? 0,
-    })).sort((a, b) => Math.max(b.oldShare, b.currentShare) - Math.max(a.oldShare, a.currentShare));
+      label: origin.origin_label,
+      previous: oldMap[code]?.share ?? 0,
+      current: currentMap[code]?.share ?? 0,
+      quantity: currentMap[code]?.quantity_t ?? 0,
+    })).sort((a, b) => Math.max(b.previous, b.current) - Math.max(a.previous, a.current));
+  });
+  const originTimeline = $derived.by(() => {
+    const selectedDetail = detail;
+    if (!selectedDetail || selectedDetail.item.group === "fruit") return { origins: [], months: [] };
+    /** @type {Record<string, number>} */
+    const annualTotals = {};
+    for (const row of selectedDetail.origin_shares.filter((entry) => entry.region_code === selectedRegion)) {
+      annualTotals[row.origin_code] = (annualTotals[row.origin_code] ?? 0) + row.quantity_t;
+    }
+    const topCodes = Object.entries(annualTotals).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([code]) => code);
+    const labels = /** @type {Record<string, string>} */ (Object.fromEntries(selectedDetail.origin_shares.map((row) => [row.origin_code, row.origin_label])));
+    const origins = [...topCodes.map((code) => ({ code, label: labels[code] ?? code })), { code: "__other__", label: "その他" }];
+    const months = selectedMonthly.map((row) => {
+      const eligible = row.published_quantity_t != null && row.published_quantity_t > 0 &&
+        row.origin_quantity_sum_t != null && row.origin_quantity_sum_t > 0 &&
+        row.origin_quantity_coverage_percent != null && row.origin_quantity_coverage_percent >= threshold;
+      const rows = selectedDetail.origin_shares.filter((entry) => entry.region_code === selectedRegion && entry.month === row.month);
+      const shares = /** @type {Record<string, number>} */ (Object.fromEntries(rows.map((entry) => [entry.origin_code, entry.share])));
+      const segments = origins.map((origin) => ({
+        ...origin,
+        share: origin.code === "__other__"
+          ? rows.filter((entry) => !topCodes.includes(entry.origin_code)).reduce((sum, entry) => sum + entry.share, 0)
+          : (shares[origin.code] ?? 0),
+      }));
+      return { month: row.month, eligible, segments };
+    });
+    return { origins, months };
+  });
+  const originColors = ["#176b5b", "#275d96", "#9a5b00", "#75469a", "#a94343", "#64748b"];
+  const currentHhi = $derived.by(() => {
+    if (!current || !currentEligible) return null;
+    const total = currentOrigins.reduce((sum, row) => sum + row.share * row.share, 0);
+    return total;
+  });
+  const currentEligible = $derived(
+    Boolean(current && current.published_quantity_t != null && current.published_quantity_t > 0 &&
+      current.origin_quantity_sum_t != null && current.origin_quantity_sum_t > 0 &&
+      current.origin_quantity_coverage_percent != null && current.origin_quantity_coverage_percent >= threshold),
+  );
+  const currentUnavailableReason = $derived.by(() => {
+    if (!current || current.published_quantity_t == null || current.published_quantity_t <= 0) return "公表数量が正の数値ではありません";
+    if (current.origin_quantity_sum_t == null || current.origin_quantity_sum_t <= 0) return "正の産地表示数量がありません";
+    if (current.origin_quantity_coverage_percent == null) return "産地内訳カバー率がありません";
+    if (current.origin_quantity_coverage_percent < threshold) return "産地内訳カバー率が選択基準を下回っています";
+    return "適格です";
+  });
+  const currentTransition = $derived.by(() => {
+    if (!currentEligible || !previousEligible) return null;
+    const oldMap = /** @type {Record<string, number>} */ (Object.fromEntries(previousOrigins.map((row) => [row.origin_code, row.share])));
+    const newMap = /** @type {Record<string, number>} */ (Object.fromEntries(currentOrigins.map((row) => [row.origin_code, row.share])));
+    const origins = new Set([...Object.keys(oldMap), ...Object.keys(newMap)]);
+    const change = 0.5 * [...origins].reduce(
+      (sum, code) => sum + Math.abs((oldMap[code] ?? 0) - (newMap[code] ?? 0)), 0,
+    );
+    const oldTop = previousOrigins.reduce((best, row) => !best || row.quantity_t > best.quantity_t ? row : best,
+      /** @type {ChapterItemDetails["origin_shares"][number] | null} */ (null));
+    const newTop = currentOrigins.reduce((best, row) => !best || row.quantity_t > best.quantity_t ? row : best,
+      /** @type {ChapterItemDetails["origin_shares"][number] | null} */ (null));
+    return { change, switched: oldTop?.origin_code !== newTop?.origin_code };
   });
 
   onMount(() => {
@@ -106,23 +159,30 @@
   /** @param {AbortSignal} signal */
   async function loadCatalog(signal) {
     loadingCatalog = true;
-    errorMessage = "";
     try {
-      catalog = await fetchFreshProduceChapterCatalog(signal);
-      const first = catalog.items.find((item) => item.group === "vegetable") ?? catalog.items[0];
+      const [loadedCatalog, loadedAnalysis] = await Promise.all([
+        fetchFreshProduceChapterCatalog(signal),
+        fetchFreshProduceChapterAnalysis(signal),
+      ]);
+      catalog = loadedCatalog;
+      analysis = loadedAnalysis;
+      overviewRegion = loadedCatalog.regions.find((region) => !region.is_subset)?.code ?? "";
+      const first = loadedCatalog.items.find((item) => item.group === "vegetable");
       if (first) await selectItem(first.code);
     } catch (error) {
-      if (!signal.aborted) {
-        errorMessage = error instanceof Error ? error.message : "品目一覧を読み込めませんでした。";
-      }
+      if (!signal.aborted) errorMessage = error instanceof Error ? error.message : "分析データを読み込めませんでした。";
     } finally {
       if (!signal.aborted) loadingCatalog = false;
     }
   }
 
-  /** @param {string} code */
-  async function selectItem(code) {
-    if (!catalog || !code || code === selectedItem && detail) return;
+  /** @param {string} code @param {string | null} [regionCode] */
+  async function selectItem(code, regionCode = null) {
+    if (!catalog || !code) return;
+    if (code === selectedItem && detail) {
+      if (regionCode && detail.regions.some((region) => region.code === regionCode)) selectedRegion = regionCode;
+      return;
+    }
     selectedItem = code;
     selectedRegion = "";
     selectedMonth = 1;
@@ -136,7 +196,9 @@
       const loaded = await fetchFreshProduceChapterItem(catalog, code, controller.signal);
       if (selectedItem !== code || controller.signal.aborted) return;
       detail = loaded;
-      selectedRegion = loaded.regions[0]?.code ?? "";
+      selectedRegion = regionCode && loaded.regions.some((region) => region.code === regionCode)
+        ? regionCode
+        : loaded.regions[0]?.code ?? "";
     } catch (error) {
       if (!controller.signal.aborted && selectedItem === code) {
         errorMessage = error instanceof Error ? error.message : "品目の詳細を読み込めませんでした。";
@@ -148,69 +210,91 @@
 
   /** @param {number | null | undefined} value @param {number} [digits] */
   function format(value, digits = 3) {
-    return value == null || !Number.isFinite(Number(value))
-      ? "—"
-      : Number(value).toLocaleString("ja-JP", { maximumFractionDigits: digits });
+    return value == null || !Number.isFinite(Number(value)) ? "—" :
+      Number(value).toLocaleString("ja-JP", { maximumFractionDigits: digits });
   }
-
   /** @param {number | null | undefined} value */
   function percent(value) {
-    return value == null || !Number.isFinite(Number(value))
-      ? "—"
-      : `${(Number(value) * 100).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}%`;
+    return value == null || !Number.isFinite(Number(value)) ? "—" :
+      (Number(value) * 100).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "%";
   }
+  /** @param {number | null | undefined} value */
+  function coveragePercent(value) {
+    return value == null || !Number.isFinite(Number(value)) ? "—" :
+      Number(value).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "%";
+  }
+  /** @param {string} value */
+  function stateLabel(value) {
+    return ({
+      reported: "数値報告",
+      below_display_unit: "表示単位未満（0）",
+      no_fact: "事実なし（-）",
+      unknown_or_uncollected: "不詳・調査なし（…）",
+    })[value] ?? value;
+  }
+  /** @param {ChapterItemDetails["monthly_indicators"][number] | undefined} row */
+  function coverage(row) {
+    return row?.origin_quantity_coverage_percent == null ? null : row.origin_quantity_coverage_percent;
+  }
+  /** @param {string} itemCode @param {string} regionCode */
+  function eligibilityCell(itemCode, regionCode) {
+    return catalog?.eligibility.find((row) => row.item_code === itemCode && row.region_code === regionCode);
+  }
+  /** @param {string} itemCode @param {number} month */
+  function monthlyCell(itemCode, month) {
+    return monthlyOverview.find((row) => row.item_code === itemCode && row.month === month);
+  }
+  /** @param {number} value */
+  function scatterX(value) { return 44 + Math.max(0, Math.min(1, value)) * 470; }
+  /** @param {boolean} switched */
+  function scatterY(switched) { return switched ? 72 : 145; }
 </script>
 
 <section class="eda" aria-labelledby="eda-title">
   <div class="section-heading">
     <p class="eyebrow">全品目の探索</p>
-    <h2 id="eda-title">まず全体を見て、関心のある品目を選ぶ</h2>
-    <p>
-      2024年の野菜50品目を同じ尺度で比較します。品目を選ぶと、その品目の詳細データを読み込みます。果実は産地の掲載条件が異なるため、野菜の集中度比較とは分けて表示します。
-    </p>
+    <h2 id="eda-title">全体分布から品目別の産地構成へ</h2>
+    <p>2024年の野菜50品目を等しい尺度で比較し、地域・カバー率基準を選んで詳細を確認します。果実は掲載産地の範囲が異なるため別枠です。</p>
   </div>
 
   {#if loadingCatalog}
-    <p role="status">全品目の軽量カタログを読み込んでいます。</p>
+    <p role="status">50品目の分析データを読み込んでいます。</p>
   {:else if errorMessage && !catalog}
     <p role="alert">{errorMessage}</p>
   {:else if catalog}
     <section class="overview" aria-labelledby="overview-title">
-      <div class="section-heading compact">
-        <h3 id="overview-title">野菜50品目の月間HHI分布</h3>
-        <p>各品目について、9親地域の適格月別HHIの中央値を月ごとに計算し、12か月の中央値で並べています。品目ごとの適格月数も併記します。</p>
+      <h3 id="overview-title">適格性と全品目分布</h3>
+      <p>単位は品目×親消費地域×月です。HHIとシェアは正の報告数量の構成から計算し、適格外・未観測をゼロとして扱いません。</p>
+      <div class="controls">
+        <label>消費地域
+          <select bind:value={overviewRegion}>
+            {#each parentRegions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
+          </select>
+        </label>
+        <label>産地内訳カバー率基準
+          <select bind:value={threshold}>
+            <option value={90}>90%</option><option value={95}>95%（主基準）</option><option value={99}>99%</option>
+          </select>
+        </label>
       </div>
-      <div class="overview-list">
-        {#each vegetableSummaries as item (item.item_code)}
-          <button
-            type="button"
-            class="overview-row"
-            aria-label={`${item.item_label}を選択。12か月中央値HHI ${format(item.median_hhi_across_months)}`}
-            aria-pressed={selectedItem === item.item_code}
-            onclick={() => selectItem(item.item_code)}
-          >
-            <span class="overview-name">{item.item_label}</span>
-            <span class="overview-track" aria-hidden="true">
-              <span class="overview-bar" style:--value={`${100 * (item.median_hhi_across_months ?? 0)}%`}></span>
-            </span>
-            <span class="overview-value">{format(item.median_hhi_across_months)} · 適格月 {item.months.reduce((sum, month) => sum + month.eligible_region_count, 0)}</span>
-          </button>
-        {/each}
-      </div>
+      <p class="note">対象年：2024年 · 親消費地域：9区分 · カバー率＝正の産地表示数量÷公表卸売数量。2024年単年の月差を反復する季節性とは解釈しません。</p>
 
-      <div class="heatmap-wrap">
+      <div class="table-wrap">
         <table class="heatmap">
-          <caption>品目・月別のHHI中央値（9親地域）</caption>
-          <thead>
-            <tr><th scope="col">品目</th>{#each catalog.months as month (month.month)}<th scope="col">{month.month}月</th>{/each}</tr>
-          </thead>
+          <caption>品目×親消費地域の適格月数（選択した基準、0〜12）</caption>
+          <thead><tr><th scope="col">品目</th>
+            {#each parentRegions as region (region.code)}<th scope="col">{region.label}</th>{/each}
+          </tr></thead>
           <tbody>
-            {#each vegetableSummaries as item (item.item_code)}
-              <tr>
-                <th scope="row"><button type="button" onclick={() => selectItem(item.item_code)}>{item.item_label}</button></th>
-                {#each item.months as month (month.month)}
-                  <td class:missing={month.median_hhi == null} style:--value={month.median_hhi ?? 0} aria-label={`${item.item_label} ${month.month}月、HHI中央値 ${format(month.median_hhi)}、適格地域${month.eligible_region_count}件`}>
-                    {format(month.median_hhi, 2)}
+            {#each vegetables as item (item.code)}
+              <tr><th scope="row"><button type="button" onclick={() => selectItem(item.code)}>{item.label}</button></th>
+                {#each parentRegions as region (region.code)}
+                  {@const cell = eligibilityCell(item.code, region.code)}
+                  {@const count = cell?.thresholds?.[String(threshold)]?.eligible_month_count ?? 0}
+                  <td class={{ missing: count === 0 }} style:--value={count / 12}
+                    aria-label={item.label + "・" + region.label + "：適格月" + count + "/12、カバー率中央値" + format(cell?.median_coverage_percent, 1) + "%"}
+                    title={item.label + "・" + region.label + "：適格月" + count + "/12、カバー率中央値" + format(cell?.median_coverage_percent, 1) + "%"}>
+                    {count}
                   </td>
                 {/each}
               </tr>
@@ -218,19 +302,102 @@
           </tbody>
         </table>
       </div>
-      <p class="note">色はHHI中央値（0〜1）を示します。空欄は適格地域がない月で、HHI 0を意味しません。</p>
+      <p class="note">色が濃いほど適格月数が多く、0件は指標が適格な月がないことを表します。セルの説明にはカバー率中央値を含みます。</p>
+
+      <div class="table-wrap">
+        <table class="heatmap">
+          <caption>{overviewRegion}・品目×月のHHI（{threshold}%基準）</caption>
+          <thead><tr><th scope="col">品目</th>
+            {#each catalog.months as month (month.month)}<th scope="col">{month.month}月</th>{/each}
+          </tr></thead>
+          <tbody>
+            {#each overviewRows as item (item.code)}
+              <tr><th scope="row"><button type="button" onclick={() => selectItem(item.code)}>{item.label}</button></th>
+                {#each catalog.months as month (month.month)}
+                  {@const cell = monthlyCell(item.code, month.month)}
+                  {@const value = cell?.thresholds?.[String(threshold)]?.hhi}
+                  <td class={{ missing: value == null }} style:--value={value ?? 0}
+                    aria-label={item.label + " " + month.month + "月、HHI " + format(value) + "、カバー率" + format(cell?.coverage_percent, 1) + "%"}>
+                    {format(value, 2)}
+                  </td>
+                {/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">空欄は未観測または選択基準未達です。産地表示数量合計・公表数量・適格理由は下の詳細表示で確認できます。</p>
+
+      <div class="table-wrap">
+        <table class="summary-table">
+          <caption>全品目一覧：親消費地域9区分・品目等重み・{threshold}%基準</caption>
+          <thead><tr><th scope="col">品目</th><th scope="col">適格地域数</th><th scope="col">適格月行数</th><th scope="col">HHI中央値［四分位範囲］</th>
+            <th scope="col">年内首位交代数</th><th scope="col">平均構成変化</th><th scope="col">カバー率中央値</th>
+          </tr></thead>
+          <tbody>{#each overviewRows as item (item.code)}
+            {@const all = item.threshold}
+            {@const eligibleRegionCount = catalog.item_region_summaries.filter((row) => row.item_code === item.code && row.threshold === threshold && row.eligible_month_count > 0).length}
+            <tr><th scope="row"><button type="button" onclick={() => selectItem(item.code)}>{item.label}</button></th>
+              <td>{eligibleRegionCount}/9</td>
+              <td>{all?.eligible_month_count ?? 0}/108</td>
+              <td>{format(all?.hhi?.median)} [{format(all?.hhi?.q1)}, {format(all?.hhi?.q3)}]</td>
+              <td>{all?.primary_origin_switch_count ?? 0}</td>
+              <td>{format(all?.composition_change?.mean)}</td>
+              <td>{coveragePercent(all?.coverage_percent?.median)}</td>
+            </tr>
+          {/each}</tbody>
+        </table>
+      </div>
+
+      <div class="scatter-section">
+        <h4>構成変化と首位交代</h4>
+        <p>各点は{overviewRegion}の品目・年内隣接月です。横軸は全変動距離、色と高さは首位交代の有無です。</p>
+        <div class="scatter-wrap">
+          <svg viewBox="0 0 540 230" role="img" aria-labelledby="scatter-title scatter-desc">
+            <title id="scatter-title">構成変化と首位交代の散布図</title>
+            <desc id="scatter-desc">{threshold}%基準で適格な{transitionPoints.length}遷移。青緑色は首位交代あり、灰色は交代なし。</desc>
+            <line x1="44" y1="188" x2="514" y2="188" class="axis"/>
+            <line x1="44" y1="28" x2="44" y2="188" class="axis"/>
+            <text x="250" y="220" class="axis-label">構成変化（0〜1）</text>
+            <text x="48" y="68" class="axis-label">交代あり</text>
+            <text x="48" y="141" class="axis-label">交代なし</text>
+            {#each transitionPoints as point (point.item_code + "-" + point.to_month)}
+              <circle cx={scatterX(point.change)} cy={scatterY(point.switched)} r="2.5"
+                class={{ switched: point.switched, selected: point.item_code === selectedItem }}>
+                <title>{point.item_label}・{point.to_month - 1}→{point.to_month}月：構成変化{format(point.change)}、首位交代{point.switched ? "あり" : "なし"}</title>
+              </circle>
+            {/each}
+          </svg>
+        </div>
+        <p class="note">散布図は探索用です。適格件数・四分位範囲は一覧表で確認できます。数量・価格との因果関係は示しません。</p>
+      </div>
+
+      <div class="threshold-summary">
+        <h4>90%・95%・99%の感度</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">基準</th><th scope="col">適格月</th><th scope="col">適格遷移</th><th scope="col">首位交代</th><th scope="col">品目別中央値HHIの中央値</th></tr></thead>
+          <tbody>{#each catalog.threshold_sensitivity as row (row.threshold_percent)}
+            <tr><th scope="row">{row.threshold_percent}%</th><td>{row.eligible_month_rows}/{row.total_month_rows}</td>
+              <td>{row.eligible_transition_rows}</td><td>{row.switch_count}</td>
+              <td>{format(row.equal_item_median_hhi.median)}</td></tr>
+          {/each}</tbody>
+        </table></div>
+      </div>
+
+      <div class="selected-cases">
+        <h4>全体分布から選んだ個別事例</h4>
+        <p>閾値感度と適格観測数を確認してから選んだ探索的な候補です。</p>
+        <ul>{#each catalog.selected_cases as item (item.item_code)}
+          <li><button type="button" onclick={() => selectItem(item.item_code, item.region_code ?? null)}>{item.item_label}{item.region_label ? "・" + item.region_label : ""}</button> — {item.selection_reason}</li>
+        {/each}</ul>
+      </div>
     </section>
 
     <section class="detail" aria-labelledby="detail-title">
       <div class="controls">
-        <label>
-          品目
+        <label>品目
           <select value={selectedItem} onchange={(event) => selectItem(event.currentTarget.value)}>
-            <optgroup label="野菜">
-              {#each catalog.items.filter((item) => item.group === "vegetable") as item (item.code)}
-                <option value={item.code}>{item.label}</option>
-              {/each}
-            </optgroup>
+            <optgroup label="野菜">{#each vegetables as item (item.code)}<option value={item.code}>{item.label}</option>{/each}</optgroup>
             {#if catalog.items.some((item) => item.group === "fruit")}
               <optgroup label="果実・個別掲載範囲">
                 {#each catalog.items.filter((item) => item.group === "fruit") as item (item.code)}
@@ -239,132 +406,136 @@
               </optgroup>
             {/if}
             {#each catalog.pending_items as item (item.code)}
-              <optgroup label="果実・データ確認中">
-                <option value={item.code} disabled>{item.label}（{item.reason}）</option>
-              </optgroup>
+              <optgroup label="果実・確認中"><option value={item.code} disabled>{item.label}（{item.reason}）</option></optgroup>
             {/each}
           </select>
         </label>
         {#if detail}
-          <label>
-            消費地域
-            <select bind:value={selectedRegion}>
-              {#each detail.regions as region (region.code)}
-                <option value={region.code}>{region.label}</option>
-              {/each}
-            </select>
-          </label>
+          <label>消費地域<select bind:value={selectedRegion}>
+            {#each detail.regions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
+          </select></label>
+          <label>月<select bind:value={selectedMonth}>
+            {#each catalog.months as month (month.month)}<option value={month.month}>{month.month}月</option>{/each}
+          </select></label>
         {/if}
       </div>
-
-      {#if loadingDetail}
-        <p role="status">選択した品目の詳細データを読み込んでいます。</p>
-      {:else if errorMessage}
-        <p role="alert">{errorMessage}</p>
+      {#if loadingDetail}<p role="status">品目詳細を読み込んでいます。</p>
+      {:else if errorMessage}<p role="alert">{errorMessage}</p>
       {:else if detail && current}
         <div class="detail-heading">
-          <div>
-            <p class="eyebrow">{detail.item.group === "fruit" ? "果実 · 上位産地の記述" : "野菜 · 都道府県別産地構成"}</p>
-            <h3 id="detail-title">{detail.item.label}・{current.region_label}</h3>
-          </div>
+          <div><p class="eyebrow">{detail.item.group === "fruit" ? "果実・上位産地の記述" : "野菜・都道府県別産地構成"}</p>
+            <h3 id="detail-title">{detail.item.label}・{current.region_label}</h3></div>
           <span class="year-tag">{detail.year}年</span>
         </div>
-        {#if detail.item.group === "fruit"}
-          <p class="caveat">{detail.item.scope_note}</p>
-        {/if}
-
-        <div class="month-select" role="group" aria-label="月を選択">
-          {#each monthlyRows as row (row.month)}
-            <button type="button" aria-pressed={selectedMonth === row.month} onclick={() => (selectedMonth = row.month)}>
-              <span>{row.month}月</span>
-              <strong>{detail.item.group === "fruit" ? percent(row.top_origin_share) : format(row.hhi, 2)}</strong>
-            </button>
-          {/each}
-        </div>
-
+        {#if detail.item.group === "fruit"}<p class="caveat">{detail.item.scope_note}</p>{/if}
+        <p class="note">適格基準：数量カバー率{threshold}%以上。シェア分母は表示された正の産地数量合計です。</p>
         <dl class="metrics">
           <div><dt>公表卸売数量</dt><dd>{format(current.published_quantity_t, 0)} t</dd></div>
-          <div><dt>{detail.item.group === "fruit" ? "掲載産地のカバー率" : "産地内訳カバー率"}</dt><dd>{format(current.origin_quantity_coverage_percent, 1)}%</dd></div>
-          <div><dt>{detail.item.group === "fruit" ? "掲載内の首位産地" : "首位産地"}</dt><dd>{current.top_origin_label ?? "—"}（{percent(current.top_origin_share)}）</dd></div>
-          <div><dt>HHI</dt><dd>{current.concentration_eligible === false ? "対象外" : format(current.hhi, 3)}</dd></div>
+          <div><dt>産地表示数量合計</dt><dd>{format(current.origin_quantity_sum_t, 0)} t</dd></div>
+          <div><dt>数量カバー率</dt><dd>{coveragePercent(coverage(current))}</dd></div>
+          <div><dt>HHI</dt><dd>{detail.item.group === "fruit" ? "対象外" : currentEligible ? format(currentHhi) : "適格外"}</dd></div>
+          <div><dt>首位産地・シェア</dt><dd>{current.top_origin_label ?? "—"}（{percent(current.top_origin_share)}）</dd></div>
         </dl>
-
-        {#if transition?.transition_eligible}
-          <p class="transition-note">前月との構成変化 {format(transition.composition_change_index)} · 首位交代 {transition.primary_origin_switched ? "あり" : "なし"}</p>
-        {:else if detail.item.group === "fruit" && selectedMonth > 1}
-          <p class="note">月ごとに掲載産地が変わるため、産地構成の前月比較は行いません。</p>
-        {:else if selectedMonth === 1}
-          <p class="note">年内に比較できる前月はありません。</p>
+        {#if detail.item.group === "vegetable" && !currentEligible}
+          <p class="caveat">この月は選択した基準を満たしません。理由：{currentUnavailableReason}。シェア・HHIを比較対象に含めません。</p>
         {/if}
-
-        <div class="table-wrap">
-          <table>
-            <caption>{#if previous}{previous.month}月と{/if}{selectedMonth}月の産地別数量シェア</caption>
-            <thead><tr><th scope="col">産地</th>{#if previous}<th scope="col">{previous.month}月</th>{/if}<th scope="col">{selectedMonth}月</th></tr></thead>
-            <tbody>
-              {#each originComparison as row (row.code)}
-                <tr>
-                  <th scope="row">{row.label}</th>
-                  {#if previous}<td><meter min="0" max="1" value={row.oldShare}></meter> {percent(row.oldShare)}</td>{/if}
-                  <td><meter min="0" max="1" value={row.currentShare}></meter> {percent(row.currentShare)} · {format(row.currentQuantity, 0)} t</td>
-                </tr>
-              {:else}
-                <tr><td colspan="3">この月に正の数量として掲載された産地はありません。</td></tr>
+        {#if detail.item.group === "vegetable"}
+          <details class="state-details"><summary>選択月の数量状態と件数</summary>
+            <ul>{#each Object.entries(current.origin_quantity_state_counts ?? {}) as entry (entry[0])}
+              <li>{stateLabel(entry[0])}：{entry[1]}件</li>
+            {/each}</ul>
+          </details>
+        {/if}
+        {#if detail.item.group === "vegetable" && selectedMonth > 1}
+          {#if currentTransition}
+            <p class="transition-note">前月との差：構成変化 {format(currentTransition.change)} · 首位交代 {currentTransition.switched ? "あり" : "なし"}</p>
+          {:else}<p class="note">前月または当月が適格基準を満たさないため、構成変化と首位交代を表示しません。</p>{/if}
+        {:else if selectedMonth === 1}<p class="note">1月は2023年12月と接続せず、年内比較を行いません。</p>{/if}
+        {#if detail.item.group === "vegetable"}
+          <div class="origin-timeline">
+            <h4>月別産地構成</h4>
+            <p class="note">上位5産地を数量合計で選び、残りを「その他」に集約。基準未達月は構成を描きません。</p>
+            <div class="timeline" role="img" aria-label="{detail.item.label}・{current.region_label}の月別産地シェア。上位5産地とその他">
+              {#each originTimeline.months as month (month.month)}
+                <div class="timeline-month" aria-label={month.month + "月" + (month.eligible ? "適格" : "適格外")}>
+                  {#if month.eligible}
+                    <div class="stacked-bar">
+                      {#each month.segments as segment, index (segment.code)}
+                        {#if segment.share > 0}<span class="stack-segment" style:height={segment.share * 100 + "%"} style:background-color={originColors[index]} title={segment.label + " " + percent(segment.share)}></span>{/if}
+                      {/each}
+                    </div>
+                  {:else}<div class="timeline-missing" aria-label="適格外"></div>{/if}
+                  <span>{month.month}月</span>
+                </div>
               {/each}
-            </tbody>
-          </table>
-        </div>
-      {:else if detail}
-        <p role="status">選択地域・月の数量または産地内訳が利用できません。</p>
-      {/if}
+            </div>
+            <ul class="origin-legend">{#each originTimeline.origins as origin, index (origin.code)}
+              <li><span class="legend-swatch" style:background-color={originColors[index]}></span>{origin.label}</li>
+            {/each}</ul>
+          </div>
+        {/if}
+        <div class="table-wrap"><table>
+          <caption>{#if previousEligible}{selectedMonth - 1}月と{/if}{selectedMonth}月の産地別数量・シェア</caption>
+          <thead><tr><th scope="col">産地</th>{#if previousEligible}<th scope="col">{selectedMonth - 1}月シェア</th>{/if}<th scope="col">{selectedMonth}月数量</th><th scope="col">{selectedMonth}月シェア</th></tr></thead>
+          <tbody>{#each originComparison as row (row.code)}
+            <tr><th scope="row">{row.label}</th>
+              {#if previousEligible}<td>{percent(row.previous)}</td>{/if}
+              <td>{format(row.quantity, 0)} t</td><td>{percent(row.current)}</td></tr>
+          {:else}<tr><td colspan="4">正の数量として掲載された産地がありません。</td></tr>{/each}</tbody>
+        </table></div>
+        <p class="note">この一覧には選択月・前月に正の報告数量がある産地を掲載します。特殊値を数量ゼロと推測していません。</p>
+      {:else if detail}<p role="status">選択地域・月のデータが利用できません。</p>{/if}
     </section>
   {/if}
 </section>
 
 <style>
-  .eda { display: grid; gap: 2rem; margin-block: 2rem; }
+  .eda { display: grid; gap: 1.5rem; margin-block: 2rem; }
   .section-heading { margin-bottom: 1rem; }
-  .section-heading h2, .section-heading h3 { margin: 0.25rem 0; }
-  .section-heading p { max-width: 72ch; }
-  .compact { margin-bottom: 0.75rem; }
-  .overview, .detail { border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: clamp(0.75rem, 3vw, 1.25rem); }
-  .overview-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.25rem 1rem; }
-  .overview-row { display: grid; grid-template-columns: 7rem minmax(4rem, 1fr) 10rem; align-items: center; gap: 0.5rem; border: 1px solid transparent; border-radius: 0.35rem; background: transparent; color: inherit; padding: 0.3rem; text-align: left; font: inherit; cursor: pointer; }
-  .overview-row:hover, .overview-row[aria-pressed="true"] { border-color: #64748b; background: #f1f5f9; }
-  .overview-name, .overview-value { font-size: 0.82rem; }
-  .overview-track { height: 0.7rem; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .overview-bar { display: block; width: var(--value); height: 100%; background: #167d72; }
-  .overview-value { font-variant-numeric: tabular-nums; text-align: right; }
-  .heatmap-wrap, .table-wrap { overflow: auto; max-width: 100%; }
-  .heatmap, .table-wrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  caption { padding: 0.5rem 0; font-weight: 650; text-align: left; }
-  th, td { border-bottom: 1px solid #cbd5e1; padding: 0.35rem 0.5rem; white-space: nowrap; text-align: right; }
+  .section-heading h2 { margin: .25rem 0; }
+  .section-heading p, .overview > p, .scatter-section > p { max-width: 78ch; }
+  .overview, .detail { border: 1px solid #cbd5e1; border-radius: .75rem; padding: clamp(.75rem, 3vw, 1.25rem); }
+  .overview h3, .overview h4, .detail h3 { margin-block: .25rem .6rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+  label { display: grid; gap: .25rem; font-weight: 600; }
+  select { min-width: 14rem; max-width: 100%; padding: .45rem; font: inherit; color: inherit; }
+  .table-wrap { overflow: auto; max-width: 100%; margin-block: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { padding: .5rem 0; font-weight: 650; text-align: left; }
+  th, td { border-bottom: 1px solid #cbd5e1; padding: .35rem .5rem; white-space: nowrap; text-align: right; }
   th:first-child, td:first-child { text-align: left; }
   .heatmap td { background: color-mix(in srgb, #167d72 calc(var(--value) * 60%), white); }
   .heatmap td.missing { background: repeating-linear-gradient(135deg, #f1f5f9, #f1f5f9 4px, #cbd5e1 4px, #cbd5e1 5px); color: #334155; }
-  .heatmap th button { border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
-  .note, .caveat { color: #475569; font-size: 0.9rem; }
-  .caveat { padding: 0.75rem; border-left: 0.25rem solid #b45309; background: #fff7ed; color: #7c2d12; }
-  .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
-  label { display: grid; gap: 0.25rem; font-weight: 600; }
-  select { min-width: 15rem; max-width: 100%; padding: 0.45rem; font: inherit; color: inherit; }
+  th button, .selected-cases button { border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .note, .caveat { color: #475569; font-size: .9rem; }
+  .caveat { padding: .75rem; border-left: .25rem solid #b45309; background: #fff7ed; color: #7c2d12; }
+  .scatter-section, .threshold-summary, .selected-cases { margin-block: 1.5rem; }
+  .scatter-wrap { overflow-x: auto; }
+  .scatter-wrap svg { display: block; width: min(100%, 34rem); min-width: 24rem; height: auto; }
+  .axis { stroke: #64748b; stroke-width: 1; }
+  .axis-label { fill: #334155; font-size: 12px; }
+  circle { fill: #94a3b8; opacity: .5; }
+  circle.switched { fill: #0f766e; }
+  circle.selected { stroke: #111827; stroke-width: 1.5; opacity: 1; }
   .detail-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
   .detail-heading h3 { margin: 0; }
-  .eyebrow { margin: 0; color: #475569; font-size: 0.8rem; }
-  .year-tag { padding: 0.2rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 999px; white-space: nowrap; }
-  .month-select { display: grid; grid-template-columns: repeat(12, minmax(2.75rem, 1fr)); gap: 0.2rem; margin-block: 1rem; overflow-x: auto; }
-  .month-select button { display: grid; gap: 0.3rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; background: white; color: inherit; padding: 0.4rem 0.2rem; font: inherit; cursor: pointer; }
-  .month-select button[aria-pressed="true"] { border-color: #0f766e; outline: 2px solid #0f766e; outline-offset: 1px; }
-  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-block: 1rem; }
-  .metrics div { padding: 0.75rem; background: #f8fafc; border-radius: 0.5rem; }
-  .metrics dt { color: #475569; font-size: 0.85rem; }
-  .metrics dd { margin: 0.2rem 0 0; font-weight: 700; }
-  .transition-note { padding: 0.5rem 0.75rem; background: #f0fdfa; }
-  .table-wrap meter { width: clamp(2rem, 8vw, 5rem); vertical-align: middle; }
-  @media (max-width: 38rem) {
-    .overview-row { grid-template-columns: 5rem minmax(3rem, 1fr); }
-    .overview-value { grid-column: 2; text-align: left; }
-    .month-select { grid-template-columns: repeat(12, minmax(2.75rem, 1fr)); }
-    th, td { padding-inline: 0.3rem; }
-  }
+  .eyebrow { margin: 0; color: #475569; font-size: .8rem; }
+  .year-tag { padding: .2rem .5rem; border: 1px solid #cbd5e1; border-radius: 999px; white-space: nowrap; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+  .metrics div { padding: .75rem; background: #f8fafc; border-radius: .5rem; }
+  .metrics dt { color: #475569; font-size: .85rem; }
+  .metrics dd { margin: .2rem 0 0; font-weight: 700; }
+  .transition-note { padding: .5rem .75rem; background: #f0fdfa; }
+  .origin-timeline { margin-block: 1.5rem; }
+  .origin-timeline h4 { margin-block: .5rem; }
+  .timeline { display: grid; grid-template-columns: repeat(12, minmax(2rem, 1fr)); gap: .35rem; min-width: 28rem; height: 13rem; align-items: end; }
+  .timeline-month { display: grid; height: 100%; grid-template-rows: 1fr auto; gap: .35rem; text-align: center; font-size: .78rem; }
+  .stacked-bar { display: flex; flex-direction: column; justify-content: end; height: 100%; overflow: hidden; border: 1px solid #cbd5e1; }
+  .stack-segment { display: block; min-height: 1px; }
+  .timeline-missing { height: 100%; border: 1px dashed #64748b; background: repeating-linear-gradient(135deg, #f1f5f9, #f1f5f9 4px, #cbd5e1 4px, #cbd5e1 5px); }
+  .origin-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; font-size: .85rem; }
+  .origin-legend li { display: inline-flex; align-items: center; gap: .35rem; }
+  .state-details { margin-block: 1rem; }
+  .legend-swatch { width: .8rem; height: .8rem; display: inline-block; border-radius: .15rem; }
+  @media (max-width: 38rem) { th, td { padding-inline: .3rem; } }
 </style>

@@ -12,3 +12,5 @@ pub mod longitudinal_supply;
 pub mod stability_analysis;
 #[path = "06_market_resilience.rs"]
 pub mod market_comparison_resilience;
+#[path = "08_chapter4_eda.rs"]
+pub mod chapter4_eda;

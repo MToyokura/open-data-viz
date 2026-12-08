@@ -340,5 +340,6 @@ pub fn run() -> Result<()> {
     manifest["output_sha256"]=Value::Object(hashes);
     manifest["detail_file_template"] = json!("items/{item_code}.json");
     write(&output.join("manifest.json"),&manifest)?;
+    super::chapter4_eda::run()?;
     println!("{}",json!({"output_dir":output.to_string_lossy(),"row_counts":counts,"eligibility_counts":elig}));Ok(())
 }

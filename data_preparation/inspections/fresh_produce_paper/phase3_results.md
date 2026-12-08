@@ -2,6 +2,8 @@
 
 更新日: 2026-12-08。現行生成器はRustコマンド `fresh-produce-paper-phase3-indicators`。定義と再生成手順は[分析コードのREADME](../../analysis/fresh_produce_paper/README.md)、機械可読出力と入力・出力SHA-256は `data_preparation/output/fresh_produce_paper/2024/indicators/manifest.json` に記録。
 
+同コマンドは第4章向けに `chapter4_analysis.json` も生成する。品目・地域・月別の適格性、90/95/99%閾値感度、全品目分布、遷移散布図データ、探索的な個別品目選定は [`chapter4_eda.md`](chapter4_eda.md) を参照。
+
 ## 現行の再生成
 
 ```sh

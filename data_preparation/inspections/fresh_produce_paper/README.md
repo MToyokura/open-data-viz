@@ -25,6 +25,7 @@
 
 - [`phase2_results.md`](phase2_results.md): 2024年野菜6品目と代表市場・果実表の再生成、照合、比較可能性の結果。
 - [`phase3_results.md`](phase3_results.md): 6品目の指標適格行数、計算例、価格分解の検証結果。
+- [`chapter4_eda.md`](chapter4_eda.md): 2024年野菜50品目のデータ適格性、90/95/99%感度、探索的な事例選定記録。
 - [`phase5_results.md`](phase5_results.md): 2021〜2024年6品目の期間判定、年度比較・季節基準、代表例と感度分析。
 - [`phase6_results.md`](phase6_results.md): 価格・数量変化、切替比較、価格分解、探索的パネル推定とPhase 7へのデータ引継ぎ。
 - [`phase7_results.md`](phase7_results.md): 札幌・大田市場の2022〜2024年比較、地域別産地重複度、Phase 8への引継ぎ。

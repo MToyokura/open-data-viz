@@ -207,5 +207,5 @@ Step 1・2の分布を確認した後、個別考察の対象と選定理由を�
 
 - `overview.md` 計画項目24の第4章（産地構成の初期分布、データ範囲・適格性）を具体化する。
 - `overview.md` 計画項目32 Phase 5（第4・5章の記述分析）のうち、全品目の観測範囲確認と月別産地構成・集中度・首位交代の品目横断比較を担う。
-- フロントエンドの現行第4章は2024年の野菜6品目を中心に記述しているため、本計画を分析・図表設計の基準として、実装段階で `chapters.js`、本文コンポーネント、必要な分析出力を更新する。
-- 表示章題の作業案は「全品目の俯瞰と品目別の産地リレー構造」。最終的な章題は `overview.md` とフロントエンドの表示を合わせて更新する。
+- Rust Phase 3生成器が全品目の指標に加えて `chapter4_analysis.json` と `chapter4_eda.md` を再生成する。生成実装は `data_preparation/src/modules/projects/fresh_produce_paper/08_chapter4_eda.rs`、可視化は `RelayExplorer.svelte` に置く。
+- 表示章題は「全品目の俯瞰と品目別の産地リレー構造」とし、`chapters.js` と本計画を合わせる。
