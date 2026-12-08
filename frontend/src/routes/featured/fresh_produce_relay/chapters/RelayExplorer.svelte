@@ -5,6 +5,7 @@
     fetchFreshProduceChapterCatalog,
     fetchFreshProduceChapterItem,
   } from "../freshProduceData.js";
+  import OriginRegionSankey from "./OriginRegionSankey.svelte";
 
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterCatalog>>} ChapterCatalog */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterItem>>} ChapterItemDetails */
@@ -53,6 +54,30 @@
       .filter((row) => row.region_code === selectedRegion)
       .sort((a, b) => a.month - b.month) ?? [],
   );
+  const parentRegionCodes = $derived(
+    new Set(detail?.regions.filter((region) => !region.is_subset).map((region) => region.code) ?? []),
+  );
+  const monthlySankeyRows = $derived(
+    detail?.item.group === "vegetable"
+      ? detail.origin_shares.filter(
+          (row) => row.month === selectedMonth && parentRegionCodes.has(row.region_code),
+        )
+      : [],
+  );
+  const monthlySankeySummary = $derived.by(() => {
+    const rows = detail?.monthly_indicators.filter(
+      (row) => row.month === selectedMonth && parentRegionCodes.has(row.region_code),
+    ) ?? [];
+    const published = rows.reduce(
+      (sum, row) => sum + (row.published_quantity_t != null && row.published_quantity_t > 0 ? row.published_quantity_t : 0),
+      0,
+    );
+    const origins = rows.reduce(
+      (sum, row) => sum + (row.origin_quantity_sum_t != null && row.origin_quantity_sum_t > 0 ? row.origin_quantity_sum_t : 0),
+      0,
+    );
+    return { published, origins, coverage: published > 0 ? (origins / published) * 100 : null };
+  });
   const current = $derived(selectedMonthly.find((row) => row.month === selectedMonth));
   const previous = $derived(selectedMonthly.find((row) => row.month === selectedMonth - 1));
   const previousEligible = $derived(Boolean(previous &&
@@ -103,16 +128,25 @@
         row.origin_quantity_sum_t != null && row.origin_quantity_sum_t > 0 &&
         row.origin_quantity_coverage_percent != null && row.origin_quantity_coverage_percent >= threshold;
       const rows = selectedDetail.origin_shares.filter((entry) => entry.region_code === selectedRegion && entry.month === row.month);
-      const shares = /** @type {Record<string, number>} */ (Object.fromEntries(rows.map((entry) => [entry.origin_code, entry.share])));
       const segments = origins.map((origin) => ({
         ...origin,
-        share: origin.code === "__other__"
-          ? rows.filter((entry) => !topCodes.includes(entry.origin_code)).reduce((sum, entry) => sum + entry.share, 0)
-          : (shares[origin.code] ?? 0),
+        quantity: origin.code === "__other__"
+          ? rows.filter((entry) => !topCodes.includes(entry.origin_code)).reduce((sum, entry) => sum + entry.quantity_t, 0)
+          : (rows.find((entry) => entry.origin_code === origin.code)?.quantity_t ?? 0),
       }));
-      return { month: row.month, eligible, segments };
+      return {
+        month: row.month,
+        eligible,
+        total: segments.reduce((sum, segment) => sum + segment.quantity, 0),
+        coverage: row.origin_quantity_coverage_percent,
+        segments,
+      };
     });
-    return { origins, months };
+    return {
+      origins,
+      months,
+      maxTotal: Math.max(0, ...months.filter((month) => month.eligible).map((month) => month.total)),
+    };
   });
   const originColors = ["#176b5b", "#275d96", "#9a5b00", "#75469a", "#a94343", "#64748b"];
   const currentHhi = $derived.by(() => {
@@ -453,15 +487,15 @@
         {:else if selectedMonth === 1}<p class="note">1月は2023年12月と接続せず、年内比較を行いません。</p>{/if}
         {#if detail.item.group === "vegetable"}
           <div class="origin-timeline">
-            <h4>月別産地構成</h4>
-            <p class="note">上位5産地を数量合計で選び、残りを「その他」に集約。基準未達月は構成を描きません。</p>
-            <div class="timeline" role="img" aria-label="{detail.item.label}・{current.region_label}の月別産地シェア。上位5産地とその他">
+            <h4>月別産地別数量</h4>
+            <p class="note">単位は t。上位5産地を年間数量で選び、残りを「その他」に集約します。棒全体の高さは表示数量合計に比例し、上端は最大月の{format(originTimeline.maxTotal, 0)} t、下端は0 tです。選択基準未達の月は描きません。色の区分にカーソルを合わせると数量を確認できます。</p>
+            <div class="timeline" role="img" aria-label="{detail.item.label}・{current.region_label}の月別産地別数量、単位トン。上位5産地とその他。各月合計は表示数量に比例">
               {#each originTimeline.months as month (month.month)}
-                <div class="timeline-month" aria-label={month.month + "月" + (month.eligible ? "適格" : "適格外")}>
+                <div class="timeline-month" aria-label={month.month + "月" + (month.eligible ? "、表示数量合計" + format(month.total, 0) + "トン、カバー率" + coveragePercent(month.coverage) : "、適格外")}>
                   {#if month.eligible}
-                    <div class="stacked-bar">
+                    <div class="stacked-bar" title={month.month + "月 合計 " + format(month.total, 0) + " t"}>
                       {#each month.segments as segment, index (segment.code)}
-                        {#if segment.share > 0}<span class="stack-segment" style:height={segment.share * 100 + "%"} style:background-color={originColors[index]} title={segment.label + " " + percent(segment.share)}></span>{/if}
+                        {#if segment.quantity > 0}<span class="stack-segment" style:height={(originTimeline.maxTotal > 0 ? segment.quantity / originTimeline.maxTotal : 0) * 100 + "%"} style:background-color={originColors[index]} title={segment.label + " " + format(segment.quantity, 0) + " t"}></span>{/if}
                       {/each}
                     </div>
                   {:else}<div class="timeline-missing" aria-label="適格外"></div>{/if}
@@ -472,6 +506,16 @@
             <ul class="origin-legend">{#each originTimeline.origins as origin, index (origin.code)}
               <li><span class="legend-swatch" style:background-color={originColors[index]}></span>{origin.label}</li>
             {/each}</ul>
+          </div>
+          <div class="origin-region-flow">
+            <h4>産地から消費地域への数量（{selectedMonth}月）</h4>
+            <p class="note">選択月の9親消費地域をまとめた数量フローです。上位8産地を個別表示し、残りを集約します。線幅はシェアではなく報告数量を表します。</p>
+            <OriginRegionSankey
+              rows={monthlySankeyRows}
+              itemLabel={detail.item.label}
+              month={selectedMonth}
+              summary={monthlySankeySummary}
+            />
           </div>
         {/if}
         <div class="table-wrap"><table>
