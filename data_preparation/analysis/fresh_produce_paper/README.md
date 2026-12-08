@@ -17,19 +17,19 @@ Rustで2024年野菜産地別50品目の検証済みJSONを読み、供給構成
 
 ## 実行
 
-Phase 2の入力がある状態で、リポジトリのルートから実行します。
+Phase 2の入力がある状態で、リポジトリのルートから実行します。現行のPhase 3生成器はRustコマンド `fresh-produce-paper-phase3-indicators` です。旧Pythonファイル `phase3_indicators.py` は現行の `catalog.json` と品目別JSONを作らないため、現行データの生成には使用しません。
 
 ```sh
 cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-paper-phase3-indicators
 ```
 
-入力がない場合は先にPhase 2のオフライン再生成を実行します。
+野菜のPhase 2入力がない場合は、リポジトリルートから先にPhase 2をオフライン再生成します。
 
 ```sh
-./scripts/prepare.sh run -- fresh-produce-phase2-vegetable-origin-2024
+./data_preparation/scripts/prepare.sh run -- fresh-produce-phase2-vegetable-origin-2024
 ```
 
-既定の入力先は `data_preparation/output/fresh_produce_paper/2024/vegetable_origin/`、出力先は `data_preparation/output/fresh_produce_paper/2024/indicators/` です。別の入出力先は `--input-dir` と `--output-dir` で指定できます。実行時に数式の手計算例と加法性をassertで確認し、Phase 2の入力ハッシュ・表ID・生成コードと出力ファイルのSHA-256をmanifestに記録します。
+既定の入力先は `data_preparation/output/fresh_produce_paper/2024/vegetable_origin/` と `representative_tables/`、出力先は `data_preparation/output/fresh_produce_paper/2024/indicators/` です。Phase 3コマンドに入出力先の引数はありません。入力ハッシュ・表ID・生成コードと出力ファイルのSHA-256をmanifestに記録します。
 
 ## 定義と利用条件
 

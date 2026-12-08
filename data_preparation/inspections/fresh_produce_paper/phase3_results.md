@@ -1,17 +1,18 @@
-# Phase 3 — 指標生成・初期検証結果
+# Phase 3 — 指標生成・実行結果
 
-更新日: 2026-12-06。定義と再生成手順は[分析コードのREADME](../../analysis/fresh_produce_paper/README.md)、機械可読出力と入力・出力SHA-256は `data_preparation/output/fresh_produce_paper/2024/indicators/manifest.json` に記録。
+更新日: 2026-12-08。現行生成器はRustコマンド `fresh-produce-paper-phase3-indicators`。定義と再生成手順は[分析コードのREADME](../../analysis/fresh_produce_paper/README.md)、機械可読出力と入力・出力SHA-256は `data_preparation/output/fresh_produce_paper/2024/indicators/manifest.json` に記録。
 
-## 再生成
+## 現行の再生成
 
 ```sh
-cd data_preparation/analysis/fresh_produce_paper
-mise install
-mise exec -- uv sync --locked
-mise exec -- uv run --locked python phase3_indicators.py
+cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-paper-phase3-indicators
 ```
 
-mise設定のPython 3.15.2とuv 0.13.13を使い、Phase 2の保存済みAPIデータから2024年野菜6品目すべてを処理した。e-Statへの再アクセスは行わない。Pythonの外部依存はない。
+リポジトリルートから実行する。保存済みJSONを入力にし、e-Statには接続しない。現行実行では野菜50品目の行データと、掲載範囲を限定したみかん詳細データを生成した。標準出力の件数は月次指標7,200行、産地シェア51,452行、月間遷移7,200行、価格分解7,200行、季節要約600行。`catalog.json` と `items/` 以下の品目別ファイルも生成する。果実は野菜の適格件数に合算しない。
+
+## 旧Python版の初期検証記録（2026-12-06）
+
+以下は旧Python生成器 `analysis/fresh_produce_paper/phase3_indicators.py` による、2024年野菜6品目の初期検証結果である。旧生成器は現行の `catalog.json` と品目別詳細JSONを作らないため、現在の出力の再生成には使用しない。以下の件数・数値は履歴として保持し、現行実行結果と混同しない。
 
 ## 指標利用基準
 

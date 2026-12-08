@@ -68,16 +68,13 @@ e-Stat 表 `0004056120` の全メタデータ・ページ分割データを取�
 
 ## 青果物研究 Phase 3 指標
 
-Phase 2で生成した2024年野菜産地別6品目から、供給シェア、集中度、隣接月の構成変化、共通産地の価格分解を生成します。Python標準ライブラリだけを使います。
+Phase 2で生成した2024年野菜50品目と、検証済みの果実代表表から、供給シェア、集中度、隣接月の構成変化、品目別詳細データを生成します。果実は掲載範囲が異なるため、野菜と分けて扱います。現行の生成器はRustです。
 
 ```sh
-cd analysis/fresh_produce_paper
-mise install
-mise exec -- uv sync --locked
-mise exec -- uv run --locked python phase3_indicators.py
+cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-paper-phase3-indicators
 ```
 
-出力は `output/fresh_produce_paper/2024/indicators/` に保存されます。入力条件、出力形式、適格条件は[分析コードREADME](analysis/fresh_produce_paper/README.md)、実データの検証結果は[Phase 3結果記録](inspections/fresh_produce_paper/phase3_results.md)を参照してください。
+入力は保存済みJSONで、e-Statへの再接続はありません。出力は `output/fresh_produce_paper/2024/indicators/` に保存されます。旧Python生成器 `analysis/fresh_produce_paper/phase3_indicators.py` は現行のカタログ・品目別詳細JSONを生成しないため、現在の再生成手順には使いません。入力条件、出力形式、適格条件は[分析コードREADME](analysis/fresh_produce_paper/README.md)、実データの検証結果は[Phase 3結果記録](inspections/fresh_produce_paper/phase3_results.md)を参照してください。
 
 ## 青果物研究 Phase 5 複数年度指標
 

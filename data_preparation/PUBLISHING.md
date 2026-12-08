@@ -13,7 +13,7 @@
 | 野菜の産地リレー | `vegetable_production_relay/products.json`、`*.summary.json`、`veg-*/details/` 内の JSON |
 | 海面漁業魚種別漁獲量 | `marine_fishery_catch/transformed_data/catches.json` |
 | 都道府県地図 | `prefectures/N03-20260101_prefecture_simplified.geojson` |
-| 青果物研究 Phase 4・6 | `fresh_produce_paper/2024/indicators/` と `fresh_produce_paper/2024/longitudinal/` 内のJSON一式 |
+| 青果物研究 Phase 3・5〜8 | `fresh_produce_paper/2024/indicators/` と `fresh_produce_paper/2024/longitudinal/` 内のJSON一式 |
 
 公開対象は `scripts/publish.sh` に列挙しています。生成形式やフロントエンドの読み込み先を変更した場合は、この一覧とスクリプトも更新してください。
 
@@ -55,9 +55,9 @@ GCS_BUCKET=gs://YOUR_BUCKET
 ./data_preparation/scripts/publish.sh --only marine_fishery_catch
 ```
 
-### 青果物研究 Phase 4〜8 データ
+### 青果物研究 Phase 3・5〜8 データ
 
-保存済みcaptureから野菜産地別50品目と検証済み果実表（現行入力はみかん）を整形し、Phase 3指標を作成します。Phase 3は全品目の軽量 `catalog.json` と `items/<item_code>.json` を生成します。ブラウザーはカタログを先に読み、選択後に該当品目の詳細JSONだけを取得します。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
+保存済み入力から野菜産地別50品目と検証済み果実表（現行入力はみかん）のPhase 3指標を作成します。Phase 3の現行生成器はRustコマンド `fresh-produce-paper-phase3-indicators` で、旧Python生成器 `phase3_indicators.py` は現行のカタログ・品目別詳細JSONを作らないため使用しません。Phase 3は軽量 `catalog.json` と `items/<item_code>.json` を生成します。ブラウザーはカタログを先に読み、選択後に該当品目の詳細JSONだけを取得します。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
 
 Phase 5の年度比較データは、同じPython環境から `phase5_longitudinal.py` を実行して生成します。2021〜2023年は保存済みcaptureと公式Excel対応付けを入力にし、2024年はPhase 2観測表を使います。GCSには `fresh_produce_paper/2024/longitudinal/` 以下へ公開され、フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/longitudinal/<filename>.json` です。公開する前に、dry-runで両ディレクトリのファイル名と圧縮サイズを確認します。
 
@@ -69,7 +69,7 @@ cd data_preparation
 cd analysis/fresh_produce_paper
 mise install
 mise exec -- uv sync --locked
-mise exec -- uv run --locked python phase3_indicators.py
+cargo run --manifest-path ../../Cargo.toml --locked -- fresh-produce-paper-phase3-indicators
 mise exec -- uv run --locked python phase5_longitudinal.py
 mise exec -- uv run --locked python phase6_stability.py
 mise exec -- uv run --locked python phase7_spatial_markets.py
