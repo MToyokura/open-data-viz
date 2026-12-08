@@ -5,28 +5,44 @@
     fetchFreshProduceChapterCatalog,
     fetchFreshProduceChapterItem,
   } from "../freshProduceData.js";
+  import { fetchFreshProduceChapter4History } from "../longitudinalData.js";
+  import MonthlyOriginQuantityChart from "./MonthlyOriginQuantityChart.svelte";
   import OriginRegionSankey from "./OriginRegionSankey.svelte";
 
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterCatalog>>} ChapterCatalog */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterItem>>} ChapterItemDetails */
   /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapterAnalysis>>} ChapterAnalysis */
+  /** @typedef {Awaited<ReturnType<typeof fetchFreshProduceChapter4History>>} Chapter4History */
 
   let catalog = $state.raw(/** @type {ChapterCatalog | null} */ (null));
   let analysis = $state.raw(/** @type {ChapterAnalysis | null} */ (null));
   let detail = $state.raw(/** @type {ChapterItemDetails | null} */ (null));
+  let history = $state.raw(/** @type {Chapter4History | null} */ (null));
   let selectedItem = $state("");
   let selectedRegion = $state("");
   let overviewRegion = $state("");
   let selectedMonth = $state(1);
+  let selectedYear = $state(2024);
   let threshold = $state(95);
   let loadingCatalog = $state(true);
   let loadingDetail = $state(false);
   let errorMessage = $state("");
+  let historyError = $state("");
   /** @type {AbortController | undefined} */
   let requestController;
 
-  const vegetables = $derived(catalog?.items.filter((item) => item.group === "vegetable") ?? []);
+  const vegetables = $derived(
+    catalog?.items
+      .filter((item) => item.group === "vegetable")
+      .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true })) ?? [],
+  );
   const parentRegions = $derived(catalog?.regions.filter((region) => !region.is_subset) ?? []);
+  const availableYears = $derived(history?.manifest.years ?? [2024]);
+  const availableDetailRegions = $derived(
+    detail?.item.group === "vegetable" && selectedYear !== 2024
+      ? detail.regions.filter((region) => !region.is_subset)
+      : detail?.regions ?? [],
+  );
   const overviewRows = $derived.by(() => {
     const rows = catalog?.item_region_summaries?.filter(
       (row) => row.region_code === overviewRegion && row.threshold === threshold,
@@ -39,7 +55,7 @@
       eligibility: catalog?.eligibility?.find(
         (row) => row.item_code === item.code && row.region_code === overviewRegion,
       ),
-    })).sort((a, b) => (a.region?.hhi?.median ?? -1) - (b.region?.hhi?.median ?? -1));
+    }));
   });
   const monthlyOverview = $derived(
     analysis?.monthly_cells?.filter((row) => row.region_code === overviewRegion) ?? [],
@@ -49,23 +65,39 @@
       (row) => row.region_code === overviewRegion && row.threshold === threshold,
     ) ?? [],
   );
+  const yearlyMonthly = $derived.by(() => {
+    if (detail?.item.group !== "vegetable") return [];
+    if (selectedYear === 2024) return detail.monthly_indicators;
+    return history?.monthly.filter(
+      (row) => row.year === selectedYear && row.item_code === selectedItem,
+    ).map((row) => ({
+      ...row,
+      origin_quantity_coverage_percent: row.coverage_percent,
+      origin_quantity_state_counts: row.origin_quantity_value_state_counts,
+    })) ?? [];
+  });
   const selectedMonthly = $derived(
-    detail?.monthly_indicators
-      .filter((row) => row.region_code === selectedRegion)
-      .sort((a, b) => a.month - b.month) ?? [],
+    yearlyMonthly.filter((row) => row.region_code === selectedRegion).sort((a, b) => a.month - b.month),
   );
+  const yearlyOriginShares = $derived.by(() => {
+    if (detail?.item.group !== "vegetable") return [];
+    if (selectedYear === 2024) return detail.origin_shares;
+    return history?.originShares.filter(
+      (row) => row.year === selectedYear && row.item_code === selectedItem,
+    ) ?? [];
+  });
   const parentRegionCodes = $derived(
     new Set(detail?.regions.filter((region) => !region.is_subset).map((region) => region.code) ?? []),
   );
   const monthlySankeyRows = $derived(
     detail?.item.group === "vegetable"
-      ? detail.origin_shares.filter(
+      ? yearlyOriginShares.filter(
           (row) => row.month === selectedMonth && parentRegionCodes.has(row.region_code),
         )
       : [],
   );
   const monthlySankeySummary = $derived.by(() => {
-    const rows = detail?.monthly_indicators.filter(
+    const rows = yearlyMonthly.filter(
       (row) => row.month === selectedMonth && parentRegionCodes.has(row.region_code),
     ) ?? [];
     const published = rows.reduce(
@@ -85,12 +117,12 @@
     previous.origin_quantity_sum_t != null && previous.origin_quantity_sum_t > 0 &&
     previous.origin_quantity_coverage_percent != null && previous.origin_quantity_coverage_percent >= threshold));
   const currentOrigins = $derived(
-    detail?.origin_shares
+    yearlyOriginShares
       .filter((row) => row.region_code === selectedRegion && row.month === selectedMonth)
       .sort((a, b) => b.quantity_t - a.quantity_t) ?? [],
   );
   const previousOrigins = $derived(
-    previousEligible ? detail?.origin_shares.filter(
+    previousEligible ? yearlyOriginShares.filter(
       (row) => row.region_code === selectedRegion && row.month === selectedMonth - 1,
     ) ?? [] : [],
   );
@@ -113,21 +145,20 @@
     })).sort((a, b) => Math.max(b.previous, b.current) - Math.max(a.previous, a.current));
   });
   const originTimeline = $derived.by(() => {
-    const selectedDetail = detail;
-    if (!selectedDetail || selectedDetail.item.group === "fruit") return { origins: [], months: [] };
+    if (!detail || detail.item.group === "fruit") return { origins: [], months: [] };
     /** @type {Record<string, number>} */
     const annualTotals = {};
-    for (const row of selectedDetail.origin_shares.filter((entry) => entry.region_code === selectedRegion)) {
+    for (const row of yearlyOriginShares.filter((entry) => entry.region_code === selectedRegion)) {
       annualTotals[row.origin_code] = (annualTotals[row.origin_code] ?? 0) + row.quantity_t;
     }
     const topCodes = Object.entries(annualTotals).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([code]) => code);
-    const labels = /** @type {Record<string, string>} */ (Object.fromEntries(selectedDetail.origin_shares.map((row) => [row.origin_code, row.origin_label])));
+    const labels = /** @type {Record<string, string>} */ (Object.fromEntries(yearlyOriginShares.map((row) => [row.origin_code, row.origin_label])));
     const origins = [...topCodes.map((code) => ({ code, label: labels[code] ?? code })), { code: "__other__", label: "その他" }];
     const months = selectedMonthly.map((row) => {
       const eligible = row.published_quantity_t != null && row.published_quantity_t > 0 &&
         row.origin_quantity_sum_t != null && row.origin_quantity_sum_t > 0 &&
         row.origin_quantity_coverage_percent != null && row.origin_quantity_coverage_percent >= threshold;
-      const rows = selectedDetail.origin_shares.filter((entry) => entry.region_code === selectedRegion && entry.month === row.month);
+      const rows = yearlyOriginShares.filter((entry) => entry.region_code === selectedRegion && entry.month === row.month);
       const segments = origins.map((origin) => ({
         ...origin,
         quantity: origin.code === "__other__"
@@ -145,10 +176,8 @@
     return {
       origins,
       months,
-      maxTotal: Math.max(0, ...months.filter((month) => month.eligible).map((month) => month.total)),
     };
   });
-  const originColors = ["#176b5b", "#275d96", "#9a5b00", "#75469a", "#a94343", "#64748b"];
   const currentHhi = $derived.by(() => {
     if (!current || !currentEligible) return null;
     const total = currentOrigins.reduce((sum, row) => sum + row.share * row.share, 0);
@@ -160,11 +189,11 @@
       current.origin_quantity_coverage_percent != null && current.origin_quantity_coverage_percent >= threshold),
   );
   const currentUnavailableReason = $derived.by(() => {
-    if (!current || current.published_quantity_t == null || current.published_quantity_t <= 0) return "公表数量が正の数値ではありません";
-    if (current.origin_quantity_sum_t == null || current.origin_quantity_sum_t <= 0) return "正の産地表示数量がありません";
-    if (current.origin_quantity_coverage_percent == null) return "産地内訳カバー率がありません";
-    if (current.origin_quantity_coverage_percent < threshold) return "産地内訳カバー率が選択基準を下回っています";
-    return "適格です";
+    if (!current || current.published_quantity_t == null || current.published_quantity_t <= 0) return "公表数量が正の数値ではない";
+    if (current.origin_quantity_sum_t == null || current.origin_quantity_sum_t <= 0) return "正の産地表示数量がない";
+    if (current.origin_quantity_coverage_percent == null) return "産地内訳カバー率がない";
+    if (current.origin_quantity_coverage_percent < threshold) return "産地内訳カバー率が選択基準を下回る";
+    return "適格である";
   });
   const currentTransition = $derived.by(() => {
     if (!currentEligible || !previousEligible) return null;
@@ -201,10 +230,18 @@
       catalog = loadedCatalog;
       analysis = loadedAnalysis;
       overviewRegion = loadedCatalog.regions.find((region) => !region.is_subset)?.code ?? "";
-      const first = loadedCatalog.items.find((item) => item.group === "vegetable");
+      try {
+        history = await fetchFreshProduceChapter4History(signal);
+      } catch (error) {
+        if (signal.aborted) return;
+        historyError = error instanceof Error ? error.message : "年度別データを読み込めなかった。";
+      }
+      const first = loadedCatalog.items
+        .filter((item) => item.group === "vegetable")
+        .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }))[0];
       if (first) await selectItem(first.code);
     } catch (error) {
-      if (!signal.aborted) errorMessage = error instanceof Error ? error.message : "分析データを読み込めませんでした。";
+      if (!signal.aborted) errorMessage = error instanceof Error ? error.message : "分析データを読み込めなかった。";
     } finally {
       if (!signal.aborted) loadingCatalog = false;
     }
@@ -230,15 +267,27 @@
       const loaded = await fetchFreshProduceChapterItem(catalog, code, controller.signal);
       if (selectedItem !== code || controller.signal.aborted) return;
       detail = loaded;
+      if (loaded.item.group === "fruit") selectedYear = 2024;
       selectedRegion = regionCode && loaded.regions.some((region) => region.code === regionCode)
         ? regionCode
         : loaded.regions[0]?.code ?? "";
     } catch (error) {
       if (!controller.signal.aborted && selectedItem === code) {
-        errorMessage = error instanceof Error ? error.message : "品目の詳細を読み込めませんでした。";
+        errorMessage = error instanceof Error ? error.message : "品目の詳細を読み込めなかった。";
       }
     } finally {
       if (selectedItem === code && !controller.signal.aborted) loadingDetail = false;
+    }
+  }
+
+  /** @param {number} year */
+  function selectYear(year) {
+    selectedYear = availableYears.includes(year) ? year : 2024;
+    const regions = selectedYear === 2024
+      ? detail?.regions ?? []
+      : detail?.regions.filter((region) => !region.is_subset) ?? [];
+    if (!regions.some((region) => region.code === selectedRegion)) {
+      selectedRegion = regions[0]?.code ?? "";
     }
   }
 
@@ -288,17 +337,111 @@
   <div class="section-heading">
     <p class="eyebrow">全品目の探索</p>
     <h2 id="eda-title">全体分布から品目別の産地構成へ</h2>
-    <p>2024年の野菜50品目を等しい尺度で比較し、地域・カバー率基準を選んで詳細を確認します。果実は掲載産地の範囲が異なるため別枠です。</p>
+    <p>2024年の野菜50品目を等しい尺度で比較し、地域・カバー率基準を選んで詳細を確認する。果実は掲載産地の範囲が異なるため別枠とする。</p>
   </div>
 
   {#if loadingCatalog}
-    <p role="status">50品目の分析データを読み込んでいます。</p>
+    <p role="status">50品目の分析データを読み込み中。</p>
   {:else if errorMessage && !catalog}
     <p role="alert">{errorMessage}</p>
   {:else if catalog}
+    <section class="detail" aria-labelledby="detail-title">
+      <div class="controls">
+        <label>品目
+          <select value={selectedItem} onchange={(event) => selectItem(event.currentTarget.value)}>
+            <optgroup label="野菜">{#each vegetables as item (item.code)}<option value={item.code}>{item.label}</option>{/each}</optgroup>
+            {#if catalog.items.some((item) => item.group === "fruit")}
+              <optgroup label="果実・個別掲載範囲">
+                {#each catalog.items.filter((item) => item.group === "fruit") as item (item.code)}
+                  <option value={item.code}>{item.label}（上位産地掲載）</option>
+                {/each}
+              </optgroup>
+            {/if}
+            {#each catalog.pending_items as item (item.code)}
+              <optgroup label="果実・確認中"><option value={item.code} disabled>{item.label}（{item.reason}）</option></optgroup>
+            {/each}
+          </select>
+        </label>
+        {#if detail}
+          <label>消費地域<select bind:value={selectedRegion}>
+            {#each availableDetailRegions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
+          </select></label>
+        {/if}
+        {#if detail?.item.group === "vegetable"}
+          <label>表示年<select value={selectedYear} onchange={(event) => selectYear(Number(event.currentTarget.value))}>
+            {#each availableYears as year (year)}<option value={year}>{year}年{year === 2021 ? "（調査対象変更前）" : ""}</option>{/each}
+          </select></label>
+        {/if}
+      </div>
+      {#if historyError}<p class="note" role="status">年度別データの読み込みに失敗したため、2024年のみ表示可能。{historyError}</p>{/if}
+      {#if loadingDetail}<p role="status">品目詳細を読み込み中。</p>
+      {:else if errorMessage}<p role="alert">{errorMessage}</p>
+      {:else if detail && current}
+        <div class="detail-heading">
+          <div><p class="eyebrow">{detail.item.group === "fruit" ? "果実・上位産地の記述" : "野菜・都道府県別産地構成"}</p>
+            <h3 id="detail-title">{detail.item.label}・{current.region_label}</h3></div>
+          <span class="year-tag">{selectedYear}年{selectedYear === 2021 ? " · 調査対象変更前" : ""}</span>
+        </div>
+        {#if detail.item.group === "vegetable" && selectedYear === 2021}
+          <p class="caveat">2021年は調査対象範囲が異なるため、2022〜2024年の比較区間とは分けて表示する。</p>
+        {/if}
+        {#if detail.item.group === "fruit"}<p class="caveat">{detail.item.scope_note}</p>{/if}
+        <p class="note">適格基準は数量カバー率{threshold}%以上。シェア分母は表示された正の産地数量合計である。</p>
+        {#if detail.item.group === "vegetable"}
+          <div class="origin-timeline">
+            <h4>月別産地別数量</h4>
+            <p class="note">単位は t。上位5産地は{selectedYear}年の選択地域における年間数量で選び、残りは「その他」に集約する。棒は選択基準を満たした月の数量を示す。適格外の月は数量を表示しない。</p>
+            <MonthlyOriginQuantityChart
+              months={originTimeline.months}
+              onmonthselect={(month) => selectedMonth = month}
+            />
+          </div>
+          <fieldset class="month-picker">
+            <legend>表示する月</legend>
+            <div class="month-options">
+              {#each catalog.months as month (month.month)}
+                <button type="button" aria-pressed={selectedMonth === month.month} class={{ active: selectedMonth === month.month }} onclick={() => selectedMonth = month.month}>{month.month}月</button>
+              {/each}
+            </div>
+          </fieldset>
+          <div class="origin-region-flow">
+            <h4>産地から消費地域への数量（{selectedMonth}月）</h4>
+            <p class="note">選択月の9親消費地域をまとめた数量フローである。北海道に正の数量がある場合は北海道と数量上位7産地、ない場合は数量上位8産地を個別表示し、残りは集約する。線幅はシェアではなく報告数量を表す。</p>
+            <OriginRegionSankey rows={monthlySankeyRows} itemLabel={detail.item.label} month={selectedMonth} summary={monthlySankeySummary} />
+          </div>
+        {/if}
+        <dl class="metrics">
+          <div><dt>公表卸売数量</dt><dd>{format(current.published_quantity_t, 0)} t</dd></div>
+          <div><dt>産地表示数量合計</dt><dd>{format(current.origin_quantity_sum_t, 0)} t</dd></div>
+          <div><dt>数量カバー率</dt><dd>{coveragePercent(coverage(current))}</dd></div>
+          <div><dt>HHI</dt><dd>{detail.item.group === "fruit" ? "対象外" : currentEligible ? format(currentHhi) : "適格外"}</dd></div>
+          <div><dt>首位産地・シェア</dt><dd>{current.top_origin_label ?? "—"}（{percent(current.top_origin_share)}）</dd></div>
+        </dl>
+        {#if detail.item.group === "vegetable" && !currentEligible}
+          <p class="caveat">この月は選択した基準を満たさない。理由：{currentUnavailableReason}。シェア・HHIは比較対象に含めない。</p>
+        {/if}
+        {#if detail.item.group === "vegetable"}
+          <details class="state-details"><summary>選択月の数量状態と件数</summary>
+            <ul>{#each Object.entries(current.origin_quantity_state_counts ?? {}) as entry (entry[0])}<li>{stateLabel(entry[0])}：{entry[1]}件</li>{/each}</ul>
+          </details>
+        {/if}
+        {#if detail.item.group === "vegetable" && selectedMonth > 1}
+          {#if currentTransition}<p class="transition-note">前月との差：構成変化 {format(currentTransition.change)} · 首位交代 {currentTransition.switched ? "あり" : "なし"}</p>
+          {:else}<p class="note">前月または当月が適格基準を満たさないため、構成変化と首位交代は表示しない。</p>{/if}
+        {:else if selectedMonth === 1}<p class="note">1月は前年12月と接続せず、年内比較の対象外である。</p>{/if}
+        <div class="table-wrap"><table>
+          <caption>{#if previousEligible}{selectedMonth - 1}月と{/if}{selectedMonth}月の産地別数量・シェア</caption>
+          <thead><tr><th scope="col">産地</th>{#if previousEligible}<th scope="col">{selectedMonth - 1}月シェア</th>{/if}<th scope="col">{selectedMonth}月数量</th><th scope="col">{selectedMonth}月シェア</th></tr></thead>
+          <tbody>{#each originComparison as row (row.code)}<tr><th scope="row">{row.label}</th>{#if previousEligible}<td>{percent(row.previous)}</td>{/if}<td>{format(row.quantity, 0)} t</td><td>{percent(row.current)}</td></tr>
+          {:else}<tr><td colspan="4">正の数量として掲載された産地はない。</td></tr>{/each}</tbody>
+        </table></div>
+        <p class="note">この一覧には選択月・前月に正の報告数量がある産地を掲載する。特殊値を数量ゼロとは推測しない。</p>
+      {:else if detail}<p role="status">選択地域・月のデータは利用できない。</p>{/if}
+    </section>
+
     <section class="overview" aria-labelledby="overview-title">
       <h3 id="overview-title">適格性と全品目分布</h3>
-      <p>単位は品目×親消費地域×月です。HHIとシェアは正の報告数量の構成から計算し、適格外・未観測をゼロとして扱いません。</p>
+      <p>単位は品目×親消費地域×月である。HHIとシェアは正の報告数量の構成から計算し、適格外・未観測をゼロとして扱わない。</p>
       <div class="controls">
         <label>消費地域
           <select bind:value={overviewRegion}>
@@ -311,7 +454,7 @@
           </select>
         </label>
       </div>
-      <p class="note">対象年：2024年 · 親消費地域：9区分 · カバー率＝正の産地表示数量÷公表卸売数量。2024年単年の月差を反復する季節性とは解釈しません。</p>
+      <p class="note">対象年：2024年 · 親消費地域：9区分 · カバー率＝正の産地表示数量÷公表卸売数量。2024年単年の月差を反復する季節性とは解釈しない。</p>
 
       <div class="table-wrap">
         <table class="heatmap">
@@ -336,7 +479,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">色が濃いほど適格月数が多く、0件は指標が適格な月がないことを表します。セルの説明にはカバー率中央値を含みます。</p>
+      <p class="note">色が濃いほど適格月数が多く、0件は指標が適格な月がないことを表す。セルの説明にはカバー率中央値を含む。</p>
 
       <div class="table-wrap">
         <table class="heatmap">
@@ -360,7 +503,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">空欄は未観測または選択基準未達です。産地表示数量合計・公表数量・適格理由は下の詳細表示で確認できます。</p>
+      <p class="note">空欄は未観測または選択基準未達である。産地表示数量合計・公表数量・適格理由は下の詳細表示で確認できる。</p>
 
       <div class="table-wrap">
         <table class="summary-table">
@@ -385,7 +528,7 @@
 
       <div class="scatter-section">
         <h4>構成変化と首位交代</h4>
-        <p>各点は{overviewRegion}の品目・年内隣接月です。横軸は全変動距離、色と高さは首位交代の有無です。</p>
+        <p>各点は{overviewRegion}の品目・年内隣接月である。横軸は全変動距離、色と高さは首位交代の有無を表す。</p>
         <div class="scatter-wrap">
           <svg viewBox="0 0 540 230" role="img" aria-labelledby="scatter-title scatter-desc">
             <title id="scatter-title">構成変化と首位交代の散布図</title>
@@ -403,7 +546,7 @@
             {/each}
           </svg>
         </div>
-        <p class="note">散布図は探索用です。適格件数・四分位範囲は一覧表で確認できます。数量・価格との因果関係は示しません。</p>
+        <p class="note">散布図は探索用である。適格件数・四分位範囲は一覧表で確認できる。数量・価格との因果関係は示さない。</p>
       </div>
 
       <div class="threshold-summary">
@@ -420,116 +563,13 @@
 
       <div class="selected-cases">
         <h4>全体分布から選んだ個別事例</h4>
-        <p>閾値感度と適格観測数を確認してから選んだ探索的な候補です。</p>
+        <p>閾値感度と適格観測数を確認して選んだ探索的な候補である。</p>
         <ul>{#each catalog.selected_cases as item (item.item_code)}
           <li><button type="button" onclick={() => selectItem(item.item_code, item.region_code ?? null)}>{item.item_label}{item.region_label ? "・" + item.region_label : ""}</button> — {item.selection_reason}</li>
         {/each}</ul>
       </div>
     </section>
 
-    <section class="detail" aria-labelledby="detail-title">
-      <div class="controls">
-        <label>品目
-          <select value={selectedItem} onchange={(event) => selectItem(event.currentTarget.value)}>
-            <optgroup label="野菜">{#each vegetables as item (item.code)}<option value={item.code}>{item.label}</option>{/each}</optgroup>
-            {#if catalog.items.some((item) => item.group === "fruit")}
-              <optgroup label="果実・個別掲載範囲">
-                {#each catalog.items.filter((item) => item.group === "fruit") as item (item.code)}
-                  <option value={item.code}>{item.label}（上位産地掲載）</option>
-                {/each}
-              </optgroup>
-            {/if}
-            {#each catalog.pending_items as item (item.code)}
-              <optgroup label="果実・確認中"><option value={item.code} disabled>{item.label}（{item.reason}）</option></optgroup>
-            {/each}
-          </select>
-        </label>
-        {#if detail}
-          <label>消費地域<select bind:value={selectedRegion}>
-            {#each detail.regions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
-          </select></label>
-          <label>月<select bind:value={selectedMonth}>
-            {#each catalog.months as month (month.month)}<option value={month.month}>{month.month}月</option>{/each}
-          </select></label>
-        {/if}
-      </div>
-      {#if loadingDetail}<p role="status">品目詳細を読み込んでいます。</p>
-      {:else if errorMessage}<p role="alert">{errorMessage}</p>
-      {:else if detail && current}
-        <div class="detail-heading">
-          <div><p class="eyebrow">{detail.item.group === "fruit" ? "果実・上位産地の記述" : "野菜・都道府県別産地構成"}</p>
-            <h3 id="detail-title">{detail.item.label}・{current.region_label}</h3></div>
-          <span class="year-tag">{detail.year}年</span>
-        </div>
-        {#if detail.item.group === "fruit"}<p class="caveat">{detail.item.scope_note}</p>{/if}
-        <p class="note">適格基準：数量カバー率{threshold}%以上。シェア分母は表示された正の産地数量合計です。</p>
-        <dl class="metrics">
-          <div><dt>公表卸売数量</dt><dd>{format(current.published_quantity_t, 0)} t</dd></div>
-          <div><dt>産地表示数量合計</dt><dd>{format(current.origin_quantity_sum_t, 0)} t</dd></div>
-          <div><dt>数量カバー率</dt><dd>{coveragePercent(coverage(current))}</dd></div>
-          <div><dt>HHI</dt><dd>{detail.item.group === "fruit" ? "対象外" : currentEligible ? format(currentHhi) : "適格外"}</dd></div>
-          <div><dt>首位産地・シェア</dt><dd>{current.top_origin_label ?? "—"}（{percent(current.top_origin_share)}）</dd></div>
-        </dl>
-        {#if detail.item.group === "vegetable" && !currentEligible}
-          <p class="caveat">この月は選択した基準を満たしません。理由：{currentUnavailableReason}。シェア・HHIを比較対象に含めません。</p>
-        {/if}
-        {#if detail.item.group === "vegetable"}
-          <details class="state-details"><summary>選択月の数量状態と件数</summary>
-            <ul>{#each Object.entries(current.origin_quantity_state_counts ?? {}) as entry (entry[0])}
-              <li>{stateLabel(entry[0])}：{entry[1]}件</li>
-            {/each}</ul>
-          </details>
-        {/if}
-        {#if detail.item.group === "vegetable" && selectedMonth > 1}
-          {#if currentTransition}
-            <p class="transition-note">前月との差：構成変化 {format(currentTransition.change)} · 首位交代 {currentTransition.switched ? "あり" : "なし"}</p>
-          {:else}<p class="note">前月または当月が適格基準を満たさないため、構成変化と首位交代を表示しません。</p>{/if}
-        {:else if selectedMonth === 1}<p class="note">1月は2023年12月と接続せず、年内比較を行いません。</p>{/if}
-        {#if detail.item.group === "vegetable"}
-          <div class="origin-timeline">
-            <h4>月別産地別数量</h4>
-            <p class="note">単位は t。上位5産地を年間数量で選び、残りを「その他」に集約します。棒全体の高さは表示数量合計に比例し、上端は最大月の{format(originTimeline.maxTotal, 0)} t、下端は0 tです。選択基準未達の月は描きません。色の区分にカーソルを合わせると数量を確認できます。</p>
-            <div class="timeline" role="img" aria-label="{detail.item.label}・{current.region_label}の月別産地別数量、単位トン。上位5産地とその他。各月合計は表示数量に比例">
-              {#each originTimeline.months as month (month.month)}
-                <div class="timeline-month" aria-label={month.month + "月" + (month.eligible ? "、表示数量合計" + format(month.total, 0) + "トン、カバー率" + coveragePercent(month.coverage) : "、適格外")}>
-                  {#if month.eligible}
-                    <div class="stacked-bar" title={month.month + "月 合計 " + format(month.total, 0) + " t"}>
-                      {#each month.segments as segment, index (segment.code)}
-                        {#if segment.quantity > 0}<span class="stack-segment" style:height={(originTimeline.maxTotal > 0 ? segment.quantity / originTimeline.maxTotal : 0) * 100 + "%"} style:background-color={originColors[index]} title={segment.label + " " + format(segment.quantity, 0) + " t"}></span>{/if}
-                      {/each}
-                    </div>
-                  {:else}<div class="timeline-missing" aria-label="適格外"></div>{/if}
-                  <span>{month.month}月</span>
-                </div>
-              {/each}
-            </div>
-            <ul class="origin-legend">{#each originTimeline.origins as origin, index (origin.code)}
-              <li><span class="legend-swatch" style:background-color={originColors[index]}></span>{origin.label}</li>
-            {/each}</ul>
-          </div>
-          <div class="origin-region-flow">
-            <h4>産地から消費地域への数量（{selectedMonth}月）</h4>
-            <p class="note">選択月の9親消費地域をまとめた数量フローです。上位8産地を個別表示し、残りを集約します。線幅はシェアではなく報告数量を表します。</p>
-            <OriginRegionSankey
-              rows={monthlySankeyRows}
-              itemLabel={detail.item.label}
-              month={selectedMonth}
-              summary={monthlySankeySummary}
-            />
-          </div>
-        {/if}
-        <div class="table-wrap"><table>
-          <caption>{#if previousEligible}{selectedMonth - 1}月と{/if}{selectedMonth}月の産地別数量・シェア</caption>
-          <thead><tr><th scope="col">産地</th>{#if previousEligible}<th scope="col">{selectedMonth - 1}月シェア</th>{/if}<th scope="col">{selectedMonth}月数量</th><th scope="col">{selectedMonth}月シェア</th></tr></thead>
-          <tbody>{#each originComparison as row (row.code)}
-            <tr><th scope="row">{row.label}</th>
-              {#if previousEligible}<td>{percent(row.previous)}</td>{/if}
-              <td>{format(row.quantity, 0)} t</td><td>{percent(row.current)}</td></tr>
-          {:else}<tr><td colspan="4">正の数量として掲載された産地がありません。</td></tr>{/each}</tbody>
-        </table></div>
-        <p class="note">この一覧には選択月・前月に正の報告数量がある産地を掲載します。特殊値を数量ゼロと推測していません。</p>
-      {:else if detail}<p role="status">選択地域・月のデータが利用できません。</p>{/if}
-    </section>
   {/if}
 </section>
 
@@ -541,8 +581,15 @@
   .overview, .detail { border: 1px solid #cbd5e1; border-radius: .75rem; padding: clamp(.75rem, 3vw, 1.25rem); }
   .overview h3, .overview h4, .detail h3 { margin-block: .25rem .6rem; }
   .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+  .month-picker { min-width: 0; margin: 1rem 0; padding: .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; }
+  .month-picker legend { padding-inline: .25rem; font-weight: 650; }
+  .month-options { display: grid; grid-template-columns: repeat(6, minmax(3rem, 1fr)); gap: .4rem; }
+  .month-options button { padding: .45rem .35rem; border: 1px solid #94a3b8; border-radius: .35rem; background: white; color: inherit; font: inherit; cursor: pointer; }
+  .month-options button.active { border-color: #176b5b; background: #176b5b; color: white; }
+  .month-options button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   label { display: grid; gap: .25rem; font-weight: 600; }
   select { min-width: 14rem; max-width: 100%; padding: .45rem; font: inherit; color: inherit; }
+  @media (max-width: 32rem) { .month-options { grid-template-columns: repeat(4, minmax(3rem, 1fr)); } }
   .table-wrap { overflow: auto; max-width: 100%; margin-block: 1rem; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   caption { padding: .5rem 0; font-weight: 650; text-align: left; }
@@ -572,14 +619,6 @@
   .transition-note { padding: .5rem .75rem; background: #f0fdfa; }
   .origin-timeline { margin-block: 1.5rem; }
   .origin-timeline h4 { margin-block: .5rem; }
-  .timeline { display: grid; grid-template-columns: repeat(12, minmax(2rem, 1fr)); gap: .35rem; min-width: 28rem; height: 13rem; align-items: end; }
-  .timeline-month { display: grid; height: 100%; grid-template-rows: 1fr auto; gap: .35rem; text-align: center; font-size: .78rem; }
-  .stacked-bar { display: flex; flex-direction: column; justify-content: end; height: 100%; overflow: hidden; border: 1px solid #cbd5e1; }
-  .stack-segment { display: block; min-height: 1px; }
-  .timeline-missing { height: 100%; border: 1px dashed #64748b; background: repeating-linear-gradient(135deg, #f1f5f9, #f1f5f9 4px, #cbd5e1 4px, #cbd5e1 5px); }
-  .origin-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; font-size: .85rem; }
-  .origin-legend li { display: inline-flex; align-items: center; gap: .35rem; }
   .state-details { margin-block: 1rem; }
-  .legend-swatch { width: .8rem; height: .8rem; display: inline-block; border-radius: .15rem; }
   @media (max-width: 38rem) { th, td { padding-inline: .3rem; } }
 </style>

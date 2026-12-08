@@ -22,12 +22,35 @@ export const FRESH_PRODUCE_LONGITUDINAL_PATH = `${VITE_STORAGE_BASE_URL}/fresh_p
 /** @typedef {{year: number, item_code: string, region_code: string, region_label: string, from_month: number, to_month: number, transition_eligible_95_percent: boolean, composition_change_index: number|null, primary_origin_switched: boolean|null, previous_hhi: number|null, current_hhi: number|null, hhi_change: number|null, public_price_change_yen_per_kg: number|null, public_price_change_percent: number|null, absolute_public_price_change_percent: number|null, public_quantity_change_t: number|null, public_quantity_change_percent: number|null, absolute_public_quantity_change_percent: number|null, quantity_change_direction: string|null, price_change_eligible: boolean, quantity_change_eligible: boolean, decomposition_eligible: boolean}} Phase6TransitionRow */
 /** @typedef {{year: number, item_code: string, region_code: string, from_month: number, to_month: number, public_price_previous_yen_per_kg: number|null, public_price_current_yen_per_kg: number|null, public_price_change_yen_per_kg: number|null, public_price_change_percent: number|null, public_quantity_previous_t: number|null, public_quantity_current_t: number|null, public_quantity_change_t: number|null, public_quantity_change_percent: number|null, common_origin_count: number, previous_common_quantity_t: number, current_common_quantity_t: number, previous_common_coverage_percent: number|null, current_common_coverage_percent: number|null, previous_common_weighted_price_yen_per_kg: number|null, current_common_weighted_price_yen_per_kg: number|null, common_weighted_price_change_yen_per_kg: number|null, within_origin_price_effect_yen_per_kg: number|null, composition_effect_yen_per_kg: number|null, additivity_error_yen_per_kg: number|null, decomposition_eligible: boolean, unavailable_reason: string|null}} Phase6DecompositionRow */
 /** @typedef {{manifest: LongitudinalManifest, monthly: MonthlyRow[], annual: AnnualRow[], comparisons: ComparisonRow[], seasonal: SeasonalRow[], transitions: TransitionRow[], network: NetworkRow[], phase6Manifest: Phase6Manifest, phase6SameMonth: Phase6SameMonthRow[], phase6Monthly: Phase6MonthlyRow[], phase6Transitions: Phase6TransitionRow[], phase6SwitchComparisons: Array<Record<string, any>>, phase6Decompositions: Phase6DecompositionRow[], phase7Manifest: Phase7Manifest|null, phase7Error: string, phase7MarketMonthly: Phase7MarketRow[], phase7MarketComparisons: Array<Record<string, any>>, phase7OriginOverlap: Phase7OverlapRow[]}} LongitudinalData */
+/** @typedef {{year:number, item_code:string, item_label:string, region_code:string, region_label:string, month:number, published_quantity_t:number|null, origin_quantity_sum_t:number, coverage_percent:number|null, eligible:boolean, origin_quantity_value_state_counts:Record<string,number>, hhi:number|null, top_origin_label:string|null, top_origin_share:number|null, table_id:string}} Chapter4HistoricalMonth */
+/** @typedef {{year:number, item_code:string, item_label:string, region_code:string, region_label:string, month:number, origin_code:string, origin_label:string, quantity_t:number, share:number, eligible:boolean, coverage_percent:number|null, table_id:string}} Chapter4HistoricalOrigin */
+/** @typedef {{manifest:LongitudinalManifest,monthly:Chapter4HistoricalMonth[],originShares:Chapter4HistoricalOrigin[]}} Chapter4History */
 
 /** @template T @param {string} name @param {AbortSignal | undefined} signal @returns {Promise<T>} */
 async function fetchJson(name, signal) {
   const response = await fetch(`${FRESH_PRODUCE_LONGITUDINAL_PATH}/${name}.json`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`${name}.json HTTP ${response.status}`);
   return response.json();
+}
+
+/** @param {AbortSignal} [signal] @returns {Promise<Chapter4History>} */
+export async function fetchFreshProduceChapter4History(signal) {
+  const [manifest, monthly, originShares] = await Promise.all([
+    /** @type {Promise<LongitudinalManifest>} */ (fetchJson("manifest", signal)),
+    /** @type {Promise<Chapter4HistoricalMonth[]>} */ (fetchJson("monthly_indicators", signal)),
+    /** @type {Promise<Chapter4HistoricalOrigin[]>} */ (fetchJson("origin_shares", signal)),
+  ]);
+  if (
+    manifest.schema_version !== 1 ||
+    JSON.stringify(manifest.years) !== JSON.stringify([2021, 2022, 2023, 2024]) ||
+    monthly.length !== manifest.row_counts.monthly_indicators ||
+    originShares.length !== manifest.row_counts.origin_shares ||
+    monthly.some((row) => !manifest.years.includes(row.year)) ||
+    originShares.some((row) => !manifest.years.includes(row.year))
+  ) {
+    throw new Error("第4章の年度別データがmanifestと一致しません");
+  }
+  return { manifest, monthly, originShares };
 }
 
 /** @param {AbortSignal} [signal] @returns {Promise<LongitudinalData>} */
