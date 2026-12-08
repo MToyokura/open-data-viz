@@ -57,7 +57,7 @@ GCS_BUCKET=gs://YOUR_BUCKET
 
 ### 青果物研究 Phase 4〜8 データ
 
-Phase 2の保存済みAPI captureから野菜産地別6品目を再生成し、mise管理のPython 3.15 / uv環境でPhase 3指標を作成します。これらの処理はe-Statへの再アクセスを行いません。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
+保存済みcaptureから野菜産地別50品目と検証済み果実表（現行入力はみかん）を整形し、Phase 3指標を作成します。Phase 3は全品目の軽量 `catalog.json` と `items/<item_code>.json` を生成します。ブラウザーはカタログを先に読み、選択後に該当品目の詳細JSONだけを取得します。生成した `output/fresh_produce_paper/2024/indicators/` 内のJSON一式は、GCSの `fresh_produce_paper/2024/indicators/` に公開されます。フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/indicators/<filename>.json` です。
 
 Phase 5の年度比較データは、同じPython環境から `phase5_longitudinal.py` を実行して生成します。2021〜2023年は保存済みcaptureと公式Excel対応付けを入力にし、2024年はPhase 2観測表を使います。GCSには `fresh_produce_paper/2024/longitudinal/` 以下へ公開され、フロントエンドの相対URLは `${VITE_STORAGE_BASE_URL}/fresh_produce_paper/2024/longitudinal/<filename>.json` です。公開する前に、dry-runで両ディレクトリのファイル名と圧縮サイズを確認します。
 
@@ -80,7 +80,7 @@ cd ../../..
 
 API入力を更新する場合は、`ESTAT_APP_ID` を環境変数に設定した上で `mise exec -- uv run --locked python capture_phase7_market_inputs.py` を分析ディレクトリから先に実行します。保存済み入力からの再生成だけならAPIアクセスは不要です。
 
-dry-runの一覧に `items.json`、`regions.json`、`months.json`、`monthly_indicators.json`、`origin_shares.json`、`transitions.json`、`price_decompositions.json`、`seasonal_summaries.json`、`manifest.json`、Phase 6の `phase6_*.json`、Phase 7の `phase7_*.json`、Phase 8の `phase8_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
+dry-runの一覧に既存のPhase 3 JSON、軽量 `catalog.json`、`items/` 以下の品目別JSON、Phase 6の `phase6_*.json`、Phase 7の `phase7_*.json`、Phase 8の `phase8_*.json` があり、圧縮サイズが表示されることを確認します。実際に公開するときだけ、リポジトリルートで次を実行します。
 
 ```sh
 ./data_preparation/scripts/publish.sh --only fresh_produce_paper

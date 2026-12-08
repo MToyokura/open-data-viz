@@ -53,6 +53,8 @@ cargo run --manifest-path data_preparation/Cargo.toml --locked -- fresh-produce-
 | `seasonal_summaries.json` | 品目×地域の2024年隣接月平均変化。複数年季節標準が未定義である理由 |
 | `manifest.json` | 入力・出力ハッシュ、数式例、利用条件、件数、適格行数 |
 
+第4章の可視化向けに、Phase 3は `catalog.json` と `items/{item_code}.json` も生成します。カタログには品目一覧・親消費地域・品目別の月次要約を収録し、個別JSONには選択品目の月次指標・遷移・産地シェアを収録します。果実は野菜と同じ全産地パネルがあるとは限らないため、確認済みの品目は `analysis_kind` と注意書きを付けて別枠で出力します。ブラウザーはカタログを先に取得し、読者が品目を選んだ後に当該詳細JSONを取得します。
+
 ファイルはすべてJSON配列またはJSONオブジェクトです。Phase 4では品目・地域・月で絞り込み、各指標の適格フラグ・理由・分母・カバー率と一緒に表示してください。Phase 2の原出典、単位、特殊値の説明は[Phase 3引き継ぎ](../../inspections/fresh_produce_paper/phase3_handoff.md)を参照。
 
 ## Phase 5 複数年度指標

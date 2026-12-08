@@ -4,7 +4,6 @@ export const FRESH_PRODUCE_INDICATORS_PATH = `${VITE_STORAGE_BASE_URL}/fresh_pro
 export const FRESH_PRODUCE_GEOJSON_PATH = `${VITE_STORAGE_BASE_URL}/prefectures/N03-20260101_prefecture_simplified.geojson`;
 
 const EXPECTED_DICTIONARY_COUNTS = {
-  items: 6,
   regions: 12,
   months: 12,
 };
@@ -52,7 +51,6 @@ export async function fetchFreshProduceBase(signal) {
     ]);
 
   if (
-    items.length !== EXPECTED_DICTIONARY_COUNTS.items ||
     regions.length !== EXPECTED_DICTIONARY_COUNTS.regions ||
     months.length !== EXPECTED_DICTIONARY_COUNTS.months ||
     monthlyIndicators.length !== manifest.row_counts.monthly_indicators ||
@@ -71,6 +69,52 @@ export async function fetchFreshProduceBase(signal) {
     monthlyIndicators,
     transitions,
   });
+}
+
+/** @typedef {{code: string, label: string, group: "vegetable"|"fruit", detail_available: boolean, analysis_kind: string, scope_note?: string}} ChapterItemOption */
+/** @typedef {{schema_version: number, year: number, items: ChapterItemOption[], regions: RegionOption[], months: MonthOption[], item_month_summaries: {item_code: string, item_label: string, months: {month: number, eligible_region_count: number, median_hhi: number|null, mean_hhi: number|null, eligible_transition_count: number, median_composition_change: number|null, mean_composition_change: number|null, primary_origin_switch_count: number}[]}[], detail_files: Record<string, string>, pending_items: {code: string, label: string, group: string, detail_available: boolean, reason: string}[]}} ChapterCatalog */
+/** @typedef {{schema_version: number, year: number, item: ChapterItemOption & {analysis_kind: string}, regions: RegionOption[], monthly_indicators: MonthlyIndicator[], transitions: Transition[], origin_shares: OriginShare[]}} ChapterItemDetails */
+
+/** @param {AbortSignal} [signal] */
+export async function fetchFreshProduceChapterCatalog(signal) {
+  const catalog = /** @type {ChapterCatalog} */ (
+    await fetchJson("catalog", signal)
+  );
+  if (
+    catalog.schema_version !== 1 ||
+    catalog.year !== 2024 ||
+    !Array.isArray(catalog.items) ||
+    !Array.isArray(catalog.item_month_summaries) ||
+    !catalog.detail_files
+  ) {
+    throw new Error("第4章カタログの形式が想定と異なります");
+  }
+  return catalog;
+}
+
+/** @param {ChapterCatalog} catalog @param {string} itemCode @param {AbortSignal} [signal] */
+export async function fetchFreshProduceChapterItem(catalog, itemCode, signal) {
+  const path = catalog.detail_files[itemCode];
+  if (!path || path.includes("..") || path.startsWith("/")) {
+    throw new Error("選択品目の詳細データがカタログにありません");
+  }
+  const response = await fetch(`${FRESH_PRODUCE_INDICATORS_PATH}/${path}`, {
+    signal,
+  });
+  if (!response.ok) throw new Error(`品目詳細データ HTTP ${response.status}`);
+  const detail = /** @type {ChapterItemDetails} */ (await response.json());
+  if (
+    detail.schema_version !== 1 ||
+    detail.year !== catalog.year ||
+    detail.item?.code !== itemCode ||
+    !Array.isArray(detail.regions) ||
+    !Array.isArray(detail.monthly_indicators) ||
+    !Array.isArray(detail.transitions) ||
+    !Array.isArray(detail.origin_shares)
+  ) {
+    throw new Error("選択品目の詳細データ形式が想定と異なります");
+  }
+  return detail;
 }
 
 /** @param {IndicatorManifest} manifest @param {AbortSignal} [signal] */

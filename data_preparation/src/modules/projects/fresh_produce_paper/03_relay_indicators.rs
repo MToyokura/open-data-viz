@@ -25,6 +25,107 @@ fn count_map<I: IntoIterator<Item=String>>(values: I) -> Value {
     for x in values { *c.entry(x).or_default() += 1; }
     serde_json::to_value(c).unwrap_or(json!({}))
 }
+fn mean(values: &[f64]) -> Option<f64> {
+    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+}
+fn median(values: &mut [f64]) -> Option<f64> {
+    if values.is_empty() { return None; }
+    values.sort_by(f64::total_cmp);
+    let middle = values.len() / 2;
+    Some(if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] })
+}
+fn listed_fruit_detail(source_path: &Path, validation_path: &Path) -> Result<Value> {
+    let source = read(&source_path)?;
+    let validation = read(&validation_path)?;
+    let source_key = s(&source["source"]["product_key"]);
+    let slug = source_key.strip_prefix("fruit-origin-")
+        .or_else(|| source_key.strip_prefix("fruit_origin_"))
+        .ok_or("fruit source product_key must start with fruit-origin- or fruit_origin_")?;
+    let code = format!("fruit-{slug}");
+    let source_label = s(&source["source"]["product_label"]);
+    let label = source_label.strip_prefix("果実").unwrap_or(source_label)
+        .strip_suffix("産地別表").unwrap_or(source_label.strip_prefix("果実").unwrap_or(source_label));
+    let label = if label.is_empty() { slug } else { label };
+    let table_id = &source["source"]["table_id"];
+    let categories = source["categories"]["cat03"].as_array().ok_or("fruit origin categories missing")?;
+    let periods = source["categories"]["cat01"].as_array().ok_or("fruit month categories missing")?;
+    let measures = source["categories"]["cat02"].as_array().ok_or("fruit measures missing")?;
+    let quantity_code = measures.iter().find(|row| s(&row["label"]) == "数量").map(|row| s(&row["code"]).to_owned()).ok_or("fruit quantity code missing")?;
+    let month_by_period: BTreeMap<String, u64> = periods.iter().filter_map(|row| {
+        let label = s(&row["label"]);
+        label.parse::<u64>().ok().map(|month| (s(&row["code"]).to_owned(), month))
+    }).collect();
+    let parents: BTreeMap<String, String> = categories.iter().filter(|row| row["parent_code"].is_null())
+        .map(|row| (s(&row["code"]).to_owned(), s(&row["label"]).to_owned())).collect();
+    let mut validation_by = BTreeMap::<(String, u64), Value>::new();
+    for row in validation["rows"].as_array().ok_or("fruit validation rows missing")? {
+        if let Some(month) = row["month"].as_u64() {
+            validation_by.insert((s(&row["region_code"]).to_owned(), month), row.clone());
+        }
+    }
+    let mut shares = Vec::new();
+    let mut monthly = Vec::new();
+    let mut regions = Vec::new();
+    for (region_code, region_full_label) in &parents {
+        let region_label = region_full_label.strip_suffix("_産地計").unwrap_or(region_full_label).to_owned();
+        regions.push(json!({"code":region_code,"label":region_label,"is_subset":false}));
+        let origin_categories: Vec<&Value> = categories.iter().filter(|row| s(&row["parent_code"]) == region_code).collect();
+        for month in 1..=12 {
+            let check = validation_by.get(&(region_code.clone(), month)).ok_or("mikan region-month validation missing")?;
+            let period_code = month_by_period.iter().find(|(_, value)| **value == month).map(|(code, _)| code.as_str()).ok_or("mikan period code missing")?;
+            let mut month_shares = Vec::new();
+            for origin in &origin_categories {
+                let code = s(&origin["code"]);
+                let label = s(&origin["label"]).strip_prefix(&format!("{region_full_label}_")).unwrap_or(s(&origin["label"]));
+                let quantity = source["observations"].as_array().ok_or("mikan observations missing")?.iter().find(|row| {
+                    s(&row["source_codes"]["cat01"]) == period_code
+                        && s(&row["source_codes"]["cat02"]) == quantity_code
+                        && s(&row["source_codes"]["cat03"]) == code
+                }).filter(|row| s(&row["value_state"]) == "reported").and_then(|row| n(&row["numeric_value"])).filter(|value| *value > 0.0);
+                if let Some(quantity) = quantity {
+                    month_shares.push((code.to_owned(), label.to_owned(), quantity));
+                }
+            }
+            let denominator: f64 = month_shares.iter().map(|row| row.2).sum();
+            month_shares.sort_by(|a, b| b.2.total_cmp(&a.2).then(a.0.cmp(&b.0)));
+            for (origin_code, origin_label, quantity) in &month_shares {
+                shares.push(json!({
+                    "year":2024,"item_code":code,"item_label":label,"table_id":table_id,
+                    "region_code":region_code,"region_label":region_label,"region_is_subset":false,"month":month,
+                    "origin_code":origin_code,"origin_label":origin_label,"quantity_t":quantity,
+                    "share":if denominator > 0.0 { quantity / denominator } else { 0.0 },
+                    "share_basis":"listed_origins_only"
+                }));
+            }
+            let top = month_shares.first();
+            monthly.push(json!({
+                "year":2024,"item_code":code,"item_label":label,"table_id":table_id,
+                "region_code":region_code,"region_label":region_label,"region_is_subset":false,"month":month,
+                "published_quantity_t":check["published_quantity_t"],
+                "origin_quantity_sum_t":check["listed_origin_quantity_sum_reported_t"].as_str().and_then(|value| value.parse::<f64>().ok()),
+                "origin_quantity_coverage_percent":check["listed_origin_quantity_coverage_percent"],
+                "observed_origin_count":month_shares.len(),"supply_share_denominator_t":if denominator > 0.0 { json!(denominator) } else { Value::Null },
+                "supply_share_eligible":denominator > 0.0,"concentration_eligible":false,"hhi":Value::Null,
+                "top_origin_code":top.map(|row| json!(row.0)).unwrap_or(Value::Null),
+                "top_origin_label":top.map(|row| json!(row.1)).unwrap_or(Value::Null),
+                "top_origin_share":top.map(|row| json!(row.2 / denominator)).unwrap_or(Value::Null),
+                "share_basis":"listed_origins_only","coverage_note":"掲載上位産地のみ。全産地の集中度として解釈しない。"
+            }));
+        }
+    }
+    regions.sort_by(|a, b| s(&a["code"]).cmp(s(&b["code"])));
+    let transitions = (1..=12).map(|month| json!({
+        "year":2024,"item_code":code,"region_is_subset":false,"to_month":month,
+        "transition_eligible":false,"composition_change_index":Value::Null,"primary_origin_switched":Value::Null,
+        "unavailable_reason":if month == 1 {"no_previous_month_in_2024"} else {"published_top_origin_categories_are_not_a_fixed_panel"}
+    })).collect::<Vec<_>>();
+    Ok(json!({
+        "schema_version":1,"year":2024,
+        "item":{"code":code,"label":label,"group":"fruit","analysis_kind":"listed_origins_only",
+            "scope_note":"各消費地域の掲載上位産地。掲載対象は月・地域で変わり、全産地を網羅しない。HHI・全産地の構成変化は算出しない。"},
+        "regions":regions,"monthly_indicators":monthly,"transitions":transitions,"origin_shares":shares
+    }))
+}
 fn base(item: &str, label: &str, table: &str, region: &Value, month: u64) -> Map<String, Value> {
     let mut x = Map::new();
     x.insert("year".into(), json!(2024)); x.insert("item_code".into(), json!(item));
@@ -49,7 +150,6 @@ fn monthly(item: &str, label: &str, table: &str, region: &Value, month: u64,
         else if denom<=0.0 {Some("observed_origin_sum_not_positive")}
         else if coverage.is_none_or(|x|x<MIN_COVERAGE) {Some("origin_quantity_coverage_below_95_percent")} else {None};
     let eligible=reason.is_none();
-    let shares:Vec<Value>=positive.iter().map(|(code,q)| json!({"origin_code":code,"origin_label":origins[code].label,"quantity_t":q,"share":q/denom})).collect();
     let hhi: f64=positive.iter().map(|(_,q)|(q/denom).powi(2)).sum();
     let shannon:f64=positive.iter().map(|(_,q)|{let sh=q/denom; -sh*sh.ln()}).sum();
     let top=positive.first(); let second=positive.get(1);
@@ -111,7 +211,7 @@ fn transition(item:&str,label:&str,table:&str,region:&Value,month:u64,prev:Optio
 }
 
 pub fn run() -> Result<()> {
-    let root=PathBuf::from(".");let input=root.join(INPUT);let output=root.join(OUTPUT);
+    let root=PathBuf::from(env!("CARGO_MANIFEST_DIR"));let input=root.join(INPUT);let output=root.join(OUTPUT);
     let inventory=read(&root.join("inspections/vegetable_production_relay/product_inventory_2024_candidates.json"))?;
     let products=inventory["products"].as_array().ok_or("inventory products missing")?;
     let mut items=Vec::new();let(mut monthly_rows,mut shares_rows,mut transitions,mut decompositions,mut summaries)=(Vec::new(),Vec::new(),Vec::new(),Vec::new(),Vec::new());let mut regions_map=BTreeMap::<String,Value>::new();let mut sources=Vec::new();
@@ -131,9 +231,114 @@ pub fn run() -> Result<()> {
     let mut files=Map::new();files.insert("items".into(),json!("items.json"));files.insert("regions".into(),json!("regions.json"));files.insert("months".into(),json!("months.json"));files.insert("monthly_indicators".into(),json!("monthly_indicators.json"));files.insert("origin_shares".into(),json!("origin_shares.json"));files.insert("transitions".into(),json!("transitions.json"));files.insert("price_decompositions".into(),json!("price_decompositions.json"));files.insert("seasonal_summaries".into(),json!("seasonal_summaries.json"));files.insert("manifest".into(),json!("manifest.json"));
     let counts=json!({"monthly_indicators":monthly_rows.len(),"origin_shares":shares_rows.len(),"monthly_transitions":transitions.len(),"price_decompositions":decompositions.len(),"seasonal_summaries":summaries.len()});
     let elig=json!({"monthly_supply_rows_eligible":monthly_rows.iter().filter(|x|x["supply_share_eligible"]==true).count(),"monthly_weighted_price_rows_eligible":monthly_rows.iter().filter(|x|x["weighted_price_eligible"]==true).count(),"monthly_transitions_eligible":transitions.iter().filter(|x|x["transition_eligible"]==true).count(),"price_decompositions_eligible":decompositions.iter().filter(|x|x["decomposition_eligible"]==true).count()});
-    let manifest=json!({"schema_version":1,"generated_by":"analysis/fresh_produce_paper/phase3 Rust implementation","generator_sha256":sha(Path::new("src/modules/projects/fresh_produce_paper/03_relay_indicators.rs"))?,"year":2024,"coverage_threshold_percent":MIN_COVERAGE,"input_mode":"Phase 2 saved observations and validation JSON; no source re-fetch","units":{"quantity":"t","price":"円/kg"},"rules":{"monthly_rows":"one row per item x consumer-region x month; parent regions and subregions remain separate","origin_total":"excluded; only prefecture origins are used","annual_total":"excluded from monthly indicators","share_denominator":"sum of observed positive displayed prefecture quantities","eligibility":"positive published quantity, positive observed prefecture denominator, and Phase 2 quantity coverage >=95%","monthly_transition":"only adjacent calendar months, never bridging missing/ineligible months; turnover is total variation distance and overlap is 1 minus turnover","price_decomposition":"common prefectures with positive numeric quantity and numeric price in both months; symmetric mean-share and mean-price decomposition; each month common quantity must cover >=95% of published quantity","seasonal_baseline":"not estimated from one year"},"formula_examples":{"passed":true,"two_origin_shares":[0.6,0.4],"hhi":0.52,"effective_origin_count":1.923076923076923,"shannon":0.6730116670092565,"identical_composition_turnover":0.0,"complete_replacement_turnover":1.0,"price_change":18.0,"within_origin_price_effect":0.0,"composition_effect":18.0,"price_decomposition_additivity_error":0.0,"unavailable_case_zero_denominator_rejected":true,"unavailable_case_94_99_percent_coverage_rejected":true},"sources":sources,"row_counts":counts,"eligibility_counts":elig,"item_summaries":summaries,"outputs":files});
+    let manifest=json!({"schema_version":1,"generated_by":"analysis/fresh_produce_paper/phase3 Rust implementation","generator_sha256":sha(&root.join("src/modules/projects/fresh_produce_paper/03_relay_indicators.rs"))?,"year":2024,"coverage_threshold_percent":MIN_COVERAGE,"input_mode":"Phase 2 saved observations and validation JSON; no source re-fetch","units":{"quantity":"t","price":"円/kg"},"rules":{"monthly_rows":"one row per item x consumer-region x month; parent regions and subregions remain separate","origin_total":"excluded; only prefecture origins are used","annual_total":"excluded from monthly indicators","share_denominator":"sum of observed positive displayed prefecture quantities","eligibility":"positive published quantity, positive observed prefecture denominator, and Phase 2 quantity coverage >=95%","monthly_transition":"only adjacent calendar months, never bridging missing/ineligible months; turnover is total variation distance and overlap is 1 minus turnover","price_decomposition":"common prefectures with positive numeric quantity and numeric price in both months; symmetric mean-share and mean-price decomposition; each month common quantity must cover >=95% of published quantity","seasonal_baseline":"not estimated from one year"},"formula_examples":{"passed":true,"two_origin_shares":[0.6,0.4],"hhi":0.52,"effective_origin_count":1.923076923076923,"shannon":0.6730116670092565,"identical_composition_turnover":0.0,"complete_replacement_turnover":1.0,"price_change":18.0,"within_origin_price_effect":0.0,"composition_effect":18.0,"price_decomposition_additivity_error":0.0,"unavailable_case_zero_denominator_rejected":true,"unavailable_case_94_99_percent_coverage_rejected":true},"sources":sources,"row_counts":counts,"eligibility_counts":elig,"item_summaries":summaries,"outputs":files});
     let output_entries=[("items.json",json!(items)),("regions.json",json!(regions)),("months.json",json!((1..=12).map(|m|json!({"month":m})).collect::<Vec<_>>())),("monthly_indicators.json",json!(monthly_rows)),("origin_shares.json",json!(shares_rows)),("transitions.json",json!(transitions)),("price_decompositions.json",json!(decompositions)),("seasonal_summaries.json",json!(summaries))];
     let mut hashes=Map::new();for (name,value) in &output_entries {let path=output.join(name);write(&path,value)?;hashes.insert((*name).to_owned(),json!(sha(&path)?));}
-    let mut manifest=manifest;manifest["output_sha256"]=Value::Object(hashes);write(&output.join("manifest.json"),&manifest)?;
+    let parent_regions: Vec<Value> = regions.iter().filter(|r| r["is_subset"] != true).cloned().collect();
+    let mut item_month_summaries = Vec::new();
+    let mut item_details = Map::new();
+    let mut detail_hashes = Map::new();
+    for item in &items {
+        let code = s(&item["code"]);
+        let label = s(&item["label"]);
+        let item_monthly: Vec<Value> = monthly_rows.iter().filter(|r| s(&r["item_code"]) == code && r["region_is_subset"] != true).cloned().collect();
+        let item_transitions: Vec<Value> = transitions.iter().filter(|r| s(&r["item_code"]) == code && r["region_is_subset"] != true).cloned().collect();
+        let item_shares: Vec<Value> = shares_rows.iter().filter(|r| s(&r["item_code"]) == code && r["region_is_subset"] != true).cloned().collect();
+        let mut monthly_overview = Vec::new();
+        for month in 1..=12 {
+            let rows: Vec<&Value> = item_monthly.iter().filter(|r| r["month"].as_u64() == Some(month)).collect();
+            let eligible_hhi: Vec<f64> = rows.iter().filter(|r| r["supply_share_eligible"] == true).filter_map(|r| n(&r["hhi"])).collect();
+            let adjacent: Vec<&Value> = item_transitions.iter().filter(|r| r["to_month"].as_u64() == Some(month) && r["transition_eligible"] == true).collect();
+            let mut changes: Vec<f64> = adjacent.iter().filter_map(|r| n(&r["composition_change_index"])).collect();
+            let switches = adjacent.iter().filter(|r| r["primary_origin_switched"] == true).count();
+            monthly_overview.push(json!({
+                "month": month,
+                "eligible_region_count": eligible_hhi.len(),
+                "median_hhi": median(&mut eligible_hhi.clone()),
+                "mean_hhi": mean(&eligible_hhi),
+                "eligible_transition_count": changes.len(),
+                "median_composition_change": median(&mut changes),
+                "mean_composition_change": mean(&changes),
+                "primary_origin_switch_count": switches
+            }));
+        }
+        item_month_summaries.push(json!({"item_code":code,"item_label":label,"months":monthly_overview}));
+        let item_detail = json!({
+            "schema_version": 1,
+            "year": 2024,
+            "item": {"code":code,"label":label,"group":"vegetable","analysis_kind":"complete_prefecture_detail"},
+            "regions": parent_regions,
+            "monthly_indicators": item_monthly,
+            "transitions": item_transitions,
+            "origin_shares": item_shares
+        });
+        let filename = format!("items/{code}.json");
+        let path = output.join(&filename);
+        write(&path, &item_detail)?;
+        detail_hashes.insert(code.to_owned(), json!(sha(&path)?));
+        item_details.insert(code.to_owned(), json!(filename));
+    }
+    let mut catalog_items = items.iter().map(|item| json!({
+        "code":item["code"],"label":item["label"],"group":"vegetable",
+        "detail_available":true,"analysis_kind":"complete_prefecture_detail"
+    })).collect::<Vec<_>>();
+    let representative_tables = root.join("output/fresh_produce_paper/2024/representative_tables");
+    let mut fruit_sources = fs::read_dir(&representative_tables)?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.file_name().and_then(|name| name.to_str()).is_some_and(|name| {
+                name.starts_with("fruit_origin_") && name.ends_with(".observations.json")
+            })
+        })
+        .collect::<Vec<_>>();
+    fruit_sources.sort();
+    for source_path in fruit_sources {
+        let filename = source_path.file_name().and_then(|name| name.to_str()).ok_or("invalid fruit source filename")?;
+        let validation_path = source_path.with_file_name(filename.replace(".observations.json", ".validation.json"));
+        if !validation_path.is_file() {
+            continue;
+        }
+        let fruit_detail = listed_fruit_detail(&source_path, &validation_path)?;
+        let fruit_code = s(&fruit_detail["item"]["code"]);
+        let fruit_filename = format!("items/{fruit_code}.json");
+        let fruit_path = output.join(&fruit_filename);
+        write(&fruit_path, &fruit_detail)?;
+        detail_hashes.insert(fruit_code.to_owned(), json!(sha(&fruit_path)?));
+        item_details.insert(fruit_code.to_owned(), json!(fruit_filename));
+        catalog_items.push(json!({
+            "code":fruit_detail["item"]["code"],"label":fruit_detail["item"]["label"],"group":"fruit",
+            "detail_available":true,"analysis_kind":"listed_origins_only",
+            "scope_note":fruit_detail["item"]["scope_note"]
+        }));
+    }
+    catalog_items.sort_by(|a, b| s(&a["group"]).cmp(s(&b["group"])).then(s(&a["label"]).cmp(s(&b["label"]))));
+    let other_domestic_captured = item_details.contains_key("fruit-other-domestic");
+    let pending_items = if other_domestic_captured { Vec::new() } else { vec![json!({
+        "code":"fruit-other-domestic","label":"その他の国産果実","group":"fruit",
+        "detail_available":false,"reason":"API・公式Excel照合が未完了"
+    })] };
+    let fruit_scope = if catalog_items.iter().any(|item| item["group"] == "fruit") {
+        "検証済み代表表の果実は掲載上位産地のみの別枠表示で、全産地濃度の比較対象外。"
+    } else {
+        "果実は対象だが、検証済み代表表がまだないため詳細データは未提供。"
+    };
+    let catalog = json!({
+        "schema_version": 1,
+        "year": 2024,
+        "items": catalog_items,
+        "regions": parent_regions,
+        "months": (1..=12).map(|month| json!({"month":month})).collect::<Vec<_>>(),
+        "item_month_summaries": item_month_summaries,
+        "detail_files": item_details,
+        "pending_items": pending_items,
+        "scope_note": format!("品目間の集中度比較は2024年の野菜品目・親消費地域9区分を対象とする。{}", fruit_scope)
+    });
+    write(&output.join("catalog.json"), &catalog)?;
+    hashes.insert("catalog.json".into(), json!(sha(&output.join("catalog.json"))?));
+    let mut manifest=manifest;
+    manifest["detail_file_sha256"] = Value::Object(detail_hashes);
+    manifest["output_sha256"]=Value::Object(hashes);
+    manifest["detail_file_template"] = json!("items/{item_code}.json");
+    write(&output.join("manifest.json"),&manifest)?;
     println!("{}",json!({"output_dir":output.to_string_lossy(),"row_counts":counts,"eligibility_counts":elig}));Ok(())
 }
