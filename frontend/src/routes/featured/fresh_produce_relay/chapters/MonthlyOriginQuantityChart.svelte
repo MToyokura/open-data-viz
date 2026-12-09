@@ -43,7 +43,7 @@
       name: "数量（t）",
       nameLocation: "middle",
       nameGap: 52,
-      axisLabel: { formatter: (value) => Number(value).toLocaleString("ja-JP") },
+      axisLabel: { formatter: /** @param {string | number} value */ (value) => Number(value).toLocaleString("ja-JP") },
     },
     series: origins.map((origin) => ({
       name: origin.label,

@@ -315,7 +315,7 @@
       unknown_or_uncollected: "不詳・調査なし（…）",
     })[value] ?? value;
   }
-  /** @param {ChapterItemDetails["monthly_indicators"][number] | undefined} row */
+  /** @param {{origin_quantity_coverage_percent?: number | null} | undefined} row */
   function coverage(row) {
     return row?.origin_quantity_coverage_percent == null ? null : row.origin_quantity_coverage_percent;
   }

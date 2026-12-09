@@ -17,6 +17,7 @@
   const height = 500;
   const nodeWidth = 16;
   const consumerRegionOrder = ["1001", "1002", "1004", "1006", "1007", "1008", "1009", "1010", "1011"];
+  /** @param {number} value */
   const number = (value) =>
     Number(value).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
   let tooltip = $state.raw();
