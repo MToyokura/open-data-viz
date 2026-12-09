@@ -362,16 +362,6 @@
             {/each}
           </select>
         </label>
-        {#if detail}
-          <label>消費地域<select bind:value={selectedRegion}>
-            {#each availableDetailRegions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
-          </select></label>
-        {/if}
-        {#if detail?.item.group === "vegetable"}
-          <label>表示年<select value={selectedYear} onchange={(event) => selectYear(Number(event.currentTarget.value))}>
-            {#each availableYears as year (year)}<option value={year}>{year}年{year === 2021 ? "（調査対象変更前）" : ""}</option>{/each}
-          </select></label>
-        {/if}
       </div>
       {#if historyError}<p class="note" role="status">年度別データの読み込みに失敗したため、2024年のみ表示可能。{historyError}</p>{/if}
       {#if loadingDetail}<p role="status">品目詳細を読み込み中。</p>
@@ -379,13 +369,37 @@
       {:else if detail && current}
         <div class="detail-heading">
           <div><p class="eyebrow">{detail.item.group === "fruit" ? "果実・上位産地の記述" : "野菜・都道府県別産地構成"}</p>
-            <h3 id="detail-title">{detail.item.label}・{current.region_label}</h3></div>
-          <span class="year-tag">{selectedYear}年{selectedYear === 2021 ? " · 調査対象変更前" : ""}</span>
+            <h3 id="detail-title">{detail.item.label}</h3></div>
+        </div>
+        {#if detail.item.group === "fruit"}<p class="caveat">{detail.item.scope_note}</p>{/if}
+        {#if detail.item.group === "vegetable"}
+          <div class="origin-region-flow">
+            <h4>産地から消費地域への数量</h4>
+            <fieldset class="month-picker">
+              <legend>表示する月</legend>
+              <div class="month-options">
+                {#each catalog.months as month (month.month)}
+                  <button type="button" aria-pressed={selectedMonth === month.month} class={{ active: selectedMonth === month.month }} onclick={() => selectedMonth = month.month}>{month.month}月</button>
+                {/each}
+              </div>
+            </fieldset>
+            <p class="note">選択月の9親消費地域をまとめた数量フローである。北海道に正の数量がある場合は北海道と数量上位7産地、ない場合は数量上位8産地を個別表示し、残りは集約する。線幅はシェアではなく報告数量を表す。</p>
+            <OriginRegionSankey rows={monthlySankeyRows} itemLabel={detail.item.label} month={selectedMonth} summary={monthlySankeySummary} />
+          </div>
+        {/if}
+        <div class="controls">
+          <label>消費地域<select bind:value={selectedRegion}>
+            {#each availableDetailRegions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
+          </select></label>
+          {#if detail.item.group === "vegetable"}
+            <label>表示年<select value={selectedYear} onchange={(event) => selectYear(Number(event.currentTarget.value))}>
+              {#each availableYears as year (year)}<option value={year}>{year}年{year === 2021 ? "（調査対象変更前）" : ""}</option>{/each}
+            </select></label>
+          {/if}
         </div>
         {#if detail.item.group === "vegetable" && selectedYear === 2021}
           <p class="caveat">2021年は調査対象範囲が異なるため、2022〜2024年の比較区間とは分けて表示する。</p>
         {/if}
-        {#if detail.item.group === "fruit"}<p class="caveat">{detail.item.scope_note}</p>{/if}
         <p class="note">適格基準は数量カバー率{threshold}%以上。シェア分母は表示された正の産地数量合計である。</p>
         {#if detail.item.group === "vegetable"}
           <div class="origin-timeline">
@@ -395,19 +409,6 @@
               months={originTimeline.months}
               onmonthselect={(month) => selectedMonth = month}
             />
-          </div>
-          <fieldset class="month-picker">
-            <legend>表示する月</legend>
-            <div class="month-options">
-              {#each catalog.months as month (month.month)}
-                <button type="button" aria-pressed={selectedMonth === month.month} class={{ active: selectedMonth === month.month }} onclick={() => selectedMonth = month.month}>{month.month}月</button>
-              {/each}
-            </div>
-          </fieldset>
-          <div class="origin-region-flow">
-            <h4>産地から消費地域への数量（{selectedMonth}月）</h4>
-            <p class="note">選択月の9親消費地域をまとめた数量フローである。北海道に正の数量がある場合は北海道と数量上位7産地、ない場合は数量上位8産地を個別表示し、残りは集約する。線幅はシェアではなく報告数量を表す。</p>
-            <OriginRegionSankey rows={monthlySankeyRows} itemLabel={detail.item.label} month={selectedMonth} summary={monthlySankeySummary} />
           </div>
         {/if}
         <dl class="metrics">
@@ -611,7 +612,6 @@
   .detail-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
   .detail-heading h3 { margin: 0; }
   .eyebrow { margin: 0; color: #475569; font-size: .8rem; }
-  .year-tag { padding: .2rem .5rem; border: 1px solid #cbd5e1; border-radius: 999px; white-space: nowrap; }
   .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-block: 1rem; }
   .metrics div { padding: .75rem; background: #f8fafc; border-radius: .5rem; }
   .metrics dt { color: #475569; font-size: .85rem; }

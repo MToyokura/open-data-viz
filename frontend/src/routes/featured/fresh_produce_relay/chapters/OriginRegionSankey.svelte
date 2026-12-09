@@ -1,5 +1,9 @@
 <script>
   import { sankey, sankeyLinkHorizontal } from "d3-sankey";
+  import {
+    getConsumerRegionSankeyColor,
+    getPrefectureSankeyStyle,
+  } from "../../../vegetable_production_relay/utils/aggregateSankey.js";
   /** @typedef {{year:number,item_code:string,item_label:string,region_code:string,region_label:string,month:number,origin_code:string,origin_label:string,quantity_t:number,share:number}} OriginShare */
   /** @typedef {{code:string,label:string,quantity:number}} OriginSummary */
   /** @typedef {{id:string,name:string,side:"source"|"target",color:string,order:number}} SankeyNodeData */
@@ -12,16 +16,6 @@
   const width = 1040;
   const height = 500;
   const nodeWidth = 16;
-  const palette = [
-    "#176b5b",
-    "#275d96",
-    "#9a5b00",
-    "#75469a",
-    "#a94343",
-    "#087e8b",
-    "#64748b",
-    "#477a3c",
-  ];
   const consumerRegionOrder = ["1001", "1002", "1004", "1006", "1007", "1008", "1009", "1010", "1011"];
   const number = (value) =>
     Number(value).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
@@ -55,20 +49,23 @@
       rankedOrigins.push(hokkaido);
     }
     rankedOrigins.sort((a, b) => {
-      if (a.label === "北海道") return -1;
-      if (b.label === "北海道") return 1;
-      return b.quantity - a.quantity || a.code.localeCompare(b.code);
+      const aOrder = getPrefectureSankeyStyle(a.code).order;
+      const bOrder = getPrefectureSankeyStyle(b.code).order;
+      return aOrder - bOrder || a.code.localeCompare(b.code);
     });
     const topOrigins = rankedOrigins;
     const topCodes = new Set(topOrigins.map((origin) => origin.code));
     /** @type {SankeyNodeData[]} */
-    const sourceNodes = topOrigins.map((origin, index) => ({
-      id: `origin:${origin.code}`,
-      name: origin.label,
-      side: "source",
-      color: palette[index % palette.length],
-      order: index,
-    }));
+    const sourceNodes = topOrigins.map((origin) => {
+      const style = getPrefectureSankeyStyle(origin.code);
+      return {
+        id: `origin:${origin.code}`,
+        name: origin.label,
+        side: "source",
+        color: style.color,
+        order: style.order,
+      };
+    });
     const otherId = "origin:__other__";
     const hasOther = validRows.some((row) => !topCodes.has(row.origin_code));
     if (hasOther) {
@@ -77,7 +74,7 @@
         name: "その他の産地",
         side: "source",
         color: "#94a3b8",
-        order: sourceNodes.length,
+        order: Number.MAX_SAFE_INTEGER,
       });
     }
 
@@ -98,7 +95,7 @@
         id: target,
         name: row.region_label,
         side: "target",
-        color: "#0f766e",
+        color: getConsumerRegionSankeyColor(row.region_code),
         order: consumerRegionOrder.indexOf(row.region_code),
       };
     }

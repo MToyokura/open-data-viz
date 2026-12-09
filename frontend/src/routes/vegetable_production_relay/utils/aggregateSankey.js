@@ -16,10 +16,10 @@ export const CONSUMER_REGIONS = [
 
 // 定義順が地域・都道府県の表示順です。沖縄は九州に含めます。
 const AGRICULTURAL_REGIONS = [
-  { name: "北海道", color: "#2563a0", prefectures: [["1002", "北海道"]] },
+  { name: "北海道", color: "#CC6677", prefectures: [["1002", "北海道"]] },
   {
     name: "東北",
-    color: "#647a26",
+    color: "#332288",
     prefectures: [
       ["1003", "青森"],
       ["1004", "岩手"],
@@ -31,7 +31,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "北陸",
-    color: "#9c5427",
+    color: "#DDCC77",
     prefectures: [
       ["1016", "新潟"],
       ["1017", "富山"],
@@ -41,7 +41,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "関東・東山",
-    color: "#8a528e",
+    color: "#117733",
     prefectures: [
       ["1009", "茨城"],
       ["1010", "栃木"],
@@ -56,7 +56,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "東海",
-    color: "#187c76",
+    color: "#88CCEE",
     prefectures: [
       ["1022", "岐阜"],
       ["1023", "静岡"],
@@ -66,7 +66,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "近畿",
-    color: "#ab4767",
+    color: "#882255",
     prefectures: [
       ["1026", "滋賀"],
       ["1027", "京都"],
@@ -78,7 +78,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "中国",
-    color: "#766128",
+    color: "#44AA99",
     prefectures: [
       ["1032", "鳥取"],
       ["1033", "島根"],
@@ -89,7 +89,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "四国",
-    color: "#526a96",
+    color: "#999933",
     prefectures: [
       ["1037", "徳島"],
       ["1038", "香川"],
@@ -99,7 +99,7 @@ const AGRICULTURAL_REGIONS = [
   },
   {
     name: "九州",
-    color: "#9b5d78",
+    color: "#AA4499",
     prefectures: [
       ["1041", "福岡"],
       ["1042", "佐賀"],
@@ -113,6 +113,30 @@ const AGRICULTURAL_REGIONS = [
   },
 ];
 
+const AGRICULTURAL_REGION_COLORS = new Map(
+  AGRICULTURAL_REGIONS.map(({ name, color }) => [name, color]),
+);
+const CONSUMER_REGION_AGRICULTURAL_REGIONS = new Map([
+  ["1001", "北海道"],
+  ["1002", "東北"],
+  ["1004", "関東・東山"],
+  ["1006", "北陸"],
+  ["1007", "東海"],
+  ["1008", "近畿"],
+  ["1009", "中国"],
+  ["1010", "四国"],
+  ["1011", "九州"],
+]);
+
+/** @param {string} code */
+export function getConsumerRegionSankeyColor(code) {
+  return (
+    AGRICULTURAL_REGION_COLORS.get(
+      CONSUMER_REGION_AGRICULTURAL_REGIONS.get(code) ?? "",
+    ) ?? "#64748b"
+  );
+}
+
 const PREFECTURE_STYLES = new Map(
   AGRICULTURAL_REGIONS.flatMap((region) =>
     region.prefectures.map(([code]) => ({ code, color: region.color })),
@@ -120,6 +144,14 @@ const PREFECTURE_STYLES = new Map(
 );
 
 export const PREFECTURE_CODES = [...PREFECTURE_STYLES.keys()];
+
+/** @param {string} code */
+export function getPrefectureSankeyStyle(code) {
+  return PREFECTURE_STYLES.get(code) ?? {
+    color: "#64748b",
+    order: PREFECTURE_STYLES.size,
+  };
+}
 
 /** @param {PrefectureDetail[]} details @param {string} month @param {PrefectureMonth[]} prefectures @returns {RelaySankeyData} */
 export function aggregateSankey(details, month, prefectures) {
@@ -129,10 +161,8 @@ export function aggregateSankey(details, month, prefectures) {
       .slice()
       .sort(
         (a, b) =>
-          (PREFECTURE_STYLES.get(a.consignor_prefecture_code)?.order ??
-            PREFECTURE_STYLES.size) -
-            (PREFECTURE_STYLES.get(b.consignor_prefecture_code)?.order ??
-              PREFECTURE_STYLES.size) ||
+          getPrefectureSankeyStyle(a.consignor_prefecture_code).order -
+            getPrefectureSankeyStyle(b.consignor_prefecture_code).order ||
           a.consignor_prefecture_code.localeCompare(
             b.consignor_prefecture_code,
           ),
@@ -141,9 +171,7 @@ export function aggregateSankey(details, month, prefectures) {
         id: `p:${row.consignor_prefecture_code}`,
         name: row.consignor_prefecture_name,
         side: "source",
-        color:
-          PREFECTURE_STYLES.get(row.consignor_prefecture_code)?.color ??
-          "#64748b",
+        color: getPrefectureSankeyStyle(row.consignor_prefecture_code).color,
         order,
       })),
     links: [],
@@ -155,7 +183,7 @@ export function aggregateSankey(details, month, prefectures) {
       id: `r:${code}`,
       name,
       side: /** @type {"target"} */ ("target"),
-      color: "#64748b",
+      color: getConsumerRegionSankeyColor(code),
       order,
     })),
   );
