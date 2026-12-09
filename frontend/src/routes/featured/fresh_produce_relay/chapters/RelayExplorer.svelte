@@ -362,6 +362,11 @@
             {/each}
           </select>
         </label>
+        {#if catalog.items.find((item) => item.code === selectedItem)?.group === "vegetable"}
+          <label>表示年<select value={selectedYear} onchange={(event) => selectYear(Number(event.currentTarget.value))}>
+            {#each availableYears as year (year)}<option value={year}>{year}年{year === 2021 ? "（調査対象変更前）" : ""}</option>{/each}
+          </select></label>
+        {/if}
       </div>
       {#if historyError}<p class="note" role="status">年度別データの読み込みに失敗したため、2024年のみ表示可能。{historyError}</p>{/if}
       {#if loadingDetail}<p role="status">品目詳細を読み込み中。</p>
@@ -391,11 +396,6 @@
           <label>消費地域<select bind:value={selectedRegion}>
             {#each availableDetailRegions as region (region.code)}<option value={region.code}>{region.label}</option>{/each}
           </select></label>
-          {#if detail.item.group === "vegetable"}
-            <label>表示年<select value={selectedYear} onchange={(event) => selectYear(Number(event.currentTarget.value))}>
-              {#each availableYears as year (year)}<option value={year}>{year}年{year === 2021 ? "（調査対象変更前）" : ""}</option>{/each}
-            </select></label>
-          {/if}
         </div>
         {#if detail.item.group === "vegetable" && selectedYear === 2021}
           <p class="caveat">2021年は調査対象範囲が異なるため、2022〜2024年の比較区間とは分けて表示する。</p>

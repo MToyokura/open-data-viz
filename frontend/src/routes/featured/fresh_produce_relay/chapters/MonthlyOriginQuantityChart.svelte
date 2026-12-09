@@ -6,18 +6,23 @@
 
   /** @type {{months:MonthRow[],onmonthselect:(month:number)=>void}} */
   let { months, onmonthselect } = $props();
+  const plotGrid = { left: 68, right: 20, top: 54, bottom: 42 };
 
   /** @type {HTMLDivElement | undefined} */
   let container;
   let chart = $state.raw(/** @type {EChartsType | null} */ (null));
-  /** @type {((params:{componentType?:string,seriesType?:string,dataIndex?:number})=>void)|undefined} */
-  let handleChartClick;
+  /** @type {((event:MouseEvent)=>void)|undefined} */
+  let handlePlotClick;
+  /** @type {((event:MouseEvent)=>void)|undefined} */
+  let handlePlotMove;
+  /** @type {(()=>void)|undefined} */
+  let handlePlotLeave;
 
   const origins = $derived(months[0]?.segments ?? []);
   const chartOption = $derived.by(() => ({
     animation: false,
     aria: { enabled: true },
-    grid: { left: 68, right: 20, top: 54, bottom: 42 },
+    grid: plotGrid,
     legend: { type: "scroll", top: 8, data: origins.map((origin) => origin.label) },
     tooltip: {
       trigger: "axis",
@@ -57,6 +62,22 @@
     })),
   }));
 
+  /** @param {MouseEvent} event */
+  function plotDataIndexAt(event) {
+    if (!chart || !container || !months.length) return null;
+    const bounds = container.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const x = (event.clientX - bounds.left) * (chart.getWidth() / bounds.width);
+    const y = (event.clientY - bounds.top) * (chart.getHeight() / bounds.height);
+    const plotRight = chart.getWidth() - plotGrid.right;
+    const plotBottom = chart.getHeight() - plotGrid.bottom;
+    if (x < plotGrid.left || x > plotRight || y < plotGrid.top || y > plotBottom) return null;
+    return Math.min(
+      months.length - 1,
+      Math.floor(((x - plotGrid.left) / (plotRight - plotGrid.left)) * months.length),
+    );
+  }
+
   onMount(() => {
     let disposed = false;
     /** @type {ResizeObserver | undefined} */
@@ -66,12 +87,19 @@
       .then(({ init }) => {
         if (disposed || !container) return;
         chart = init(container);
-        handleChartClick = (params) => {
-          if (params.componentType !== "series" || params.seriesType !== "bar") return;
-          const month = months[params.dataIndex ?? -1]?.month;
+        handlePlotClick = (event) => {
+          const dataIndex = plotDataIndexAt(event);
+          if (dataIndex == null) return;
+          const month = months[dataIndex]?.month;
           if (month != null) onmonthselect(month);
         };
-        chart.on("click", handleChartClick);
+        handlePlotMove = (event) => {
+          chart?.getZr().setCursorStyle(plotDataIndexAt(event) == null ? "default" : "pointer");
+        };
+        handlePlotLeave = () => chart?.getZr().setCursorStyle("default");
+        container.addEventListener("click", handlePlotClick);
+        container.addEventListener("mousemove", handlePlotMove);
+        container.addEventListener("mouseleave", handlePlotLeave);
         resizeObserver = new ResizeObserver(() => chart?.resize());
         resizeObserver.observe(container);
       })
@@ -80,10 +108,14 @@
     return () => {
       disposed = true;
       resizeObserver?.disconnect();
-      if (chart && handleChartClick) chart.off("click", handleChartClick);
+      if (container && handlePlotClick) container.removeEventListener("click", handlePlotClick);
+      if (container && handlePlotMove) container.removeEventListener("mousemove", handlePlotMove);
+      if (container && handlePlotLeave) container.removeEventListener("mouseleave", handlePlotLeave);
       chart?.dispose();
       chart = null;
-      handleChartClick = undefined;
+      handlePlotClick = undefined;
+      handlePlotMove = undefined;
+      handlePlotLeave = undefined;
     };
   });
 
